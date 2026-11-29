@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GmI ARENA | 킬내기 · G드컵 통합 허브</title>
+<meta name="description" content="GmI 클랜 킬내기 · G드컵 · 2주 팀 리그 통합 실시간 순위표, 52명 커리어 엠블럼, 2트랙 MVP 및 명예의 전당.">
+<meta property="og:title" content="GmI ARENA | 킬내기 · G드컵 통합 허브">
+<meta property="og:description" content="실시간 PUBG 자동 집계 · 5단계 배그 티어 엠블럼 · 2트랙 MVP · 명예의 전당">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#07060F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* GmI ARENA 2026 Dark Chrome Design System (P3 / G1 Family Look · app/ 카지노 펠트그린과 완전 분리) */
+:root{
+  --bg:#07060F;
+  --bg-elev:#0E0C1D;
+  --surface:rgba(20,18,36,0.78);
+  --surface-strong:rgba(13,12,24,0.92);
+  --line:rgba(206,192,255,0.16);
+  --line-strong:rgba(206,192,255,0.34);
+  --ink:#F3F4FA;
+  --ink-dim:#A9A6C4;
+  --ink-faint:#7C7998;
+  --chrome:#D8C8FF;
+  --gold:#F2C97D;
+  --gold-dim:rgba(242,201,125,0.38);
+  --cyan:#38BDF8;
+  --green:#34D399;
+  --rose:#FB7185;
+  --discord:#5865F2;
+  --display:'Barlow Condensed','Pretendard Variable',sans-serif;
+  --tech:'Chakra Petch','Pretendard Variable',sans-serif;
+  --body:'Pretendard Variable',-apple-system,BlinkMacSystemFont,sans-serif;
+  --r-lg:16px;
+  --r-md:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 920px 460px at 24% 0%, rgba(146,110,242,0.16) 0%, rgba(7,6,15,0) 68%),
+    radial-gradient(ellipse 680px 420px at 88% 12%, rgba(242,201,125,0.08) 0%, rgba(7,6,15,0) 68%);
+  background-attachment:fixed;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+a{color:var(--chrome);text-decoration:none;}
+a:hover{text-decoration:underline;}
+[hidden]{display:none !important;}
+.num{font-family:var(--display);font-style:italic;font-weight:900;font-variant-numeric:tabular-nums;}
+.tech{font-family:var(--tech);font-variant-numeric:tabular-nums;}
+
+/* Top Bar */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(9,8,19,0.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1360px;margin:0 auto;padding:0 20px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.brand-wrap{display:flex;align-items:center;gap:18px;min-width:0;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0;}
+.brand-mark{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#FFFFFF 0%,#C4A2FF 55%,#82D0FF 100%);
+  display:flex;align-items:center;justify-content:center;
+  color:#0A0817;font-family:var(--tech);font-weight:700;font-size:12px;letter-spacing:-0.02em;
+}
+.brand-name{
+  font-family:var(--display);font-style:italic;font-weight:900;font-size:24px;letter-spacing:0.04em;
+  color:#FFFFFF;white-space:nowrap;
+}
+.desk-tabs{display:flex;align-items:center;gap:5px;}
+.tab-btn{
+  border:1px solid transparent;background:transparent;color:var(--ink-dim);
+  padding:7px 13px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;
+}
+.tab-btn:hover{color:#FFFFFF;background:rgba(255,255,255,0.05);}
+.tab-btn.on{
+  color:#FFFFFF;
+  background:rgba(168,132,255,0.18);
+  border-color:var(--line-strong);
+}
+.tab-pill{
+  font-family:var(--tech);font-size:10px;padding:1px 6px;border-radius:999px;
+  background:rgba(242,201,125,0.16);color:var(--gold);
+}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.mode-sw{
+  display:inline-flex;background:rgba(16,15,30,0.92);border:1px solid var(--line);
+  border-radius:999px;padding:3px;
+}
+.mode-btn{
+  border:0;background:transparent;color:var(--ink-faint);
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.mode-btn.on{background:#6D5CE7;color:#FFFFFF;}
+.live-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.32);
+  font-size:11.5px;font-weight:700;color:#6EE7B7;white-space:nowrap;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+.host-trigger{
+  border:0;border-radius:10px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer;
+  background:var(--gold);color:#140F06;white-space:nowrap;
+}
+.host-trigger:hover{filter:brightness(1.06);}
+
+/* Container */
+.wrap{max-width:1360px;margin:0 auto;padding:20px 20px 96px;}
+
+/* Hero Header */
+.hero{
+  border-radius:var(--r-lg);padding:18px 22px;margin-bottom:18px;
+  background:linear-gradient(115deg, rgba(26,22,48,0.86) 0%, rgba(13,12,24,0.92) 60%, rgba(24,18,30,0.88) 100%);
+  border:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
+}
+.hero-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--tech);font-size:11.5px;letter-spacing:0.14em;color:var(--chrome);text-transform:uppercase;}
+.chip-free{font-family:var(--body);letter-spacing:0;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);color:#7DD3FC;}
+.hero-h-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:5px;}
+.hero h1{font-size:clamp(22px,3vw,30px);font-weight:900;letter-spacing:-0.025em;color:#FFFFFF;}
+.sel-event{
+  background:rgba(10,9,20,0.86);border:1px solid var(--line-strong);border-radius:9px;
+  padding:6px 12px;font-size:12.5px;font-weight:700;color:#EAE8F8;cursor:pointer;
+}
+.hero-sub{font-size:13px;color:var(--ink-dim);margin-top:4px;}
+.kpi-row{display:flex;flex-wrap:wrap;gap:10px;}
+.kpi{
+  min-width:128px;padding:10px 14px;border-radius:12px;
+  background:rgba(9,8,18,0.72);border:1px solid var(--line);
+}
+.kpi.gold{border-color:var(--gold-dim);background:rgba(242,201,125,0.08);}
+.kpi-l{font-size:11px;font-weight:600;color:var(--ink-faint);}
+.kpi-v{font-size:26px;line-height:1.08;color:#FFFFFF;margin-top:2px;}
+.kpi.gold .kpi-v{color:var(--gold);}
+.kpi-n{font-size:11px;color:var(--ink-dim);}
+
+/* Layout Grid */
+.grid-main{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;align-items:start;}
+.stack{display:flex;flex-direction:column;gap:12px;}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px;}
+.sec-h h2{font-size:15px;font-weight:800;color:#ECEAF8;}
+.sec-h small{font-family:var(--tech);font-size:11px;letter-spacing:0.14em;color:var(--ink-faint);margin-left:6px;}
+.sec-meta{font-size:12px;color:var(--ink-faint);}
+
+/* Glass Cards */
+.card{
+  border-radius:var(--r-lg);padding:16px 18px;
+  background:var(--surface);border:1px solid var(--line);
+}
+.team-card{
+  border-radius:var(--r-lg);
+  background:linear-gradient(180deg, rgba(22,20,40,0.82) 0%, rgba(12,11,22,0.92) 100%);
+  border:1px solid var(--line);overflow:hidden;
+}
+.team-card.rk1{border-color:var(--gold-dim);background:linear-gradient(115deg, rgba(242,201,125,0.10) 0%, rgba(20,18,36,0.88) 46%, rgba(12,11,22,0.94) 100%);}
+.team-head{
+  width:100%;border:0;background:transparent;text-align:left;cursor:pointer;
+  padding:14px 16px;display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;
+}
+.team-head:focus-visible{outline:2px solid var(--chrome);outline-offset:-2px;}
+.rk-box{
+  width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:center;font-size:24px;color:#DCD8F2;
+}
+.team-card.rk1 .rk-box{background:var(--gold);color:#140F06;}
+.t-name-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.t-name{font-size:18px;font-weight:800;color:#FFFFFF;}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.07);color:#CBC8E2;}
+.badge.gold{background:rgba(242,201,125,0.16);color:var(--gold);border:1px solid rgba(242,201,125,0.34);}
+.badge.cyan{background:rgba(56,189,248,0.14);color:#7DD3FC;border:1px solid rgba(56,189,248,0.30);}
+.badge.rose{background:rgba(251,113,133,0.14);color:#FDA4AF;border:1px solid rgba(251,113,133,0.32);}
+.t-sub{font-size:12px;color:var(--ink-dim);margin-top:2px;font-variant-numeric:tabular-nums;}
+.t-pts-box{text-align:right;}
+.t-pts{font-size:36px;line-height:0.96;color:#FFFFFF;}
+.team-card.rk1 .t-pts{color:var(--gold);}
+.t-pts.minus{color:var(--rose);}
+.t-unit{font-family:var(--tech);font-size:10.5px;letter-spacing:0.12em;color:var(--ink-faint);}
+
+.team-body{padding:0 16px 14px;border-top:1px solid rgba(206,192,255,0.10);}
+.chase-box{
+  margin-top:10px;padding:8px 12px;border-radius:10px;
+  background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.24);
+  font-size:12.5px;font-weight:700;color:#BAE6FD;
+}
+.p-grid{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;}
+.p-chip{
+  border-radius:10px;padding:9px 10px;background:rgba(8,7,18,0.74);border:1px solid rgba(206,192,255,0.10);
+  display:flex;align-items:center;gap:9px;
+}
+.p-chip.mvp{border-color:rgba(242,201,125,0.38);}
+.p-info{min-width:0;flex:1;}
+.p-ign{font-size:12.5px;font-weight:700;color:#F2F3FA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-st{font-size:11.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums;}
+.p-st b{color:#FFFFFF;}
+
+.game-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+.game-item{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);font-size:12px;color:var(--ink-dim);
+}
+.game-item b{color:#FFFFFF;}
+
+/* Emblem Renderer (PNG primary with crisp inline SVG fallback) */
+.emb-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.emb-wrap img{width:100%;height:100%;object-fit:contain;display:block;}
+.emb-wrap svg{width:100%;height:100%;display:block;}
+
+/* MVP & Discord Sync Cards */
+.mvp-row{
+  border-radius:12px;padding:11px 13px;background:rgba(9,8,19,0.78);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.mvp-row.t1{border-color:rgba(242,201,125,0.36);background:rgba(242,201,125,0.06);}
+.mvp-row.t1b{border-color:rgba(216,200,255,0.28);}
+.mvp-row.t2{border-color:rgba(56,189,248,0.34);background:rgba(56,189,248,0.06);}
+.mvp-l{display:flex;align-items:center;gap:10px;min-width:0;}
+.mvp-k{font-size:10.5px;font-weight:800;letter-spacing:0.04em;color:var(--gold);}
+.mvp-row.t1b .mvp-k{color:var(--chrome);}
+.mvp-row.t2 .mvp-k{color:#7DD3FC;}
+.mvp-who{font-size:15.5px;font-weight:800;color:#FFFFFF;}
+.mvp-sub{font-size:11.5px;color:var(--ink-dim);}
+.mvp-v{font-size:28px;line-height:1;color:#FFFFFF;text-align:right;}
+.mvp-row.t1 .mvp-v{color:var(--gold);}
+.mvp-row.t2 .mvp-v{color:#7DD3FC;}
+
+.dc-card{
+  border-radius:var(--r-lg);padding:15px 17px;
+  background:linear-gradient(135deg, rgba(88,101,242,0.14) 0%, rgba(14,13,26,0.92) 60%);
+  border:1px solid rgba(129,140,248,0.34);
+  display:flex;flex-direction:column;gap:10px;
+}
+.dc-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(8,7,18,0.68);font-size:12px;}
+.dc-ch{font-weight:700;color:#A5B4FC;}
+.dc-st{color:var(--ink-dim);font-size:11.5px;text-align:right;}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;}
+.btn{
+  border:1px solid var(--line-strong);background:rgba(255,255,255,0.06);color:#FFFFFF;
+  border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:hover{background:rgba(255,255,255,0.12);}
+.btn.pri{background:#6D5CE7;border-color:transparent;}
+.btn.pri:hover{filter:brightness(1.08);}
+.btn.gold{background:var(--gold);border-color:transparent;color:#140F06;}
+.btn.danger{background:rgba(251,113,133,0.16);border-color:rgba(251,113,133,0.40);color:#FDA4AF;}
+.btn:disabled{opacity:0.45;cursor:not-allowed;}
+
+/* Form Controls */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.field label{font-size:12px;font-weight:700;color:var(--ink-dim);}
+.input,.select,.textarea{
+  width:100%;background:rgba(9,8,18,0.86);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:13.5px;color:#FFFFFF;
+}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--chrome);}
+.seg{display:flex;flex-wrap:wrap;gap:6px;}
+.seg button{
+  flex:1;min-width:72px;padding:8px 10px;border-radius:9px;
+  border:1px solid var(--line);background:rgba(9,8,18,0.72);color:var(--ink-dim);
+  font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.seg button.on{background:rgba(168,132,255,0.22);border-color:var(--chrome);color:#FFFFFF;}
+
+/* Career & Roster Tables */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.tier-pills{display:flex;flex-wrap:wrap;gap:6px;}
+.tier-pill{
+  border:1px solid var(--line);background:rgba(12,11,24,0.8);color:var(--ink-dim);
+  padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.tier-pill.on{background:rgba(242,201,125,0.16);border-color:var(--gold-dim);color:var(--gold);}
+.career-hero{
+  border-radius:var(--r-lg);padding:16px 20px;margin-bottom:14px;
+  background:linear-gradient(115deg, rgba(242,201,125,0.12) 0%, rgba(20,18,36,0.90) 48%, rgba(11,10,22,0.96) 100%);
+  border:1px solid var(--gold-dim);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
+.career-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;}
+.c-row{
+  border-radius:13px;padding:12px 14px;background:rgba(15,14,28,0.82);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.c-row:hover{border-color:var(--line-strong);background:rgba(24,22,42,0.90);}
+.c-l{display:flex;align-items:center;gap:10px;min-width:0;}
+.c-ign{font-size:14.5px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.c-sub{font-size:11.5px;color:var(--ink-dim);}
+.c-ar{text-align:right;flex-shrink:0;}
+.c-ar b{display:block;font-size:22px;line-height:1;color:#FFFFFF;}
+.c-ar span{font-size:10.5px;color:var(--ink-faint);}
+
+/* Roster List */
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;}
+.r-card{
+  border-radius:11px;padding:10px 12px;background:rgba(10,9,20,0.78);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.r-card.checked{border-color:rgba(52,211,153,0.42);background:rgba(52,211,153,0.06);}
+.chk-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,0.05);color:var(--ink-dim);
+  border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.r-card.checked .chk-btn{background:rgba(52,211,153,0.18);border-color:rgba(52,211,153,0.45);color:#6EE7B7;}
+
+/* Hall of Fame (Option B Integrated) */
+.hof-top3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.hof-card{
+  border-radius:15px;padding:16px;background:linear-gradient(180deg, rgba(26,22,44,0.84) 0%, rgba(12,11,22,0.94) 100%);
+  border:1px solid var(--line);display:flex;align-items:center;gap:14px;
+}
+.hof-card.first{border-color:var(--gold-dim);background:linear-gradient(125deg, rgba(242,201,125,0.14) 0%, rgba(20,18,36,0.90) 56%);}
+.hof-archive{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;}
+.leader-box{
+  border-radius:15px;padding:16px 18px;
+  background:linear-gradient(125deg, rgba(168,132,255,0.14) 0%, rgba(16,15,30,0.90) 60%);
+  border:1px solid rgba(206,186,255,0.34);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
+
+/* Host Studio Slide Drawer */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(4,3,10,0.72);z-index:60;}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:61;
+  background:#0D0B1A;border-left:1px solid var(--line-strong);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.drawer-head{
+  padding:16px 20px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 20px 30px;display:flex;flex-direction:column;gap:14px;}
+.drawer-sec{border-radius:13px;padding:14px;background:rgba(20,18,36,0.78);border:1px solid var(--line);}
+.drawer-sec h3{font-size:13.5px;font-weight:800;color:var(--gold);margin-bottom:8px;}
+.status-msg{font-size:12.5px;margin-top:6px;min-height:18px;color:var(--ink-dim);}
+.status-msg.ok{color:#6EE7B7;}
+.status-msg.err{color:#FDA4AF;}
+
+/* Mobile Bottom 4-Tab Dock */
+.mob-dock{
+  display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;
+  height:60px;border-radius:16px;padding:5px;
+  background:rgba(15,14,28,0.95);backdrop-filter:blur(12px);
+  border:1px solid var(--line-strong);
+  grid-template-columns:repeat(4,1fr);gap:4px;
+}
+.mob-dock button{
+  border:1px solid transparent;background:transparent;color:var(--ink-faint);
+  border-radius:11px;font-size:11px;font-weight:700;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+.mob-dock button.on{background:rgba(168,132,255,0.20);border-color:var(--line-strong);color:#FFFFFF;}
+.mob-bar{width:16px;height:2.5px;border-radius:99px;background:currentColor;opacity:0.75;}
+
+/* OBS Broadcast Mode (?mode=obs) */
+body.obs-mode{background:#07060F;}
+body.obs-mode .topbar,body.obs-mode .mob-dock,body.obs-mode .dc-card,body.obs-mode .host-only{display:none !important;}
+body.obs-mode .wrap{max-width:1840px;padding:24px 36px;}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:80;
+  padding:10px 18px;border-radius:999px;background:#1A1730;border:1px solid var(--line-strong);
+  color:#FFFFFF;font-size:13px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,0.6);
+}
+
+@media (max-width:1040px){
+  .desk-tabs{display:none;}
+  .mob-dock{display:grid;}
+  .grid-main{grid-template-columns:1fr;}
+  .hof-top3{grid-template-columns:1fr;}
+}
+@media (max-width:640px){
+  .topbar-in{padding:0 12px;gap:8px;}
+  .live-pill{display:none;}
+  .wrap{padding:14px 12px 92px;}
+  .form-grid{grid-template-columns:1fr;}
+  .hero{padding:14px 16px;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand-wrap">
+      <a class="brand" href="#live" data-tab="live">
+        <span class="brand-mark">GmI</span>
+        <span class="brand-name">GmI ARENA</span>
+      </a>
+      <nav class="desk-tabs" aria-label="메인 탭">
+        <button type="button" class="tab-btn on" data-tab="live">라이브 순위</button>
+        <button type="button" class="tab-btn" data-tab="roster">팀 · 로스터 · 참가</button>
+        <button type="button" class="tab-btn" data-tab="career">내 커리어 · 52명 스탯</button>
+        <button type="button" class="tab-btn" data-tab="hof">명예의 전당 <span class="tab-pill">2-TRACK</span></button>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <div class="mode-sw" role="group" aria-label="대회 모드 전환">
+        <button type="button" class="mode-btn on" data-mode="killrace">무료 킬내기</button>
+        <button type="button" class="mode-btn" data-mode="league">12/6 리그 S5</button>
+      </div>
+      <span class="live-pill" id="livePill"><span class="live-dot"></span><span id="liveText">PUBG 1분 자동</span></span>
+      <button type="button" class="host-trigger" id="hostOpenBtn">운영자 패널</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero Matchday Banner -->
+  <section class="hero" aria-label="대회 현황 요약">
+    <div>
+      <div class="hero-kicker">
+        <span id="heroKicker">OFFICIAL KILLRACE HUB</span>
+        <span class="chip-free" id="heroModeBadge">참가비 0원 · 무료 모드</span>
+      </div>
+      <div class="hero-h-row">
+        <h1 id="heroTitle">GmI 킬내기 실시간 리더보드</h1>
+        <select class="sel-event" id="eventSel" aria-label="회차 또는 시즌 선택"></select>
+      </div>
+      <p class="hero-sub" id="heroSub">데이터를 불러오는 중입니다...</p>
+    </div>
+    <div class="kpi-row" id="heroKpis"></div>
+  </section>
+
+  <!-- TAB 1: LIVE STANDINGS -->
+  <section id="tab-live" class="tab-panel">
+    <div class="grid-main">
+      <div class="stack">
+        <div class="sec-h">
+          <h2>실시간 팀 순위표 <small>LIVE STANDINGS</small></h2>
+          <span class="sec-meta" id="standingsMeta">팀 클릭 시 개인 스탯·판별 기록 전개</span>
+        </div>
+        <div class="stack" id="standingsList">
+          <div class="card">불러오는 중입니다...</div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="sec-h">
+          <h2>2트랙 MVP 하이라이트 <small>DUAL-TRACK AWARDS</small></h2>
+        </div>
+        <div class="card stack" id="mvpBox">
+          <div class="sec-meta">선수 기록을 집계하는 중입니다...</div>
+        </div>
+
+        <div class="dc-card">
+          <div class="sec-h" style="margin-bottom:0;">
+            <h2>디스코드 양방향 연동 <small>DISCORD SYNC</small></h2>
+            <span class="badge cyan">오너 클릭 시 발송</span>
+          </div>
+          <div class="dc-line"><span class="dc-ch"># 클랜공지</span><span class="dc-st">결과 요약 &amp; P3 포스터 푸시</span></div>
+          <div class="dc-line"><span class="dc-ch"># 명예의-전당</span><span class="dc-st">우승팀 · 2트랙 MVP 영구 박제</span></div>
+          <div class="dc-line"><span class="dc-ch">OBS 방송 오버레이</span><span class="dc-st"><a href="?mode=obs" target="_blank">ARENA OBS</a> · <a href="killnaegi-overlay-v2.html" target="_blank">기존 v2</a></span></div>
+          <div class="btn-row">
+            <button type="button" class="btn pri" id="copyDiscordSummaryBtn" style="flex:1;">디코 결과 문구 복사</button>
+            <button type="button" class="btn" id="openHostSyncBtn">1클릭 푸시 설정</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TEAM / ROSTER / APPLY -->
+  <section id="tab-roster" class="tab-panel" hidden>
+    <div class="grid-main">
+      <div class="stack">
+        <div class="sec-h">
+          <h2>참가 신청자 · 15분 전 노쇼 체크인 <small>ROSTER &amp; CHECK-IN</small></h2>
+          <span class="sec-meta" id="applyCountMeta">불러오는 중...</span>
+        </div>
+        <div class="card">
+          <div class="filter-bar" style="margin-bottom:10px;">
+            <span class="sec-meta" id="checkinSummary">체크인 0 / 0명 (시작 15분 전 출석 확인)</span>
+            <button type="button" class="btn" id="refreshApplyBtn">새로고침</button>
+          </div>
+          <div class="roster-grid" id="applyList"></div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="sec-h">
+          <h2>1-Tap 무료 참가 신청 <small>QUICK SIGNUP</small></h2>
+        </div>
+        <div class="card">
+          <p class="sec-meta" id="applyStateNote" style="margin-bottom:12px;">무료 모드에서는 계좌번호를 받지 않습니다. 스팀 닉네임과 디스코드 닉네임만으로 신청합니다.</p>
+          <form id="applyForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="apIgn">스팀 배그 닉네임 *</label>
+                <input class="input" id="apIgn" maxlength="32" autocomplete="off" placeholder="예: GmI_salgu" required>
+              </div>
+              <div class="field">
+                <label for="apDiscord">디스코드 닉네임 *</label>
+                <input class="input" id="apDiscord" maxlength="32" autocomplete="off" placeholder="예: 살구" required>
+              </div>
+            </div>
+            <div class="status-msg" id="ignLookupMsg"></div>
+            <div class="form-grid" style="margin-top:6px;">
+              <div class="field">
+                <label for="apKind">참가 구분</label>
+                <select class="select" id="apKind">
+                  <option value="clan">클랜원 (무료)</option>
+                  <option value="lesson">레슨생 (무료)</option>
+                  <option value="external">외부 참가</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="apDept">GmI 부서 / 등급</label>
+                <select class="select" id="apDept">
+                  <option value="G">G 등급</option>
+                  <option value="m">m 등급</option>
+                  <option value="I" selected>I 등급 (Track 2 루키 대상)</option>
+                  <option value="44">44기 / 45기 텟생 (Track 2 루키 대상)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>주 포지션</label>
+              <div class="seg" id="posSeg">
+                <button type="button" class="on" data-v="오더">오더</button>
+                <button type="button" data-v="돌격">돌격</button>
+                <button type="button" data-v="저격">저격</button>
+                <button type="button" data-v="서포트">서포트</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>플레이 성향</label>
+              <div class="seg" id="styleSeg">
+                <button type="button" data-v="공격적">공격적</button>
+                <button type="button" class="on" data-v="밸런스">밸런스</button>
+                <button type="button" data-v="안정적">안정적</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apAmbition">한 줄 포부 *</label>
+              <input class="input" id="apAmbition" maxlength="30" autocomplete="off" placeholder="예: 오늘 루키 MVP 노려봅니다" required>
+            </div>
+            <button type="submit" class="btn pri" id="applySubmitBtn" style="width:100%;">참가 신청 제출</button>
+            <div class="status-msg" id="applyFormMsg" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CAREER / 52-PLAYER STATS & EMBLEMS -->
+  <section id="tab-career" class="tab-panel" hidden>
+    <div id="careerSpotlight"></div>
+    <div class="card">
+      <div class="filter-bar">
+        <div class="tier-pills" id="tierPills">
+          <button type="button" class="tier-pill on" data-tier="ALL">전체 (52)</button>
+          <button type="button" class="tier-pill" data-tier="survivor">SURVIVOR</button>
+          <button type="button" class="tier-pill" data-tier="master">MASTER</button>
+          <button type="button" class="tier-pill" data-tier="diamond">DIAMOND</button>
+          <button type="button" class="tier-pill" data-tier="platinum">PLATINUM</button>
+          <button type="button" class="tier-pill" data-tier="challenger">CHALLENGER</button>
+        </div>
+        <input class="input" id="careerSearch" style="max-width:260px;" placeholder="스팀 닉네임 검색...">
+      </div>
+      <div class="career-grid" id="careerGrid">
+        <div class="sec-meta">52명 누적 커리어를 불러오는 중입니다...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: HALL OF FAME (OPTION B INTEGRATED) -->
+  <section id="tab-hof" class="tab-panel" hidden>
+    <div class="stack" style="gap:18px;">
+      <div>
+        <div class="sec-h">
+          <h2>올타임 레전드 보드 <small>ALL-TIME SURVIVOR TOP 3</small></h2>
+          <span class="sec-meta" id="hofSummaryMeta">누적 9회차 · 52명 실데이터</span>
+        </div>
+        <div class="hof-top3" id="hofTop3"></div>
+      </div>
+
+      <div>
+        <div class="sec-h">
+          <h2>격주 우수 팀장 &amp; 클랜 공로자 <small>OPTION B · BEST LEADER HONOR</small></h2>
+          <span class="sec-meta">회비 0원 · 클랜원·텟생 상향 투표 선정</span>
+        </div>
+        <div class="leader-box" id="bestLeaderBox"></div>
+      </div>
+
+      <div>
+        <div class="sec-h">
+          <h2>회차별 우승팀 &amp; 2트랙 MVP 아카이브 <small>EVENT ARCHIVE</small></h2>
+          <span class="sec-meta">디스코드 #명예의-전당 자동 박제 원본</span>
+        </div>
+        <div class="hof-archive" id="hofArchive"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Mobile Bottom 4-Tab Dock -->
+<nav class="mob-dock" aria-label="모바일 하단 탭">
+  <button type="button" class="on" data-tab="live"><span class="mob-bar"></span><span>라이브</span></button>
+  <button type="button" data-tab="roster"><span class="mob-bar"></span><span>참가·팀</span></button>
+  <button type="button" data-tab="career"><span class="mob-bar"></span><span>내 커리어</span></button>
+  <button type="button" data-tab="hof"><span class="mob-bar"></span><span>명예전당</span></button>
+</nav>
+
+<!-- Host 3-Second Studio Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="hostDrawer" hidden aria-label="운영자 3초 패널">
+  <div class="drawer-head">
+    <div>
+      <strong style="font-size:15px;">운영자 3초 패널</strong>
+      <div class="sec-meta">프리셋 · 매너 감점 · 디코 1클릭 푸시</div>
+    </div>
+    <button type="button" class="btn" id="hostCloseBtn">닫기</button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-sec" id="hostAuthSec">
+      <h3>운영자 인증</h3>
+      <div class="field">
+        <label for="hostKeyInput">운영 키 (x-admin-key)</label>
+        <input class="input" id="hostKeyInput" type="password" autocomplete="off" placeholder="운영 키 입력">
+      </div>
+      <div class="field">
+        <label for="hostByInput">작업자 닉네임 (감사 로그 기록용)</label>
+        <input class="input" id="hostByInput" maxlength="20" autocomplete="off" placeholder="예: 무리">
+      </div>
+      <button type="button" class="btn gold" id="hostLoginBtn" style="width:100%;">운영자 인증</button>
+      <div class="status-msg" id="hostAuthMsg"></div>
+    </div>
+
+    <div class="drawer-sec" id="hostPresetSec">
+      <h3>① 원클릭 대회 프리셋</h3>
+      <p class="sec-meta" style="margin-bottom:10px;">무료 일겜 킬내기(참가비 0원·1.0배) 또는 12/6 2주 시범 리그 S5(커스텀 6판) 구성을 즉시 채웁니다.</p>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn pri" id="presetFreeBtn" style="flex:1;">무료 일겜 킬내기</button>
+        <button type="button" class="btn" id="presetLeagueBtn" style="flex:1;">12/6 2주 리그 S5</button>
+      </div>
+      <div class="field"><label for="evNewName">회차 / 리그명</label><input class="input" id="evNewName" maxlength="40" placeholder="예: 9회 GmI 무료 킬내기"></div>
+      <div class="form-grid">
+        <div class="field"><label for="evNewStart">시작 시각</label><input class="input" id="evNewStart" type="datetime-local"></div>
+        <div class="field"><label for="evNewEnd">종료 시각</label><input class="input" id="evNewEnd" type="datetime-local"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn gold" id="evCreateBtn" style="flex:1;">새 회차 생성</button>
+        <button type="button" class="btn" id="runNowBtn">지금 집계</button>
+      </div>
+      <div class="status-msg" id="hostPresetMsg"></div>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>② 팀 매너 감점 1클릭 (사유 감사 기록)</h3>
+      <p class="sec-meta" style="margin-bottom:8px;">교전·험악한 분위기 규정 위반 시 팀 점수 감점을 즉시 반영합니다.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="penTeamSel">대상 팀</label>
+          <select class="select" id="penTeamSel"></select>
+        </div>
+        <div class="field">
+          <label for="penPtsInput">감점 점수 (음수)</label>
+          <input class="input" id="penPtsInput" type="number" value="-5" min="-50" max="0">
+        </div>
+      </div>
+      <div class="field"><label for="penReasonInput">감점 사유</label><input class="input" id="penReasonInput" maxlength="40" placeholder="예: 텟생 앞 교전 규정 위반"></div>
+      <div class="btn-row">
+        <button type="button" class="btn danger" id="penMinus5Btn">-5점</button>
+        <button type="button" class="btn danger" id="penMinus10Btn">-10점</button>
+        <button type="button" class="btn gold" id="penApplyBtn" style="flex:1;">감점 반영</button>
+      </div>
+      <div class="status-msg" id="hostPenMsg"></div>
+    </div>
+
+    <div class="drawer-sec">
+      <h3>③ 디스코드 양방향 1클릭 푸시 (오너 클릭 전용)</h3>
+      <p class="sec-meta" style="margin-bottom:8px;">자동 발송하지 않습니다. 오너가 아래 버튼을 직접 누르고 확인창을 통과할 때만 전송됩니다.</p>
+      <div class="field">
+        <label for="dcTargetSel">발송 템플릿</label>
+        <select class="select" id="dcTargetSel">
+          <option value="result">#클랜공지 — 실시간/최종 순위 + 2트랙 MVP 요약</option>
+          <option value="hof">#명예의-전당 — 우승팀 · 2트랙 MVP 박제 페이로드</option>
+          <option value="checkin">#클랜투표 — 시작 15분 전 노쇼 체크인 알림</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dcWebhookInput">디코 웹훅 또는 봇 브릿지 URL (브라우저 세션만 보관)</label>
+        <input class="input" id="dcWebhookInput" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/...">
+      </div>
+      <div class="field">
+        <label for="dcPreviewText">전송 미리보기</label>
+        <textarea class="textarea" id="dcPreviewText" rows="5" readonly></textarea>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="dcCopyBtn" style="flex:1;">문구 복사</button>
+        <button type="button" class="btn pri" id="dcPushBtn" style="flex:1;">디코 발송 실행</button>
+      </div>
+      <div class="status-msg" id="dcPushMsg"></div>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  var GAPI = LOCAL ? location.origin : "https://mri-academy-production.up.railway.app";
+  var QS = new URLSearchParams(location.search);
+  var isObs = QS.get("mode") === "obs";
+  if (isObs) document.body.classList.add("obs-mode");
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  };
+  var store = {
+    get: function(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+  };
+  var keep = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+
+  /* ── 11 Emblem Registry: PNG in assets/emblems/ primary + crisp SVG fallback ── */
+  var EMBLEM_META = {
+    survivor:     { label: "SURVIVOR",     ko: "서바이버",     color: "#FDE08D", bg1: "#DC2626", bg2: "#78350F" },
+    master:       { label: "MASTER",       ko: "마스터",       color: "#E9D5FF", bg1: "#A855F7", bg2: "#3B0764" },
+    diamond:      { label: "DIAMOND",      ko: "다이아몬드",   color: "#7DD3FC", bg1: "#38BDF8", bg2: "#1E3A8A" },
+    platinum:     { label: "PLATINUM",     ko: "플래티넘",     color: "#6EE7B7", bg1: "#34D399", bg2: "#0F766E" },
+    challenger:   { label: "CHALLENGER",   ko: "챌린저",       color: "#F5D28C", bg1: "#E5B263", bg2: "#78491C" },
+    kill_leader:  { label: "KILL LEADER",  ko: "현역 킬왕",    color: "#FCA5A5", bg1: "#EF4444", bg2: "#7F1D1D" },
+    damage_king:  { label: "DAMAGE KING",  ko: "현역 딜왕",    color: "#FDBA74", bg1: "#F59E0B", bg2: "#7C2D12" },
+    chicken_king: { label: "CHICKEN KING", ko: "치킨 마스터",  color: "#FDE68A", bg1: "#FBBF24", bg2: "#92400E" },
+    rookie_mvp:   { label: "ROOKIE MVP",   ko: "루키 MVP",     color: "#7DD3FC", bg1: "#38BDF8", bg2: "#1D4ED8" },
+    champion:     { label: "CHAMPION",     ko: "시즌 챔피언",  color: "#FDE08D", bg1: "#F6C85F", bg2: "#78350F" },
+    best_leader:  { label: "BEST LEADER",  ko: "우수 팀장",    color: "#E9D5FF", bg1: "#C084FC", bg2: "#4C1D95" },
+    manner_ace:   { label: "MANNER ACE",   ko: "매너왕",       color: "#6EE7B7", bg1: "#34D399", bg2: "#065F46" }
+  };
+
+  function fallbackSvg(id){
+    var m = EMBLEM_META[id] || EMBLEM_META.challenger;
+    var glyph = '<polygon points="32,16 44,32 32,48 20,32" fill="' + m.color + '" stroke="#FFFFFF" stroke-width="1.4"/>';
+    if (id === "platinum") glyph = '<path d="M21 30 L32 20 L43 30 L43 36 L32 26 L21 36 Z" fill="#ECFDF5"/><polygon points="32,34 40,42 32,50 24,42" fill="#34D399"/>';
+    else if (id === "challenger") glyph = '<path d="M20 38 L32 24 L44 38 L39 42 L32 34 L25 42 Z" fill="#FEF3C7"/>';
+    else if (id === "chicken_king") glyph = '<path d="M18 40 L22 24 L32 32 L42 24 L46 40 Z" fill="#FFFBEB"/><rect x="20" y="42" width="24" height="4" rx="2" fill="#FDE68A"/>';
+    else if (id === "champion") glyph = '<path d="M22 18 H42 V30 C42 36 37 40 32 40 C27 40 22 36 22 30 Z" fill="#FFFBEB"/><rect x="29.5" y="40" width="5" height="6" fill="#FDE68A"/><rect x="24" y="46" width="16" height="3.5" rx="1.5" fill="#FFFBEB"/>';
+    else if (id === "best_leader") glyph = '<circle cx="32" cy="32" r="14" fill="none" stroke="#F5D0FE" stroke-width="2.2"/><polygon points="32,20 35,28 43,28 37,33 39,42 32,37 25,42 27,33 21,28 29,28" fill="#FFFFFF"/>';
+    return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<polygon points="32,4 56,16 56,48 32,60 8,48 8,16" fill="' + m.bg2 + '" stroke="' + m.color + '" stroke-width="2.4"/>' +
+      '<polygon points="32,9 51,19 51,45 32,55 13,45 13,19" fill="' + m.bg1 + '" fill-opacity="0.34"/>' +
+      glyph + '</svg>';
+  }
+
+  window.__embErr = function(img, id){
+    var p = img.parentNode;
+    if (!p) return;
+    p.innerHTML = fallbackSvg(id);
+  };
+
+  function emblemHtml(id, size){
+    var sz = size || 36;
+    var suffix = sz <= 44 ? "_64.png" : ".png";
+    var src = "assets/emblems/" + id + suffix;
+    var m = EMBLEM_META[id] || EMBLEM_META.challenger;
+    return '<span class="emb-wrap" style="width:' + sz + 'px;height:' + sz + 'px;" title="' + esc(m.label + " · " + m.ko) + '">' +
+      '<img src="' + esc(src) + '" alt="' + esc(m.label) + '" loading="lazy" onerror="window.__embErr(this,\'' + esc(id) + '\')">' +
+      '</span>';
+  }
+
+  /* ── Arena Rating (AR) & 5-Tier Calculator (Matches 52-Player Spec) ── */
+  function calcAR(p){
+    var g = Number(p.games) || 0;
+    var kpg = Number(p.killsPerGame) || 0;
+    var dpg = Number(p.damagePerGame) || 0;
+    var ttk = (Number(p.teamTopKills) || 0) / Math.max(g, 1);
+    return Math.round((kpg * 140 + dpg * 1.15 + ttk * 120) * 10) / 10;
+  }
+  function tierOf(ar, games){
+    if ((Number(games) || 0) < 10) return "challenger";
+    if (ar >= 1050) return "survivor";
+    if (ar >= 800) return "master";
+    if (ar >= 550) return "diamond";
+    if (ar >= 350) return "platinum";
+    return "challenger";
+  }
+
+  /* ── App State ── */
+  var state = {
+    tab: (location.hash || "#live").replace("#", "") || "live",
+    mode: QS.get("arenaMode") === "league" ? "league" : "killrace",
+    events: null,
+    eventId: QS.get("event") ? Number(QS.get("event")) : null,
+    board: null,
+    players: null,
+    career: [],
+    careerByIgn: {},
+    careerFilter: "ALL",
+    careerQuery: "",
+    selectedCareerIgn: null,
+    apply: null,
+    checkins: {},
+    gdMeta: null,
+    gdSeason: null,
+    gdScores: null,
+    openTeams: {},
+    adminKey: store.get("kn_host") || "",
+    isHost: false,
+    pos: "오더",
+    style: "밸런스"
+  };
+
+  try { state.checkins = JSON.parse(keep.get("arena_checkins_v1") || "{}") || {}; } catch(e){ state.checkins = {}; }
+
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.hidden = true; }, 2400);
+  }
+
+  function hm(ms){
+    if (!ms) return "-";
+    var d = new Date(ms + 9 * 3600000);
+    return ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2);
+  }
+  function md(ms){
+    if (!ms) return "";
+    var d = new Date(ms + 9 * 3600000);
+    return (d.getUTCMonth() + 1) + "/" + d.getUTCDate();
+  }
+  function signed(n){ return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n); }
+
+  /* ── Navigation & Mode Switch ── */
+  function setTab(tab){
+    if (["live","roster","career","hof"].indexOf(tab) < 0) tab = "live";
+    state.tab = tab;
+    document.querySelectorAll(".tab-panel").forEach(function(p){ p.hidden = p.id !== "tab-" + tab; });
+    document.querySelectorAll("[data-tab]").forEach(function(b){
+      if (b.tagName === "BUTTON") b.classList.toggle("on", b.getAttribute("data-tab") === tab);
+    });
+    try { history.replaceState(null, "", "#" + tab); } catch(e){}
+    if (tab === "career") renderCareer();
+    if (tab === "hof") renderHof();
+    if (tab === "roster") renderRoster();
+  }
+
+  function setMode(mode){
+    state.mode = mode === "league" ? "league" : "killrace";
+    document.querySelectorAll("[data-mode]").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-mode") === state.mode);
+    });
+    renderEventSelector();
+    if (state.mode === "killrace") loadKillraceLive();
+    else loadLeagueLive();
+  }
+
+  /* ── Data Loaders (100% Live Railway API) ── */
+  function fetchJson(path, opts){
+    return fetch(GAPI + path, Object.assign({ cache: "no-store" }, opts || {}))
+      .then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ return { ok: r.ok, status: r.status, body: j }; }); });
+  }
+
+  function loadCareer(){
+    return fetchJson("/api/killrace/career").then(function(res){
+      if (!res.ok || !res.body || !Array.isArray(res.body.players)) return;
+      var list = res.body.players.map(function(p){
+        var ar = calcAR(p);
+        var tier = tierOf(ar, p.games);
+        return Object.assign({}, p, { ar: ar, tier: tier });
+      }).sort(function(a, b){
+        if ((a.games >= 10) !== (b.games >= 10)) return a.games >= 10 ? -1 : 1;
+        return b.ar - a.ar;
+      });
+      list.forEach(function(p, idx){ p.rank = idx + 1; });
+      state.career = list;
+      state.careerByIgn = {};
+      list.forEach(function(p){
+        state.careerByIgn[String(p.ign || "").toLowerCase()] = p;
+        (p.aka || []).forEach(function(a){ state.careerByIgn[String(a).toLowerCase()] = p; });
+      });
+      if (!state.selectedCareerIgn && list.length) state.selectedCareerIgn = list[0].ign;
+      renderCareer();
+      renderHof();
+      if (state.mode === "killrace") renderLiveKillrace();
+    }).catch(function(){});
+  }
+
+  function loadEvents(){
+    return fetchJson("/api/killrace/events").then(function(res){
+      if (res.ok && res.body && Array.isArray(res.body.events)) {
+        state.events = res.body;
+        if (state.eventId == null) state.eventId = res.body.currentId || (res.body.events[0] && res.body.events[0].id);
+        renderEventSelector();
+      }
+    }).catch(function(){});
+  }
+
+  function loadKillraceLive(){
+    var q = state.eventId != null ? "?event=" + state.eventId : "";
+    var hdr = state.adminKey ? { headers: { "x-admin-key": state.adminKey } } : {};
+    return Promise.all([
+      fetchJson("/api/killrace/board" + q, hdr),
+      fetchJson("/api/killrace/players" + q)
+    ]).then(function(all){
+      if (all[0].ok && all[0].body) {
+        state.board = all[0].body;
+        state.isHost = !!state.board.admin;
+      }
+      if (all[1].ok && all[1].body) state.players = all[1].body;
+      renderLiveKillrace();
+      syncHostTeamDropdown();
+      updateDiscordPreview();
+    }).catch(function(){});
+  }
+
+  function loadGdMeta(){
+    return fetchJson("/api/gdcup-meta").then(function(res){
+      if (res.ok && res.body) {
+        state.gdMeta = res.body;
+        if (state.gdSeason == null) state.gdSeason = res.body.currentSeason;
+        renderEventSelector();
+      }
+    }).catch(function(){});
+  }
+
+  function loadLeagueLive(){
+    var s = state.gdSeason || (state.gdMeta && state.gdMeta.currentSeason) || 4;
+    return fetchJson("/api/gdcup-scores?season=" + encodeURIComponent(s)).then(function(res){
+      state.gdScores = res.ok && res.body ? res.body : { standings: [], lastRound: 0, season: s };
+      renderLiveLeague();
+      updateDiscordPreview();
+    }).catch(function(){});
+  }
+
+  function loadApply(){
+    return fetchJson("/api/killrace/apply").then(function(res){
+      if (res.ok && res.body) {
+        state.apply = res.body;
+        renderRoster();
+      }
+    }).catch(function(){});
+  }
+
+  /* ── Compute 2-Track MVP (Track 1 Overall Kill/Dmg + Track 2 Rookie/I-Tier MVP) ── */
+  function computeTwoTrackMvp(){
+    if (!state.players || !state.players.teams) return { killKing: null, dmgKing: null, rookie: null };
+    var byK = state.players.byKills || [];
+    var byD = state.players.byDamage || [];
+    var allP = [];
+    state.players.teams.forEach(function(t){
+      (t.players || []).forEach(function(p){
+        var c = state.careerByIgn[String(p.ign || "").toLowerCase()];
+        var tier = c ? c.tier : "challenger";
+        allP.push(Object.assign({}, p, { team: t.name, careerTier: tier, ar: c ? c.ar : 0 }));
+      });
+    });
+    // Track 2 Rookie MVP: prioritize Platinum/Challenger (I-tier/44th rookie bracket) not already Kill/Dmg King
+    var topIgn1 = byK[0] ? byK[0].ign : "";
+    var topIgn2 = byD[0] ? byD[0].ign : "";
+    var rookiePool = allP.filter(function(p){
+      return (p.careerTier === "challenger" || p.careerTier === "platinum") && p.ign !== topIgn1 && p.ign !== topIgn2;
+    }).sort(function(a, b){
+      return (b.kills * 100 + b.damage * 0.1) - (a.kills * 100 + a.damage * 0.1);
+    });
+    return {
+      killKing: byK[0] || null,
+      dmgKing: byD[0] || null,
+      rookie: rookiePool[0] || allP[allP.length - 1] || null
+    };
+  }
+
+  /* ── Render Event / Season Selector ── */
+  function renderEventSelector(){
+    var sel = $("eventSel");
+    if (state.mode === "killrace") {
+      var list = (state.events && state.events.events) || [];
+      sel.innerHTML = list.map(function(e){
+        return '<option value="' + e.id + '"' + (e.id === state.eventId ? " selected" : "") + '>' +
+          esc(e.name) + ' · ' + md(e.start) + '</option>';
+      }).join("");
+    } else {
+      var seasons = (state.gdMeta && state.gdMeta.seasons ? state.gdMeta.seasons.slice() : [2,3,4]);
+      if (seasons.indexOf(5) < 0) seasons.push(5);
+      seasons.sort(function(a, b){ return b - a; });
+      sel.innerHTML = seasons.map(function(s){
+        var lbl = s === 5 ? "시즌 5 · 12/6 2주 시범 리그 (6판)" : "G드컵 시즌 " + s + " (아카이브)";
+        return '<option value="' + s + '"' + (Number(s) === Number(state.gdSeason) ? " selected" : "") + '>' + esc(lbl) + '</option>';
+      }).join("");
+    }
+  }
+
+  /* ── Render Tab 1: Killrace Live ── */
+  function renderLiveKillrace(){
+    var B = state.board, P = state.players;
+    $("heroKicker").textContent = "OFFICIAL KILLRACE HUB · SEASON 44 / 45 READY";
+    $("heroModeBadge").textContent = "참가비 0원 · 무료 일겜 모드";
+    if (!B) return;
+
+    var evName = (B.event && B.event.name) || "GmI 킬내기";
+    $("heroTitle").textContent = evName + " 실시간 리더보드";
+    var totalGames = (B.teams || []).reduce(function(acc, t){ return acc + (t.games || 0); }, 0);
+    $("heroSub").textContent = (B.past ? md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " 확정 기록" : "PUBG API 1분 자동 집계 가동") +
+      " · 52명 커리어 엠블럼 & 2트랙 MVP 실시간 연동";
+
+    var first = (B.teams && B.teams[0]) || null;
+    var second = (B.teams && B.teams[1]) || null;
+    var gap = first && second ? (second.total - first.total) : 0;
+    $("heroKpis").innerHTML =
+      '<div class="kpi gold"><div class="kpi-l">1위 선두 팀</div><div class="kpi-v num">' + (first ? first.total + " PTS" : "-") + '</div><div class="kpi-n">' + (first ? esc(first.name) + " · " + first.kills + "킬" : "집계 대기") + '</div></div>' +
+      '<div class="kpi"><div class="kpi-l">2위 추격 격차</div><div class="kpi-v num">' + (second ? signed(gap) + " PTS" : "-") + '</div><div class="kpi-n">' + (second ? esc(second.name) + " · 치킨 " + second.chickens : "-") + '</div></div>' +
+      '<div class="kpi"><div class="kpi-l">누적 커리어 DB</div><div class="kpi-v num">' + (state.career.length || 52) + ' PLAYERS</div><div class="kpi-n">집계 ' + totalGames + '판 · 9회차</div></div>';
+
+    // Map players by team name
+    var teamPlayers = {};
+    if (P && P.teams) P.teams.forEach(function(t){ teamPlayers[t.name] = t.players || []; });
+    var mvp = computeTwoTrackMvp();
+
+    var teams = B.teams || [];
+    if (!teams.length) {
+      $("standingsList").innerHTML = '<div class="card">등록된 팀이 아직 없습니다. 운영자 패널에서 회차를 개설하거나 팀을 등록해 주세요.</div>';
+    } else {
+      // Auto-expand top 2 teams on first load
+      if (!Object.keys(state.openTeams).length && teams.length) {
+        state.openTeams[teams[0].name] = true;
+        if (teams[1]) state.openTeams[teams[1].name] = true;
+      }
+      $("standingsList").innerHTML = teams.map(function(t){
+        var isOpen = !!state.openTeams[t.name];
+        var plist = teamPlayers[t.name] || (t.members || []).map(function(m){ return { ign: m.ign, kills: 0, damage: 0, slot: m.slot }; });
+        var chase = t.chase ? (t.chase.lead != null ? "1위 선두 · 2위와 +" + t.chase.lead + "점 차" : "1위까지 " + t.chase.toFirst + "점 (치킨 1회 + " + t.chase.afterChicken + "킬 역전)") : "";
+        var bonusBadge = t.bonus ? '<span class="badge ' + (t.bonus < 0 ? "rose" : "gold") + '">보너스/감점 ' + signed(t.bonus) + '</span>' : "";
+        var pHtml = plist.map(function(p){
+          var c = state.careerByIgn[String(p.ign || "").toLowerCase()];
+          var tier = c ? c.tier : "challenger";
+          var isKK = mvp.killKing && mvp.killKing.ign === p.ign;
+          var isDK = mvp.dmgKing && mvp.dmgKing.ign === p.ign;
+          var tag = isKK ? ' <span class="badge gold">킬왕</span>' : isDK ? ' <span class="badge">딜왕</span>' : "";
+          return '<div class="p-chip' + (isKK ? " mvp" : "") + '">' +
+            emblemHtml(tier, 32) +
+            '<div class="p-info"><div class="p-ign">' + esc(p.ign) + tag + '</div>' +
+            '<div class="p-st"><b>' + (p.kills || 0) + 'K</b> · ' + Number(p.damage || 0).toLocaleString("ko-KR") + ' DMG</div></div></div>';
+        }).join("");
+        var rowsHtml = (t.rows || []).slice(0, 6).map(function(g){
+          return '<div class="game-item"><span><b>' + g.seq + '판 ' + esc(g.map) + '</b> · ' + hm(g.startedAt) + (g.place ? ' · ' + g.place + '위' : '') + ' · ' + g.kills + '킬 · 딜 ' + g.damage + '</span><b class="tech">' + signed(g.score) + '</b></div>';
+        }).join("");
+        return '<article class="team-card' + (t.rank === 1 ? " rk1" : "") + '">' +
+          '<button type="button" class="team-head" data-toggle-team="' + esc(t.name) + '" aria-expanded="' + isOpen + '">' +
+            '<span class="rk-box num">' + t.rank + '</span>' +
+            '<span><span class="t-name-row"><span class="t-name">' + esc(t.name) + '</span>' +
+              (t.rank === 1 ? '<span class="badge gold">LEADER</span>' : t.chase && t.chase.toFirst ? '<span class="badge cyan">-' + t.chase.toFirst + ' PTS</span>' : '') +
+              bonusBadge + '</span>' +
+              '<span class="t-sub">' + t.games + '판 · ' + t.kills + '킬 · 치킨 ' + t.chickens + '</span></span>' +
+            '<span class="t-pts-box"><div class="t-pts num' + (t.total < 0 ? " minus" : "") + '">' + t.total + '</div><div class="t-unit">TOTAL PTS</div></span>' +
+          '</button>' +
+          (isOpen ? '<div class="team-body">' +
+            (chase ? '<div class="chase-box">' + esc(chase) + '</div>' : '') +
+            '<div class="p-grid">' + pHtml + '</div>' +
+            (rowsHtml ? '<div class="game-list">' + rowsHtml + '</div>' : '') +
+          '</div>' : '') +
+        '</article>';
+      }).join("");
+    }
+
+    // 2-Track MVP Spotlight
+    var mvpHtml = "";
+    if (mvp.killKing) {
+      mvpHtml += '<div class="mvp-row t1"><div class="mvp-l">' + emblemHtml("kill_leader", 42) +
+        '<div><div class="mvp-k">TRACK 1 · 전체 킬왕 MVP</div><div class="mvp-who">' + esc(mvp.killKing.ign) + '</div>' +
+        '<div class="mvp-sub">' + esc(mvp.killKing.team) + ' · ' + mvp.killKing.games + '판 · ' + Number(mvp.killKing.damage || 0).toLocaleString("ko-KR") + ' DMG</div></div></div>' +
+        '<div class="mvp-v num">' + mvp.killKing.kills + 'K</div></div>';
+    }
+    if (mvp.dmgKing) {
+      mvpHtml += '<div class="mvp-row t1b"><div class="mvp-l">' + emblemHtml("damage_king", 42) +
+        '<div><div class="mvp-k">TRACK 1 · 최다 딜량 MVP</div><div class="mvp-who">' + esc(mvp.dmgKing.ign) + '</div>' +
+        '<div class="mvp-sub">' + esc(mvp.dmgKing.team) + ' · ' + mvp.dmgKing.kills + 'K · ' + mvp.dmgKing.games + '판</div></div></div>' +
+        '<div class="mvp-v num">' + Number(mvp.dmgKing.damage || 0).toLocaleString("ko-KR") + '</div></div>';
+    }
+    if (mvp.rookie) {
+      mvpHtml += '<div class="mvp-row t2"><div class="mvp-l">' + emblemHtml("rookie_mvp", 42) +
+        '<div><div class="mvp-k">TRACK 2 · I등급·44기 루키 MVP</div><div class="mvp-who">' + esc(mvp.rookie.ign) + '</div>' +
+        '<div class="mvp-sub">' + esc(mvp.rookie.team) + ' · ' + Number(mvp.rookie.damage || 0).toLocaleString("ko-KR") + ' DMG</div></div></div>' +
+        '<div class="mvp-v num">' + (mvp.rookie.kills || 0) + 'K</div></div>';
+    }
+    $("mvpBox").innerHTML = mvpHtml || '<div class="sec-meta">집계된 선수 기록이 아직 없습니다.</div>';
+  }
+
+  /* ── Render Tab 1: 12/6 2-Week League S5 / G-Cup Mode ── */
+  function renderLiveLeague(){
+    var s = Number(state.gdSeason || 5);
+    var d = state.gdScores || { standings: [], lastRound: 0, season: s };
+    $("heroKicker").textContent = s === 5 ? "2-WEEK PILOT TEAM LEAGUE · SEASON 5" : "G-CUP ARCHIVE · SEASON " + s;
+    $("heroModeBadge").textContent = s === 5 ? "12/6 · 12/13 커스텀 6판 · 참가비 0원" : "G드컵 공식 아카이브";
+    $("heroTitle").textContent = s === 5 ? "12/6 · 12/13 2주 시범 팀 리그 (S5)" : "GmI G드컵 시즌 " + s + " 순위표";
+    $("heroSub").textContent = s === 5
+      ? "순위점(10/6/5/4/3/2/1/1) + 1킬 1점 − 매너 감점 · 1주차 12/6(일) 3판 + 2주차 12/13(일) 3판 합산"
+      : "커스텀 로비 공식 집계 결과 · 마지막 라운드 R" + (d.lastRound || 0);
+
+    var st = d.standings || [];
+    $("heroKpis").innerHTML =
+      '<div class="kpi gold"><div class="kpi-l">현재 1위</div><div class="kpi-v num">' + (st[0] ? Math.round(st[0].points) + " PTS" : "12/6 개막") + '</div><div class="kpi-n">' + (st[0] ? esc(st[0].name) : "40명 10팀 목표") + '</div></div>' +
+      '<div class="kpi"><div class="kpi-l">진행 라운드</div><div class="kpi-v num">R' + (d.lastRound || 0) + (s === 5 ? " / 6" : "") + '</div><div class="kpi-n">' + (s === 5 ? "2주 합산 6판" : "시즌 " + s) + '</div></div>' +
+      '<div class="kpi"><div class="kpi-l">참가 팀</div><div class="kpi-v num">' + st.length + ' TEAMS</div><div class="kpi-n">가중치 ' + (s === 5 ? "×1.0 고정" : "BPI 연동") + '</div></div>';
+
+    if (!st.length) {
+      $("standingsList").innerHTML =
+        '<div class="card"><strong style="font-size:16px;color:var(--gold);">12월 6일(일) 21:00 개막 대기 중 (G드컵 시즌 5)</strong>' +
+        '<p class="sec-meta" style="margin-top:6px;line-height:1.65;">· 커스텀 로비 3판 × 2주(12/6 · 12/13) = 6판 합산 (40명 미달 시 무료 일겜 킬내기 자동 전환)<br>' +
+        '· 점수 공식: 순위점(10/6/5/4/3/2/1/1) + 1킬 1점 − 팀 매너 감점<br>' +
+        '· 2트랙 시상: Track 1 전체 MVP(킬왕·딜왕) + Track 2 I등급·44기 루키 MVP</p>' +
+        '<div class="btn-row" style="margin-top:12px;"><a class="btn" href="gdcup-score.html" target="_blank">기존 커스텀 점수 입력기</a><a class="btn" href="overlay.html" target="_blank">기존 OBS 오버레이</a></div></div>';
+    } else {
+      $("standingsList").innerHTML = st.map(function(t, idx){
+        var rk = idx + 1;
+        return '<article class="team-card' + (rk === 1 ? " rk1" : "") + '">' +
+          '<div class="team-head" style="cursor:default;">' +
+            '<span class="rk-box num">' + rk + '</span>' +
+            '<span><span class="t-name-row"><span class="t-name">' + esc(t.name) + '</span>' +
+              (rk === 1 ? '<span class="badge gold">CHAMPION</span>' : '') +
+              (t.bonus ? '<span class="badge ' + (t.bonus < 0 ? "rose" : "cyan") + '">보너스/감점 ' + signed(t.bonus) + '</span>' : '') +
+            '</span><span class="t-sub">킬 ' + (t.kills || 0) + ' · 가중치 ×' + (t.weight || 1) + '</span></span>' +
+            '<span class="t-pts-box"><div class="t-pts num">' + Math.round((t.points || 0) * 10) / 10 + '</div><div class="t-unit">POINTS</div></span>' +
+          '</div></article>';
+      }).join("");
+    }
+
+    $("mvpBox").innerHTML =
+      '<div class="mvp-row t1"><div class="mvp-l">' + emblemHtml("champion", 42) + '<div><div class="mvp-k">SEASON 5 CHAMPION</div><div class="mvp-who">' + (st[0] ? esc(st[0].name) : "12/6·12/13 우승팀") + '</div><div class="mvp-sub">기간제 @현역 챔피언 역할 자동 부여</div></div></div><div class="mvp-v num">' + (st[0] ? Math.round(st[0].points) : "6R") + '</div></div>' +
+      '<div class="mvp-row t2"><div class="mvp-l">' + emblemHtml("rookie_mvp", 42) + '<div><div class="mvp-k">TRACK 2 · I등급·44기 루키 MVP</div><div class="mvp-who">전용 시상 트랙</div><div class="mvp-sub">신입·저티어 최고 활약자 명예의 전당 박제</div></div></div><div class="mvp-v num">MVP</div></div>';
+  }
+
+  /* ── Render Tab 2: Roster & 15-Min Check-In ── */
+  function renderRoster(){
+    var A = state.apply;
+    if (!A) { $("applyList").innerHTML = '<div class="sec-meta">신청 명단을 불러오는 중입니다...</div>'; return; }
+    var list = A.list || [];
+    var checkedCount = list.filter(function(x){ return !!state.checkins[x.ign]; }).length;
+    $("applyCountMeta").textContent = (A.label || "현재 회차") + " · 신청 " + (A.count || list.length) + " / " + (A.cap || 40) + "명" + (A.closed ? " (마감)" : " (접수 중)");
+    $("checkinSummary").textContent = "15분 전 출석 체크인 " + checkedCount + " / " + list.length + "명 (로컬 체크인 · 봇 동기화 대응)";
+    $("applyStateNote").textContent = A.closed
+      ? "현재 회차 신청이 마감 상태입니다. 다음 회차 개설 후 1-Tap 참가가 활성화됩니다."
+      : "무료 모드에서는 계좌번호를 받지 않습니다. 스팀 닉네임·디코 닉네임·포부만 입력하면 즉시 등록됩니다.";
+    $("applySubmitBtn").disabled = !!A.closed;
+
+    if (!list.length) {
+      $("applyList").innerHTML = '<div class="sec-meta">아직 신청자가 없습니다.</div>';
+      return;
+    }
+    $("applyList").innerHTML = list.map(function(p){
+      var isCk = !!state.checkins[p.ign];
+      var c = state.careerByIgn[String(p.ign || "").toLowerCase()];
+      var tier = c ? c.tier : "challenger";
+      var pos = p.intro && p.intro.position ? p.intro.position : "-";
+      return '<div class="r-card' + (isCk ? " checked" : "") + '">' +
+        '<div class="c-l">' + emblemHtml(tier, 30) +
+          '<div style="min-width:0;"><div class="c-ign">' + esc(p.ign) + '</div>' +
+          '<div class="c-sub">' + esc(p.tier || "Unranked") + ' · ' + esc(pos) + (p.waiting ? ' · 대기' : '') + '</div></div></div>' +
+        '<button type="button" class="chk-btn" data-checkin="' + esc(p.ign) + '">' + (isCk ? "출석 완료" : "체크인") + '</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* ── Render Tab 3: Career 52-Player & 5-Tier Emblems ── */
+  function renderCareer(){
+    var list = state.career || [];
+    if (!list.length) return;
+    // Update tier counts on pills
+    var counts = { ALL: list.length, survivor: 0, master: 0, diamond: 0, platinum: 0, challenger: 0 };
+    list.forEach(function(p){ counts[p.tier] = (counts[p.tier] || 0) + 1; });
+    document.querySelectorAll("#tierPills .tier-pill").forEach(function(b){
+      var t = b.getAttribute("data-tier");
+      var base = t === "ALL" ? "전체" : EMBLEM_META[t].label;
+      b.textContent = base + " (" + (counts[t] || 0) + ")";
+      b.classList.toggle("on", t === state.careerFilter);
+    });
+
+    // Selected hero card
+    var sel = list.filter(function(p){ return p.ign === state.selectedCareerIgn; })[0] || list[0];
+    var m = EMBLEM_META[sel.tier];
+    var medals = [];
+    if (sel.rank === 1) medals.push('<span class="badge gold">역대 AR 1위</span>');
+    if (sel.games >= 50) medals.push('<span class="badge cyan">50판+ 아이언맨</span>');
+    if (sel.kills >= 100) medals.push('<span class="badge">통산 100킬+</span>');
+    $("careerSpotlight").innerHTML =
+      '<div class="career-hero">' +
+        '<div class="c-l" style="gap:16px;">' + emblemHtml(sel.tier, 76) +
+          '<div><div class="hero-kicker" style="color:' + m.color + ';">ALL-TIME #' + sel.rank + ' · ' + m.label + ' TIER (AR ' + sel.ar + ')</div>' +
+          '<div style="font-size:26px;font-weight:900;color:#FFFFFF;margin:2px 0;">' + esc(sel.ign) + '</div>' +
+          '<div class="t-name-row">' + (medals.join("") || '<span class="badge">' + m.ko + ' 등급</span>') + '</div></div></div>' +
+        '<div class="kpi-row">' +
+          '<div class="kpi gold"><div class="kpi-l">평균 킬 (K/G)</div><div class="kpi-v num">' + sel.killsPerGame + '</div></div>' +
+          '<div class="kpi"><div class="kpi-l">평균 딜량</div><div class="kpi-v num">' + Math.round(sel.damagePerGame) + '</div></div>' +
+          '<div class="kpi"><div class="kpi-l">통산 킬</div><div class="kpi-v num">' + sel.kills + 'K</div></div>' +
+          '<div class="kpi"><div class="kpi-l">누적 출전</div><div class="kpi-v num">' + sel.games + '판</div></div>' +
+        '</div>' +
+      '</div>';
+
+    var q = state.careerQuery.trim().toLowerCase();
+    var filtered = list.filter(function(p){
+      if (state.careerFilter !== "ALL" && p.tier !== state.careerFilter) return false;
+      if (q && String(p.ign).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $("careerGrid").innerHTML = filtered.length ? filtered.map(function(p){
+      var tm = EMBLEM_META[p.tier];
+      return '<div class="c-row" data-pick-career="' + esc(p.ign) + '">' +
+        '<div class="c-l">' + emblemHtml(p.tier, 40) +
+          '<div style="min-width:0;"><div class="c-ign">#' + p.rank + ' ' + esc(p.ign) + '</div>' +
+          '<div class="c-sub">' + p.killsPerGame + ' K/G · 평딜 ' + Math.round(p.damagePerGame) + ' · ' + p.games + '판 (' + p.kills + 'K)</div></div></div>' +
+        '<div class="c-ar"><b class="num" style="color:' + tm.color + ';">' + p.ar + '</b><span>' + tm.label + '</span></div>' +
+      '</div>';
+    }).join("") : '<div class="sec-meta">검색 조건에 맞는 선수가 없습니다.</div>';
+  }
+
+  /* ── Render Tab 4: Hall of Fame (Option B Integrated) ── */
+  function renderHof(){
+    var list = state.career || [];
+    var top3 = list.slice(0, 3);
+    var maxKills = list.slice().sort(function(a,b){ return b.kills - a.kills; })[0];
+    var maxGames = list.slice().sort(function(a,b){ return b.games - a.games; })[0];
+    $("hofSummaryMeta").textContent = "누적 " + ((state.events && state.events.events.length) || 9) + "회차 · " + list.length + "명 실데이터" +
+      (maxKills ? " · 통산 최다킬 " + maxKills.ign + "(" + maxKills.kills + "K)" : "") +
+      (maxGames ? " · 최다출전 " + maxGames.ign + "(" + maxGames.games + "판)" : "");
+
+    $("hofTop3").innerHTML = top3.map(function(p, idx){
+      return '<div class="hof-card' + (idx === 0 ? " first" : "") + '">' +
+        emblemHtml("survivor", 62) +
+        '<div><div class="mvp-k">#' + (idx + 1) + ' SURVIVOR · AR ' + p.ar + '</div>' +
+        '<div style="font-size:20px;font-weight:900;color:#FFFFFF;">' + esc(p.ign) + '</div>' +
+        '<div class="mvp-sub">' + p.killsPerGame + ' K/G · 평딜 ' + Math.round(p.damagePerGame) + ' · ' + p.kills + 'K (' + p.games + '판)</div></div></div>';
+    }).join("");
+
+    // Option B Integrated: Biweekly Best Team Leader & Manner Ace Honor Section
+    $("bestLeaderBox").innerHTML =
+      '<div class="c-l" style="gap:14px;">' + emblemHtml("best_leader", 58) + emblemHtml("manner_ace", 54) +
+        '<div><div class="mvp-k" style="color:#E9D5FF;">BIWEEKLY BEST LEADER &amp; MANNER ACE · 12/2 정식 팀장제 출범 연계</div>' +
+        '<div style="font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px;">격주 우수 팀장 · 매너왕 명예의 전당</div>' +
+        '<div class="mvp-sub">클랜원·테스트생 상향 투표 우수 팀장 및 매너왕에게 기프티콘 포상 + 명예의 전당 영구 기록(안 B 통합)</div></div></div>' +
+      '<div class="btn-row"><span class="badge gold">12월 2주차 첫 투표 오픈</span><span class="badge">여성 텟생팀장 · G/m/I 팀장 · 매너왕 대상</span></div>';
+
+    // Event Archive cards
+    var evs = (state.events && state.events.events) || [];
+    $("hofArchive").innerHTML = evs.slice(0, 6).map(function(e){
+      var isCurrent = state.board && state.board.eventId === e.id && state.board.teams && state.board.teams[0];
+      var winTxt = isCurrent ? esc(state.board.teams[0].name) + " (" + state.board.teams[0].total + " PTS)" : "클릭하여 당시 순위·2트랙 MVP 열람";
+      return '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+        '<div class="c-l">' + emblemHtml("champion", 42) +
+          '<div><div class="c-ign">' + esc(e.name) + '</div><div class="c-sub">' + md(e.start) + ' · ' + winTxt + '</div></div></div>' +
+        '<button type="button" class="btn" data-jump-event="' + e.id + '">보기</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* ── Host Studio Panel & Discord One-Click Payload Builder ── */
+  function syncHostTeamDropdown(){
+    var sel = $("penTeamSel");
+    var teams = (state.board && state.board.teams) || [];
+    sel.innerHTML = teams.length ? teams.map(function(t){
+      return '<option value="' + esc(t.name) + '">' + esc(t.name) + ' (' + t.total + ' PTS)</option>';
+    }).join("") : '<option value="">등록된 팀 없음</option>';
+  }
+
+  function buildDiscordPayloadText(){
+    var tpl = $("dcTargetSel") ? $("dcTargetSel").value : "result";
+    var evName = (state.board && state.board.event && state.board.event.name) || "GmI 킬내기";
+    var teams = (state.board && state.board.teams) || [];
+    var mvp = computeTwoTrackMvp();
+    if (tpl === "checkin") {
+      var list = (state.apply && state.apply.list) || [];
+      return "[GmI ARENA · 시작 15분 전 노쇼 체크인 알림]\n" +
+        "대상 회차: " + ((state.apply && state.apply.label) || evName) + " (신청 " + list.length + "명)\n" +
+        "디스코드 음성 대기실 입장 후 ARENA 웹앱에서 출석 체크인을 눌러 주세요.\n" +
+        "바로가기: " + location.origin + location.pathname + "#roster";
+    }
+    var lines = teams.slice(0, 5).map(function(t){
+      return t.rank + "위 **" + t.name + "** — " + t.total + "점 (" + t.kills + "킬 · 치킨 " + t.chickens + ")";
+    }).join("\n");
+    var mvpLines = [];
+    if (mvp.killKing) mvpLines.push("· Track 1 킬왕: **" + mvp.killKing.ign + "** (" + mvp.killKing.kills + "킬)");
+    if (mvp.dmgKing) mvpLines.push("· Track 1 딜왕: **" + mvp.dmgKing.ign + "** (" + mvp.dmgKing.damage + "딜)");
+    if (mvp.rookie) mvpLines.push("· Track 2 루키 MVP: **" + mvp.rookie.ign + "** (" + mvp.rookie.kills + "킬)");
+    if (tpl === "hof") {
+      return "**[HALL OF FAME · " + evName + " 공식 박제]**\n" +
+        (teams[0] ? "CHAMPION: **" + teams[0].name + "** (" + teams[0].total + " PTS)\n" : "") +
+        mvpLines.join("\n") + "\n" +
+        "상세 커리어 · 엠블럼 확인: " + location.origin + location.pathname + "#hof";
+    }
+    return "**[GmI ARENA · " + evName + " 순위 요약]**\n" +
+      (lines || "집계 대기 중") + "\n\n**2트랙 MVP**\n" +
+      (mvpLines.join("\n") || "집계 대기 중") + "\n" +
+      "실시간 보드: " + location.origin + location.pathname + "#live";
+  }
+
+  function updateDiscordPreview(){
+    if ($("dcPreviewText")) $("dcPreviewText").value = buildDiscordPayloadText();
+  }
+
+  function openHostDrawer(){
+    $("drawerBackdrop").hidden = false;
+    $("hostDrawer").hidden = false;
+    $("hostKeyInput").value = state.adminKey || "";
+    $("hostByInput").value = keep.get("kn_host_by") || "";
+    $("dcWebhookInput").value = store.get("arena_dc_webhook") || "";
+    updateDiscordPreview();
+    syncHostTeamDropdown();
+  }
+  function closeHostDrawer(){
+    $("drawerBackdrop").hidden = true;
+    $("hostDrawer").hidden = true;
+  }
+
+  function toDatetimeLocalKst(dateObj){
+    var ms = dateObj.getTime() + 9 * 3600000;
+    return new Date(ms).toISOString().slice(0, 16);
+  }
+
+  function callAdmin(body, msgElId, okText){
+    var m = $(msgElId);
+    if (!state.adminKey) { m.className = "status-msg err"; m.textContent = "먼저 운영 키 인증을 진행해 주세요."; return Promise.resolve(false); }
+    var by = ($("hostByInput").value || "").trim() || keep.get("kn_host_by") || "운영진";
+    keep.set("kn_host_by", by);
+    body.by = by;
+    return fetchJson("/api/killrace/board/admin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-key": state.adminKey },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      if (res.ok) {
+        m.className = "status-msg ok";
+        m.textContent = okText;
+        return loadKillraceLive().then(function(){ return true; });
+      }
+      var err = res.body && res.body.error;
+      m.className = "status-msg err";
+      m.textContent = (err && (err.message || err.code)) || "요청이 거부되었습니다 (" + res.status + ")";
+      return false;
+    }).catch(function(){
+      m.className = "status-msg err";
+      m.textContent = "서버 연결에 실패했습니다.";
+      return false;
+    });
+  }
+
+  /* ── Events Binding ── */
+  document.addEventListener("click", function(ev){
+    var tBtn = ev.target.closest("[data-tab]");
+    if (tBtn) { ev.preventDefault(); setTab(tBtn.getAttribute("data-tab")); return; }
+
+    var mBtn = ev.target.closest("[data-mode]");
+    if (mBtn) { setMode(mBtn.getAttribute("data-mode")); return; }
+
+    var tog = ev.target.closest("[data-toggle-team]");
+    if (tog) {
+      var tn = tog.getAttribute("data-toggle-team");
+      state.openTeams[tn] = !state.openTeams[tn];
+      renderLiveKillrace();
+      return;
+    }
+
+    var tp = ev.target.closest("#tierPills .tier-pill");
+    if (tp) { state.careerFilter = tp.getAttribute("data-tier"); renderCareer(); return; }
+
+    var pc = ev.target.closest("[data-pick-career]");
+    if (pc) { state.selectedCareerIgn = pc.getAttribute("data-pick-career"); renderCareer(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+
+    var ck = ev.target.closest("[data-checkin]");
+    if (ck) {
+      var ign = ck.getAttribute("data-checkin");
+      state.checkins[ign] = !state.checkins[ign];
+      keep.set("arena_checkins_v1", JSON.stringify(state.checkins));
+      renderRoster();
+      return;
+    }
+
+    var je = ev.target.closest("[data-jump-event]");
+    if (je) {
+      state.mode = "killrace";
+      state.eventId = Number(je.getAttribute("data-jump-event"));
+      setTab("live");
+      setMode("killrace");
+      return;
+    }
+
+    var ps = ev.target.closest("#posSeg button");
+    if (ps) {
+      state.pos = ps.getAttribute("data-v");
+      document.querySelectorAll("#posSeg button").forEach(function(x){ x.classList.toggle("on", x === ps); });
+      return;
+    }
+    var ss = ev.target.closest("#styleSeg button");
+    if (ss) {
+      state.style = ss.getAttribute("data-v");
+      document.querySelectorAll("#styleSeg button").forEach(function(x){ x.classList.toggle("on", x === ss); });
+      return;
+    }
+  });
+
+  $("eventSel").addEventListener("change", function(){
+    var v = Number(this.value);
+    if (state.mode === "killrace") { state.eventId = v; state.openTeams = {}; loadKillraceLive(); }
+    else { state.gdSeason = v; loadLeagueLive(); }
+  });
+
+  $("careerSearch").addEventListener("input", function(){ state.careerQuery = this.value; renderCareer(); });
+  $("refreshApplyBtn").addEventListener("click", function(){ loadApply().then(function(){ toast("신청 명단을 새로고침했습니다."); }); });
+
+  // Steam IGN Auto Lookup (same endpoint as killnaegi.html)
+  var lookupTimer = null;
+  $("apIgn").addEventListener("input", function(){
+    clearTimeout(lookupTimer);
+    var v = this.value.trim();
+    if (v.length < 2) { $("ignLookupMsg").textContent = ""; return; }
+    lookupTimer = setTimeout(function(){
+      $("ignLookupMsg").className = "status-msg";
+      $("ignLookupMsg").textContent = "스팀 전적 확인 중...";
+      fetchJson("/api/bpi-suggest-auto?platform=steam&name=" + encodeURIComponent(v)).then(function(res){
+        if (res.ok && res.body && res.body.found) {
+          $("ignLookupMsg").className = "status-msg ok";
+          $("ignLookupMsg").textContent = "스팀 확인 완료 · " + (res.body.tier || "전적 조회됨") + (res.body.avgDamage ? " · 평딜 " + Math.round(res.body.avgDamage) : "");
+        } else {
+          $("ignLookupMsg").className = "status-msg err";
+          $("ignLookupMsg").textContent = "스팀 닉네임을 찾을 수 없습니다. 대소문자를 확인해 주세요.";
+        }
+      });
+    }, 850);
+  });
+
+  $("applyForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var m = $("applyFormMsg");
+    var ign = $("apIgn").value.trim(), dc = $("apDiscord").value.trim(), amb = $("apAmbition").value.trim();
+    if (!ign || !dc || !amb) { m.className = "status-msg err"; m.textContent = "필수 항목을 모두 입력해 주세요."; return; }
+    $("applySubmitBtn").disabled = true;
+    m.className = "status-msg"; m.textContent = "신청 제출 중...";
+    fetchJson("/api/killrace/apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ign: ign, discord: dc, platform: "steam",
+        kind: $("apKind").value,
+        intro: { position: state.pos, style: state.style, ambition: amb, cardName: dc + " (" + $("apDept").value + ")" }
+      })
+    }).then(function(res){
+      $("applySubmitBtn").disabled = false;
+      if (res.ok) {
+        m.className = "status-msg ok";
+        m.textContent = "참가 신청이 접수되었습니다!";
+        $("applyForm").reset();
+        loadApply();
+      } else {
+        var err = res.body && res.body.error;
+        m.className = "status-msg err";
+        m.textContent = (err && (err.message || err.code)) || "신청이 마감되었거나 중복 접수입니다.";
+      }
+    }).catch(function(){
+      $("applySubmitBtn").disabled = false;
+      m.className = "status-msg err"; m.textContent = "네트워크 오류가 발생했습니다.";
+    });
+  });
+
+  // Host Drawer bindings
+  $("hostOpenBtn").addEventListener("click", openHostDrawer);
+  $("openHostSyncBtn").addEventListener("click", openHostDrawer);
+  $("hostCloseBtn").addEventListener("click", closeHostDrawer);
+  $("drawerBackdrop").addEventListener("click", closeHostDrawer);
+
+  $("hostLoginBtn").addEventListener("click", function(){
+    var k = $("hostKeyInput").value.trim();
+    if (!k) return;
+    state.adminKey = k;
+    store.set("kn_host", k);
+    keep.set("kn_host_by", $("hostByInput").value.trim() || "운영진");
+    loadKillraceLive().then(function(){
+      var m = $("hostAuthMsg");
+      if (state.isHost) { m.className = "status-msg ok"; m.textContent = "운영자 인증 완료! 모든 제어 기능이 활성화되었습니다."; }
+      else { state.adminKey = ""; store.set("kn_host", ""); m.className = "status-msg err"; m.textContent = "운영 키가 올바르지 않습니다."; }
+    });
+  });
+
+  $("presetFreeBtn").addEventListener("click", function(){
+    var d = new Date();
+    d.setHours(21, 0, 0, 0);
+    var dEnd = new Date(d.getTime() + 2 * 3600000);
+    var nextNo = ((state.events && state.events.events.length) || 8) + 1;
+    $("evNewName").value = nextNo + "회 GmI 무료 킬내기";
+    $("evNewStart").value = toDatetimeLocalKst(d);
+    $("evNewEnd").value = toDatetimeLocalKst(dEnd);
+    $("hostPresetMsg").className = "status-msg ok";
+    $("hostPresetMsg").textContent = "무료 일겜 킬내기 프리셋(2시간 · 참가비 0원)을 채웠습니다.";
+  });
+
+  $("presetLeagueBtn").addEventListener("click", function(){
+    $("evNewName").value = "12/6 2주 시범 리그 S5 (1주차 3판)";
+    $("evNewStart").value = "2026-12-06T21:00";
+    $("evNewEnd").value = "2026-12-06T23:00";
+    $("hostPresetMsg").className = "status-msg ok";
+    $("hostPresetMsg").textContent = "12/6 2주 시범 리그 S5 프리셋(6판 합산 · 참가비 0원)을 채웠습니다.";
+  });
+
+  $("evCreateBtn").addEventListener("click", function(){
+    var name = $("evNewName").value.trim();
+    var st = $("evNewStart").value, en = $("evNewEnd").value;
+    if (!name || !st || !en) { $("hostPresetMsg").className = "status-msg err"; $("hostPresetMsg").textContent = "회차명과 시작/종료 시각을 입력해 주세요."; return; }
+    callAdmin({
+      action: "eventCreate",
+      name: name,
+      start: new Date(st + ":00+09:00").toISOString(),
+      end: new Date(en + ":00+09:00").toISOString()
+    }, "hostPresetMsg", "새 회차를 생성했습니다!").then(function(ok){ if (ok) loadEvents(); });
+  });
+
+  $("runNowBtn").addEventListener("click", function(){
+    callAdmin({ action: "run" }, "hostPresetMsg", "PUBG API 즉시 집계를 완료했습니다!");
+  });
+
+  $("penMinus5Btn").addEventListener("click", function(){ $("penPtsInput").value = "-5"; });
+  $("penMinus10Btn").addEventListener("click", function(){ $("penPtsInput").value = "-10"; });
+  $("penApplyBtn").addEventListener("click", function(){
+    var team = $("penTeamSel").value;
+    var delta = Number($("penPtsInput").value);
+    var reason = $("penReasonInput").value.trim() || "매너 규정 감점";
+    if (!team || !isFinite(delta) || delta === 0) { $("hostPenMsg").className = "status-msg err"; $("hostPenMsg").textContent = "대상 팀과 감점 점수를 확인해 주세요."; return; }
+    var curTeam = ((state.board && state.board.teams) || []).filter(function(t){ return t.name === team; })[0];
+    var nextBonus = (curTeam && curTeam.bonus ? Number(curTeam.bonus) : 0) + delta;
+    if (!confirm(team + "에 매너 감점 " + delta + "점 (" + reason + ")을 적용할까요? (누적 보너스/감점: " + signed(nextBonus) + ")")) return;
+    callAdmin({ action: "bonus", event: state.board.eventId, team: team, points: nextBonus }, "hostPenMsg", team + " 매너 감점(" + delta + " · " + reason + ") 반영 완료!");
+  });
+
+  $("dcTargetSel").addEventListener("change", updateDiscordPreview);
+  $("dcWebhookInput").addEventListener("change", function(){ store.set("arena_dc_webhook", this.value.trim()); });
+
+  function copyText(txt){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){ toast("디스코드 공지 문구를 복사했습니다."); });
+    } else {
+      prompt("아래 문구를 복사해 주세요", txt);
+    }
+  }
+  $("copyDiscordSummaryBtn").addEventListener("click", function(){ copyText(buildDiscordPayloadText()); });
+  $("dcCopyBtn").addEventListener("click", function(){ copyText($("dcPreviewText").value); });
+
+  // Explicit owner-click ONLY Discord Push (NEVER auto-triggered!)
+  $("dcPushBtn").addEventListener("click", function(){
+    var url = $("dcWebhookInput").value.trim();
+    var content = $("dcPreviewText").value.trim();
+    var m = $("dcPushMsg");
+    if (!url) { m.className = "status-msg err"; m.textContent = "웹훅 또는 봇 브릿지 URL을 먼저 입력해 주세요."; return; }
+    if (!confirm("실제 디스코드 채널로 위 내용을 지금 발송할까요?")) return;
+    m.className = "status-msg"; m.textContent = "디스코드 발송 중...";
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: content })
+    }).then(function(r){
+      if (r.ok || r.status === 204) { m.className = "status-msg ok"; m.textContent = "디스코드 채널 발송을 완료했습니다!"; }
+      else { m.className = "status-msg err"; m.textContent = "발송 실패 (HTTP " + r.status + ")"; }
+    }).catch(function(){
+      m.className = "status-msg err"; m.textContent = "CORS 또는 네트워크 오류 — 봇 브릿지 URL을 사용하거나 문구 복사로 게시해 주세요.";
+    });
+  });
+
+  /* ── Boot ── */
+  setTab(state.tab);
+  if (QS.get("host") === "1") openHostDrawer();
+
+  Promise.all([loadEvents(), loadCareer(), loadGdMeta(), loadApply()]).then(function(){
+    if (state.mode === "killrace") loadKillraceLive();
+    else loadLeagueLive();
+  });
+
+  // 1-minute auto refresh (lightweight fetch only)
+  setInterval(function(){
+    if (state.tab === "live") {
+      if (state.mode === "killrace") loadKillraceLive();
+      else loadLeagueLive();
+    }
+  }, 60000);
+})();
+</script>
+</body>
+</html>
