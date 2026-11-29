@@ -333,6 +333,46 @@ a:hover{text-decoration:underline;}
   border:1px solid rgba(206,186,255,0.34);
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
 }
+.hof-open-hero{
+  border-radius:var(--r-lg);padding:22px 24px;
+  background:linear-gradient(120deg, rgba(242,201,125,0.12) 0%, rgba(24,20,44,0.92) 48%, rgba(12,11,22,0.96) 100%);
+  border:1px solid var(--gold-dim);
+  display:flex;flex-direction:column;gap:16px;
+}
+.hof-open-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;}
+.hof-open-title{font-size:clamp(20px,2.5vw,26px);font-weight:900;color:#FFFFFF;letter-spacing:-0.02em;margin-top:4px;}
+.hof-throne-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.hof-throne{
+  border-radius:13px;padding:14px 16px;background:rgba(9,8,19,0.74);border:1px dashed rgba(206,192,255,0.28);
+  display:flex;align-items:center;gap:12px;
+}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
+.codex-item{
+  border-radius:13px;padding:12px 13px;background:rgba(13,12,24,0.84);border:1px solid var(--line);
+  display:flex;align-items:center;gap:11px;
+}
+.codex-item .ct-en{font-family:var(--tech);font-size:10.5px;letter-spacing:0.12em;font-weight:700;}
+.codex-item .ct-ko{font-size:14px;font-weight:800;color:#FFFFFF;margin-top:1px;}
+.codex-item .ct-cond{font-size:11.5px;color:var(--ink-dim);margin-top:2px;line-height:1.35;}
+.legacy-box{
+  border-radius:var(--r-lg);background:rgba(13,12,24,0.76);border:1px solid var(--line);overflow:hidden;
+}
+.legacy-box summary{
+  list-style:none;cursor:pointer;padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:14px;font-weight:800;color:var(--ink-dim);
+}
+.legacy-box summary::-webkit-details-marker{display:none;}
+.legacy-box summary:hover{color:#FFFFFF;background:rgba(255,255,255,0.03);}
+.legacy-box[open] summary{border-bottom:1px solid var(--line);color:#FFFFFF;}
+.legacy-inner{padding:16px 18px;display:flex;flex-direction:column;gap:14px;}
+.ref-banner{
+  border-radius:11px;padding:9px 14px;margin-bottom:12px;
+  background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.26);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  font-size:12.5px;color:#BAE6FD;
+}
+.ref-banner b{color:#FFFFFF;}
 
 /* Host Studio Slide Drawer */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(4,3,10,0.72);z-index:60;}
@@ -384,7 +424,7 @@ body.obs-mode .wrap{max-width:1840px;padding:24px 36px;}
   .desk-tabs{display:none;}
   .mob-dock{display:grid;}
   .grid-main{grid-template-columns:1fr;}
-  .hof-top3{grid-template-columns:1fr;}
+  .hof-top3,.hof-throne-grid{grid-template-columns:1fr;}
 }
 @media (max-width:640px){
   .topbar-in{padding:0 12px;gap:8px;}
@@ -562,6 +602,10 @@ body.obs-mode .wrap{max-width:1840px;padding:24px 36px;}
 
   <!-- TAB 3: CAREER / 52-PLAYER STATS & EMBLEMS -->
   <section id="tab-career" class="tab-panel" hidden>
+    <div class="ref-banner">
+      <span><b>과거 1~9회 누적 참고 데이터</b> · 탈퇴·휴면 인원이 일부 포함된 기본 참고용 지표입니다.</span>
+      <span class="badge cyan">신규 시즌 개막 시 현역 스탯 자동 전환</span>
+    </div>
     <div id="careerSpotlight"></div>
     <div class="card">
       <div class="filter-bar">
@@ -581,32 +625,53 @@ body.obs-mode .wrap{max-width:1840px;padding:24px 36px;}
     </div>
   </section>
 
-  <!-- TAB 4: HALL OF FAME (OPTION B INTEGRATED) -->
+  <!-- TAB 4: HALL OF FAME (NEW SEASON CLEAN START + LEGACY ARCHIVE COLLAPSED) -->
   <section id="tab-hof" class="tab-panel" hidden>
     <div class="stack" style="gap:18px;">
-      <div>
-        <div class="sec-h">
-          <h2>올타임 레전드 보드 <small>ALL-TIME SURVIVOR TOP 3</small></h2>
-          <span class="sec-meta" id="hofSummaryMeta">누적 9회차 · 52명 실데이터</span>
+      <!-- Clean New Season Opening Hero -->
+      <div class="hof-open-hero">
+        <div class="hof-open-top">
+          <div>
+            <div class="hero-kicker" style="color:var(--gold);">NEW SEASON HALL OF FAME · CLEAN START</div>
+            <h2 class="hof-open-title">곧 시작되는 무료 일겜 킬내기 &amp; 12/6 2주 리그 S5의 첫 번째 전설을 기다립니다!</h2>
+            <p class="hero-sub">명예의 전당은 새 킬내기 · 2주 시범 리그 · 45시즌 월간 리그 실전 결과부터 현역 클랜원으로 채워집니다.</p>
+          </div>
+          <span class="badge gold">12/6(일) 21:00 첫 개막</span>
         </div>
-        <div class="hof-top3" id="hofTop3"></div>
+        <div class="hof-throne-grid" id="hofThrones"></div>
       </div>
 
+      <!-- 12 Emblem Codex + Unlock Conditions -->
+      <div class="card stack" style="gap:14px;">
+        <div class="sec-h" style="margin-bottom:0;">
+          <h2>12종 배그 티어 · 업적 엠블럼 도감 &amp; 획득 조건 <small>EMBLEM CODEX (5 TIERS + 7 MEDALS)</small></h2>
+          <span class="sec-meta">웹앱 · OBS 오버레이 · 디코 64×64 역할 아이콘 통일 적용</span>
+        </div>
+        <div class="codex-grid" id="hofCodexTiers"></div>
+        <div class="codex-grid" id="hofCodexMedals"></div>
+      </div>
+
+      <!-- Option B Integrated: Biweekly Best Leader & Manner Ace -->
       <div>
         <div class="sec-h">
-          <h2>격주 우수 팀장 &amp; 클랜 공로자 <small>OPTION B · BEST LEADER HONOR</small></h2>
+          <h2>격주 우수 팀장 &amp; 매너왕 보드 <small>OPTION B · BEST LEADER &amp; MANNER ACE</small></h2>
           <span class="sec-meta">회비 0원 · 클랜원·텟생 상향 투표 선정</span>
         </div>
         <div class="leader-box" id="bestLeaderBox"></div>
       </div>
 
-      <div>
-        <div class="sec-h">
-          <h2>회차별 우승팀 &amp; 2트랙 MVP 아카이브 <small>EVENT ARCHIVE</small></h2>
-          <span class="sec-meta">디스코드 #명예의-전당 자동 박제 원본</span>
+      <!-- Collapsible Legacy Archive (Closed by Default!) -->
+      <details class="legacy-box" id="legacyArchiveDetails">
+        <summary>
+          <span>과거 1~9회 레거시 참고 아카이브 열기 (기본 참고 데이터 · 52명 누적)</span>
+          <span class="badge">클릭하여 펼치기</span>
+        </summary>
+        <div class="legacy-inner">
+          <p class="sec-meta" id="hofSummaryMeta">과거 1~9회 참고 데이터 (일부 탈퇴·휴면 인원 포함 · 신규 시즌 명예의 전당과 분리 운영)</p>
+          <div class="hof-top3" id="hofTop3"></div>
+          <div class="hof-archive" id="hofArchive"></div>
         </div>
-        <div class="hof-archive" id="hofArchive"></div>
-      </div>
+      </details>
     </div>
   </section>
 </main>
@@ -1230,25 +1295,44 @@ body.obs-mode .wrap{max-width:1840px;padding:24px 36px;}
     }).join("") : '<div class="sec-meta">검색 조건에 맞는 선수가 없습니다.</div>';
   }
 
-  /* ── Render Tab 4: Hall of Fame (Option B Integrated) ── */
+  /* ── Render Tab 4: Hall of Fame (New Season Clean Start + 12 Emblem Codex + Collapsed Legacy Archive) ── */
   function renderHof(){
-    var list = state.career || [];
-    var top3 = list.slice(0, 3);
-    var maxKills = list.slice().sort(function(a,b){ return b.kills - a.kills; })[0];
-    var maxGames = list.slice().sort(function(a,b){ return b.games - a.games; })[0];
-    $("hofSummaryMeta").textContent = "누적 " + ((state.events && state.events.events.length) || 9) + "회차 · " + list.length + "명 실데이터" +
-      (maxKills ? " · 통산 최다킬 " + maxKills.ign + "(" + maxKills.kills + "K)" : "") +
-      (maxGames ? " · 최다출전 " + maxGames.ign + "(" + maxGames.games + "판)" : "");
+    // 1) Clean New Season Empty Thrones
+    $("hofThrones").innerHTML =
+      '<div class="hof-throne">' + emblemHtml("champion", 50) +
+        '<div><div class="mvp-k">FIRST CHAMPION</div><div class="c-ign">첫 번째 우승팀 대기 중</div><div class="c-sub">신규 무료 킬내기 · 12/6 리그 S5 우승팀 박제</div></div></div>' +
+      '<div class="hof-throne">' + emblemHtml("kill_leader", 50) +
+        '<div><div class="mvp-k">TRACK 1 · 킬왕 / 딜왕</div><div class="c-ign">첫 번째 전체 MVP 대기 중</div><div class="c-sub">현역 킬왕·딜왕 기간제 디코 역할 자동 부여</div></div></div>' +
+      '<div class="hof-throne">' + emblemHtml("rookie_mvp", 50) +
+        '<div><div class="mvp-k" style="color:#7DD3FC;">TRACK 2 · 루키 MVP</div><div class="c-ign">I등급·44/45기 주인공 대기 중</div><div class="c-sub">신입·저티어 최고 활약자 전용 시상 트랙</div></div></div>';
 
-    $("hofTop3").innerHTML = top3.map(function(p, idx){
-      return '<div class="hof-card' + (idx === 0 ? " first" : "") + '">' +
-        emblemHtml("survivor", 62) +
-        '<div><div class="mvp-k">#' + (idx + 1) + ' SURVIVOR · AR ' + p.ar + '</div>' +
-        '<div style="font-size:20px;font-weight:900;color:#FFFFFF;">' + esc(p.ign) + '</div>' +
-        '<div class="mvp-sub">' + p.killsPerGame + ' K/G · 평딜 ' + Math.round(p.damagePerGame) + ' · ' + p.kills + 'K (' + p.games + '판)</div></div></div>';
-    }).join("");
+    // 2) 12-Emblem Codex (5 Tiers + 7 Special Medals)
+    var tiersSpec = [
+      { id: "survivor",   cond: "10판+ & AR 1,050+ (TOP 3)" },
+      { id: "master",     cond: "10판+ & AR 800 ~ 1,049" },
+      { id: "diamond",    cond: "10판+ & AR 550 ~ 799" },
+      { id: "platinum",   cond: "10판+ & AR 350 ~ 549" },
+      { id: "challenger", cond: "첫 참가 즉시 지급 · 루키 성장" }
+    ];
+    var medalsSpec = [
+      { id: "champion",     cond: "회차·리그 우승팀 전원" },
+      { id: "kill_leader",  cond: "최근 회차 개인 최다 킬" },
+      { id: "damage_king",  cond: "최근 회차 개인 최다 딜량" },
+      { id: "chicken_king", cond: "최다 치킨 · 연속 치킨 달성" },
+      { id: "rookie_mvp",   cond: "Track 2 I등급·44/45기 MVP" },
+      { id: "best_leader",  cond: "격주 상향 투표 우수 팀장" },
+      { id: "manner_ace",   cond: "팀원 추천 매너왕 선정" }
+    ];
+    function codexCard(item){
+      var m = EMBLEM_META[item.id];
+      return '<div class="codex-item">' + emblemHtml(item.id, 46) +
+        '<div style="min-width:0;"><div class="ct-en" style="color:' + m.color + ';">' + m.label + '</div>' +
+        '<div class="ct-ko">' + m.ko + '</div><div class="ct-cond">' + item.cond + '</div></div></div>';
+    }
+    $("hofCodexTiers").innerHTML = tiersSpec.map(codexCard).join("");
+    $("hofCodexMedals").innerHTML = medalsSpec.map(codexCard).join("");
 
-    // Option B Integrated: Biweekly Best Team Leader & Manner Ace Honor Section
+    // 3) Option B Integrated: Biweekly Best Team Leader & Manner Ace Honor Section
     $("bestLeaderBox").innerHTML =
       '<div class="c-l" style="gap:14px;">' + emblemHtml("best_leader", 58) + emblemHtml("manner_ace", 54) +
         '<div><div class="mvp-k" style="color:#E9D5FF;">BIWEEKLY BEST LEADER &amp; MANNER ACE · 12/2 정식 팀장제 출범 연계</div>' +
@@ -1256,13 +1340,29 @@ body.obs-mode .wrap{max-width:1840px;padding:24px 36px;}
         '<div class="mvp-sub">클랜원·테스트생 상향 투표 우수 팀장 및 매너왕에게 기프티콘 포상 + 명예의 전당 영구 기록(안 B 통합)</div></div></div>' +
       '<div class="btn-row"><span class="badge gold">12월 2주차 첫 투표 오픈</span><span class="badge">여성 텟생팀장 · G/m/I 팀장 · 매너왕 대상</span></div>';
 
-    // Event Archive cards
+    // 4) Collapsed Legacy Reference Archive (Old 1~9 events · 52-player baseline)
+    var list = state.career || [];
+    var top3 = list.slice(0, 3);
+    var maxKills = list.slice().sort(function(a,b){ return b.kills - a.kills; })[0];
+    var maxGames = list.slice().sort(function(a,b){ return b.games - a.games; })[0];
+    $("hofSummaryMeta").textContent = "과거 1~" + ((state.events && state.events.events.length) || 9) + "회 레거시 참고 기록 (" + list.length + "명 · 일부 탈퇴/휴면 인원 포함)" +
+      (maxKills ? " · 참고 최다킬 " + maxKills.ign + "(" + maxKills.kills + "K)" : "") +
+      (maxGames ? " · 최다출전 " + maxGames.ign + "(" + maxGames.games + "판)" : "");
+
+    $("hofTop3").innerHTML = top3.map(function(p, idx){
+      return '<div class="hof-card' + (idx === 0 ? " first" : "") + '">' +
+        emblemHtml("survivor", 56) +
+        '<div><div class="mvp-k">레거시 참고 #' + (idx + 1) + ' · AR ' + p.ar + '</div>' +
+        '<div style="font-size:18px;font-weight:900;color:#FFFFFF;">' + esc(p.ign) + '</div>' +
+        '<div class="mvp-sub">' + p.killsPerGame + ' K/G · 평딜 ' + Math.round(p.damagePerGame) + ' · ' + p.kills + 'K (' + p.games + '판)</div></div></div>';
+    }).join("");
+
     var evs = (state.events && state.events.events) || [];
-    $("hofArchive").innerHTML = evs.slice(0, 6).map(function(e){
+    $("hofArchive").innerHTML = evs.slice(0, 9).map(function(e){
       var isCurrent = state.board && state.board.eventId === e.id && state.board.teams && state.board.teams[0];
-      var winTxt = isCurrent ? esc(state.board.teams[0].name) + " (" + state.board.teams[0].total + " PTS)" : "클릭하여 당시 순위·2트랙 MVP 열람";
+      var winTxt = isCurrent ? esc(state.board.teams[0].name) + " (" + state.board.teams[0].total + " PTS)" : "참고 기록 열람";
       return '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
-        '<div class="c-l">' + emblemHtml("champion", 42) +
+        '<div class="c-l">' + emblemHtml("champion", 38) +
           '<div><div class="c-ign">' + esc(e.name) + '</div><div class="c-sub">' + md(e.start) + ' · ' + winTxt + '</div></div></div>' +
         '<button type="button" class="btn" data-jump-event="' + e.id + '">보기</button>' +
       '</div>';
