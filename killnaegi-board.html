@@ -81,6 +81,7 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
 .tag.boost{background:var(--accent-soft);color:var(--accent-ink);}
 .tag.leave{background:var(--red-soft);color:var(--red);}
 .tag.ok{background:var(--green-soft);color:var(--green);}
+.tag.cor3{background:#FEF3C7;color:#92400E;vertical-align:middle;margin-left:5px;}
 .host-row{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;}
 .mini.on{background:var(--red-soft);border-color:var(--red-soft);color:var(--red);}
@@ -125,7 +126,7 @@ body.obs .top h1 span{color:#FBBF24;}
 body.obs .chips{gap:4px;justify-content:flex-end;}
 body.obs .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#E5E7EB;font-size:13px;font-weight:700;padding:3px 9px;}
 body.obs .chip b{color:#fff;}
-body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov,body.obs .ex-pub,body.obs .csv-btn,body.obs #hostMismatch{display:none !important;}
+body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov,body.obs .ex-pub,body.obs .csv-btn,body.obs #hostMismatch,body.obs .cor3{display:none !important;}
 body.obs .wrap{max-width:420px;margin:0;padding:6px 0 0;}
 body.obs .team{background:rgba(17,18,20,.88);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;margin-top:8px;box-shadow:0 6px 18px rgba(0,0,0,.38);position:relative;}
 body.obs .team:first-child{margin-top:4px;}
@@ -447,10 +448,11 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         var exList = Array.isArray(t.excludedGames) ? t.excludedGames : Array.isArray(t.excluded) ? t.excluded : [];
         var exCount = Number(t.excludedCount) || exList.length;
         var exPub = !obsMode && exCount > 0 ? '<div class="ex-pub">인정 안 된 판 ' + exCount + "개 — 팀장에게 닉 확인 요청</div>" : "";
+        var cor3 = !obsMode && t.fallback3Man === true ? ' <span class="tag cor3">3인 보정 (×1.18)</span>' : "";
         return '<article class="team' + (t.rank === 1 ? " first" : "") + '">' +
           '<button type="button" class="team-h" data-act="toggle" data-team="' + esc(t.name) + '" aria-expanded="' + isOpen + '">' +
             '<span class="rk">' + t.rank + '</span>' +
-            '<span><span class="name">' + esc(t.name) + obsDone + move + '</span><span class="sub" style="display:block;">' + sub + "</span></span>" +
+            '<span><span class="name">' + esc(t.name) + obsDone + move + cor3 + '</span><span class="sub" style="display:block;">' + sub + "</span></span>" +
             '<span class="score"><span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span>" + obsGoal +
               (t.provisional ? '<span class="prov">잠정 +' + t.provisional + "킬</span>" : "") +
               "</span>" + (t.shot ? shotText(t.shot) : "") +

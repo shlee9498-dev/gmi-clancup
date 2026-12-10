@@ -486,6 +486,17 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .atag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);}
 .atag.goal{background:var(--band);color:var(--acc);box-shadow:none;}
 .atag.voice{background:var(--acc-soft);color:var(--ok);box-shadow:none;}
+.atag.cor3{background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;}
+.cor3-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;vertical-align:1px;white-space:nowrap;}
+.auto-rule{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--chip);color:var(--body);white-space:nowrap;}
+.auto-rule.warn{background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;}
+.auto-warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:13px;font-weight:600;line-height:1.5;}
+.auto-open-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
+.auto-open-form{margin-top:10px;padding:12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:10px;}
+.auto-open-row{display:grid;gap:4px;}
+.auto-open-row label{font-size:12.5px;font-weight:700;color:var(--body);}
+.auto-open-sel{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;font-size:14px;font-weight:600;color:var(--ink);}
+.auto-open-sel:focus{outline:2px solid var(--link);outline-offset:1px;}
 .ateam-m{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px;border-top:1px solid var(--line);}
 .ateam-m:first-of-type{border-top:0;}
 .ateam-m .mn{font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere;}
@@ -495,9 +506,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .grade-box{margin-top:12px;border-top:1px solid var(--line);padding-top:4px;}
 .grade-card .grade-box{margin-top:0;border-top:0;padding-top:0;}
 .grade-list{list-style:none;margin-top:4px;}
-.grade-list li{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;}
+.grade-list li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;}
 .grade-list li:first-child{border-top:0;}
-.gbadge{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;}
+.gbadge{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;}
 .gbadge.hi{background:var(--acc-soft);color:var(--band);box-shadow:inset 0 0 0 1px var(--ok);}
 .gbadge.mid{background:var(--chip);color:var(--ink);}
 .gbadge.lo{background:var(--bg);color:var(--body);box-shadow:inset 0 0 0 1px var(--line);}
@@ -974,14 +985,48 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (k === "top") job("top", loadTop);
   });
 
+  $("v-home").addEventListener("change", function (e) {
+    if (e.target.id === "autoOpenStart") autoOpenStart = e.target.value;
+    if (e.target.id === "autoOpenPenalty") autoOpenPenalty = e.target.value;
+  });
+
   /* ---------- 무인 킬내기 라이브 로비 (GET /api/killrace/auto/session · 디코 양방향 동기화) ---------- */
   var AUTO = null, autoSkew = 0, autoBusy = false, autoMsg = null, autoCdTimer = null;
+  var autoWarn = null, autoOpenForm = false, autoOpenStart = "+15m", autoOpenPenalty = "none";
   var GRADE_CACHE = {};
+  var AUTO_ERR = {
+    not_clan_member: "GmI 클랜원만 참가 신청할 수 있어요.",
+    hold_member_blocked: "보류 상태에서는 킬내기 참가가 제한돼요. 운영진에게 문의해 주세요.",
+    no_registered_steam: "디스코드 #🔗│등록계에서 스팀 본계 등록 후 신청해 주세요!",
+    daily_limit_reached: "오늘 자율 킬내기 개설 상한(3회)에 도달했어요.",
+    duplicate_pubg_name: "이미 다른 계정으로 신청된 스팀 닉이에요.",
+    forbidden: "자율 킬내기 방을 열 권한이 없어요."
+  };
+  function autoErrorText(r, fallback) {
+    var b = r && r.body;
+    var code = (r && r.code) || (b && b.code) || (b && typeof b.error === "string" ? b.error : b && b.error && b.error.code) || null;
+    if (code && AUTO_ERR[code]) return AUTO_ERR[code];
+    var msg = (b && b.error && b.error.message) || (b && b.message) || "";
+    return msg || fallback || "처리에 실패했어요. 잠시 뒤 다시 눌러 주세요";
+  }
+  function kstTodayAt(h, m, nowMs) {
+    var d = kst(nowMs);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h - 9, m, 0, 0);
+  }
+  function resolveAutoStartAt(val, nowMs) {
+    if (val === "+30m") return new Date(nowMs + 30 * 60000).toISOString();
+    if (val === "today_2030") return new Date(kstTodayAt(20, 30, nowMs)).toISOString();
+    if (val === "today_2100") return new Date(kstTodayAt(21, 0, nowMs)).toISOString();
+    return new Date(nowMs + 15 * 60000).toISOString();
+  }
   function normAuto(raw) {
     if (!raw || typeof raw !== "object") return null;
     var s = raw.session && typeof raw.session === "object" ? raw.session : raw;
-    if (!s || (!s.status && !s.id && !s.nextOpenAt && !raw.nextOpenAt && !s.startAt && !s.teams && !s.participants)) return null;
-    var parts = Array.isArray(s.participants) ? s.participants : Array.isArray(raw.participants) ? raw.participants : [];
+    if (!s || (!s.status && !s.id && !s.nextOpenAt && !raw.nextOpenAt && !s.startAt && !s.teams && !s.participants && !s.entries && !raw.entries)) return null;
+    var parts = Array.isArray(s.entries) ? s.entries
+      : Array.isArray(raw.entries) ? raw.entries
+      : Array.isArray(s.participants) ? s.participants
+      : Array.isArray(raw.participants) ? raw.participants : [];
     var teams = Array.isArray(s.teams) ? s.teams : Array.isArray(raw.teams) ? raw.teams : [];
     var me = raw.me || s.me || raw.mySignup || s.mySignup || null;
     var counts = s.counts || raw.counts || null;
@@ -996,10 +1041,15 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       checkinEndAt: toMs(s.checkinEndAt != null ? s.checkinEndAt : s.checkinDeadline),
       nextOpenAt: toMs(s.nextOpenAt != null ? s.nextOpenAt : raw.nextOpenAt != null ? raw.nextOpenAt : s.nextStartAt),
       boardUrl: s.boardUrl || raw.boardUrl || "",
+      scoring: s.scoring || (s.rules && s.rules.scoring) || raw.scoring || null,
+      racePenalty: s.racePenalty || (s.rules && s.rules.racePenalty) || raw.racePenalty || null,
+      inactiveWarning: s.inactiveWarning || raw.inactiveWarning || null,
+      entries: parts,
       participants: parts,
       teams: teams,
       me: me,
-      counts: counts
+      counts: counts,
+      canOpen: !!(raw.canOpen)
     };
   }
   function loadAutoSession() {
@@ -1008,15 +1058,16 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         if (r.body.serverNow) autoSkew = Number(r.body.serverNow) - Date.now();
         var s = normAuto(r.body);
         AUTO = s || { fallback: true, status: "scheduled" };
+        AUTO.canOpen = !!(r.body && r.body.canOpen);
       } else {
-        if (!AUTO) AUTO = { fallback: true, status: "scheduled" };
+        if (!AUTO) AUTO = { fallback: true, status: "scheduled", canOpen: false };
       }
       renderAuto();
       if (AUTO && !AUTO.fallback && (AUTO.status === "finished" || AUTO.status === "ended" || AUTO.status === "completed") && AUTO.eventId) {
         loadGradeSummary(AUTO.eventId, "autoGrade");
       }
     }, function () {
-      if (!AUTO) AUTO = { fallback: true, status: "scheduled" };
+      if (!AUTO) AUTO = { fallback: true, status: "scheduled", canOpen: false };
       renderAuto();
     });
   }
@@ -1076,17 +1127,73 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     });
     return { confirmed: conf, checkedIn: chk, waiting: wait };
   }
+  function findMyEntryInList(s) {
+    var list = s.entries || s.participants || [];
+    var meIgn = (s.me && (s.me.pubgName || s.me.ign)) || ME_IGN || "";
+    var low = meIgn ? String(meIgn).toLowerCase() : "";
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p) continue;
+      if (p.isMe) return p;
+      var n = p.pubgName || p.ign || p.nick || p.displayName || p.name || "";
+      if (low && n && String(n).toLowerCase() === low) return p;
+    }
+    return null;
+  }
   function myAutoEntry(s) {
+    var inList = findMyEntryInList(s);
     if (s.me && typeof s.me === "object") {
       if (s.me.signedUp === false) return null;
-      if (s.me.signedUp || s.me.role || s.me.status || s.me.checkedIn || s.me.checked_in) return s.me;
+      if (s.me.signedUp || s.me.role || s.me.status || s.me.checkedIn || s.me.checked_in) {
+        if (inList && inList.inactiveWarning && !s.me.inactiveWarning) {
+          return {
+            role: s.me.role || inList.role,
+            status: s.me.status || inList.status,
+            checkedIn: s.me.checkedIn || s.me.checked_in || inList.checkedIn || inList.checked_in,
+            inactiveWarning: inList.inactiveWarning
+          };
+        }
+        return s.me;
+      }
     }
-    if (!ME_IGN) return null;
-    var low = ME_IGN.toLowerCase();
-    return (s.entries || s.participants || []).filter(function (p) {
-      var n = p.pubgName || p.ign || p.nick || p.displayName || p.name || "";
-      return n && String(n).toLowerCase() === low;
-    })[0] || null;
+    return inList;
+  }
+  function myInactiveWarning(s, mine) {
+    var w = (mine && mine.inactiveWarning) || (s.me && s.me.inactiveWarning) || s.inactiveWarning || "";
+    if (!w) {
+      var inList = findMyEntryInList(s);
+      if (inList && inList.inactiveWarning) w = inList.inactiveWarning;
+    }
+    if (!w && autoWarn && (!s.id || !autoWarn.sessionId || autoWarn.sessionId === s.id)) {
+      w = autoWarn.text;
+    }
+    return w ? String(w).trim() : "";
+  }
+  function renderAutoOpenBox(s) {
+    if (!s || !s.canOpen) return "";
+    var h = '<div class="auto-open-box">' +
+      '<button type="button" class="btn acc wide" style="margin-top:0;" data-auto="open-toggle" aria-expanded="' + String(autoOpenForm) + '">⚡ 자율 킬내기 방 열기</button>';
+    if (autoOpenForm) {
+      h += '<div class="auto-open-form" id="autoOpenForm">' +
+        '<div class="auto-open-row"><label for="autoOpenStart">시작 시각</label>' +
+          '<select class="auto-open-sel" id="autoOpenStart">' +
+            '<option value="+15m"' + (autoOpenStart === "+15m" ? " selected" : "") + '>15분 뒤 바로 시작</option>' +
+            '<option value="+30m"' + (autoOpenStart === "+30m" ? " selected" : "") + '>30분 뒤 시작</option>' +
+            '<option value="today_2030"' + (autoOpenStart === "today_2030" ? " selected" : "") + '>오늘 20:30</option>' +
+            '<option value="today_2100"' + (autoOpenStart === "today_2100" ? " selected" : "") + '>오늘 21:00</option>' +
+          '</select></div>' +
+        '<div class="auto-open-row"><label for="autoOpenPenalty">사망 감점 룰</label>' +
+          '<select class="auto-open-sel" id="autoOpenPenalty">' +
+            '<option value="none"' + (autoOpenPenalty === "none" ? " selected" : "") + '>목표 선착 · 무감점 (기본)</option>' +
+            '<option value="tier_scaled"' + (autoOpenPenalty === "tier_scaled" ? " selected" : "") + '>등급별 차등 감점 (I·M -2 / G -4)</option>' +
+          '</select></div>' +
+        '<div class="auto-acts" style="margin-top:2px;">' +
+          '<button type="button" class="btn dark" data-auto="open-submit"' + (autoBusy ? " disabled" : "") + '>방 열기</button>' +
+          '<button type="button" class="btn line" data-auto="open-toggle"' + (autoBusy ? " disabled" : "") + '>닫기</button>' +
+        '</div></div>';
+    }
+    h += "</div>";
+    return h;
   }
   function safeName(p) {
     var v = p && (p.pubgName || p.ign || p.displayName || p.nick || p.name || "");
@@ -1114,16 +1221,30 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       : s.nextOpenAt ? "다음 오픈 " + mdw(s.nextOpenAt) + " " + hm(s.nextOpenAt) + " KST"
       : s.startAt ? mdw(s.startAt) + " " + hm(s.startAt) + " KST"
       : "자동 스케줄 대기 중";
+    var isOpen = s.status === "open" || s.status === "recruiting";
+    var isCheckin = s.status === "checkin" || s.status === "replenishing" || s.status === "checking_in";
+    var isLive = s.status === "live" || s.status === "running" || s.status === "active";
+    var isDone = s.status === "finished" || s.status === "ended" || s.status === "completed";
+    var isActive = isOpen || isCheckin || isLive;
+    var rulePill = isActive
+      ? (s.racePenalty === "tier_scaled"
+        ? '<span class="auto-rule warn">등급별 차등 감점 (I·M -2 · G -4)</span>'
+        : '<span class="auto-rule">무감점</span>')
+      : "";
     var html = "";
     if (s.title) html += '<p class="card-sub" style="margin-top:4px;font-weight:700;color:var(--ink);">' + esc(s.title) + "</p>";
     html += '<div class="auto-meta"><span>' + esc(timeStr) + "</span>" +
+      (rulePill || "") +
       (tgt ? '<span class="auto-cd" id="autoCd">' + esc(tgt.label) + ' <span class="num" id="autoCdVal">' + esc(fmtCd(tgt.at - nowMs)) + "</span></span>" : "") + "</div>";
 
-    if (s.fallback || (s.status === "scheduled" && !(s.participants || []).length && !(s.teams || []).length)) {
+    var parts = s.entries || s.participants || [];
+    if (s.fallback || (!isActive && !isDone && !parts.length && !(s.teams || []).length)) {
       html += '<p class="note" style="margin-top:8px;">운영자 없이 정해진 시각에 자동으로 열리고 디스코드와 실시간 동기화돼요. 모집이 열리면 여기서 1초 만에 신청 · 체크인할 수 있어요.</p>';
       if (!token()) {
         html += '<div class="auto-acts"><button type="button" class="btn dark" data-auto="login">디스코드로 로그인하고 1초 신청</button></div>';
       }
+      if (!isActive && s.canOpen) html += renderAutoOpenBox(s);
+      if (autoMsg) html += '<p class="auto-msg ' + esc(autoMsg.kind || "") + '" role="status">' + esc(autoMsg.text) + "</p>";
       bodyEl.innerHTML = html;
       return;
     }
@@ -1131,17 +1252,13 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var cnt = autoCountsOf(s);
     html += '<div class="auto-counts"><span>확정 <b>' + cnt.confirmed + "명</b></span><span>·</span><span>체크인 <b>" + cnt.checkedIn + "명</b></span><span>·</span><span>대기 <b>" + cnt.waiting + "명</b></span></div>";
 
-    var isOpen = s.status === "open" || s.status === "recruiting";
-    var isCheckin = s.status === "checkin" || s.status === "replenishing" || s.status === "checking_in";
-    var isLive = s.status === "live" || s.status === "running" || s.status === "active";
-    var isDone = s.status === "finished" || s.status === "ended" || s.status === "completed";
     var canJoin = isOpen || isCheckin;
+    var mine = myAutoEntry(s);
 
     if (canJoin) {
       if (!token()) {
         html += '<div class="auto-acts"><button type="button" class="btn dark" data-auto="login">디스코드로 로그인하고 1초 신청</button></div>';
       } else {
-        var mine = myAutoEntry(s);
         var checked = !!(mine && (mine.checkedIn || mine.checked_in || mine.status === "checked_in"));
         var role = mine ? String(mine.role || "confirmed").toLowerCase() : "";
         html += '<div class="auto-acts">';
@@ -1165,8 +1282,12 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (autoMsg) {
       html += '<p class="auto-msg ' + esc(autoMsg.kind || "") + '" role="status">' + esc(autoMsg.text) + "</p>";
     }
+    var warnText = myInactiveWarning(s, mine);
+    if (warnText) {
+      var wPrefix = warnText.indexOf("⚠️") === 0 ? "" : "⚠️ ";
+      html += '<div class="auto-warn" role="alert">' + wPrefix + esc(warnText) + "</div>";
+    }
 
-    var parts = s.entries || s.participants || [];
     if (parts.length) {
       var myLow = ME_IGN ? ME_IGN.toLowerCase() : "";
       html += '<p class="auto-sec">실시간 참가자 (' + parts.length + '명 · 디코/앱 동기화)</p><div class="auto-chips">' +
@@ -1190,6 +1311,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
             var voice = t.voiceChannel || t.voiceRoom || t.channelName || "";
             var mems = Array.isArray(t.members) ? t.members : Array.isArray(t.players) ? t.players : [];
             return '<div class="ateam"><div class="ateam-h"><span class="ateam-name">' + esc(t.name || "팀") + '</span><span class="ateam-tags">' +
+              (t.fallback3Man === true ? '<span class="atag cor3">3인 보정 (×1.18)</span>' : "") +
               (goal != null ? '<span class="atag goal">목표 ' + esc(goal) + "점</span>" : "") +
               (voice ? '<span class="atag voice">🔊 ' + esc(voice) + "</span>" : "") + "</span></div>" +
               mems.map(function (m) {
@@ -1209,6 +1331,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (isDone && s.eventId != null) {
       html += '<div id="autoGrade"></div>';
     }
+    if (!isActive && s.canOpen) {
+      html += renderAutoOpenBox(s);
+    }
     bodyEl.innerHTML = html;
     if (isDone && s.eventId != null && GRADE_CACHE[s.eventId]) {
       renderGradeSummary(GRADE_CACHE[s.eventId], "autoGrade", false);
@@ -1217,6 +1342,41 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   function handleAutoClick(btn) {
     var act = btn.getAttribute("data-auto");
     if (act === "login") { startDiscordLogin(); return; }
+    if (act === "open-toggle") {
+      autoOpenForm = !autoOpenForm;
+      renderAuto();
+      return;
+    }
+    if (act === "open-submit") {
+      if (autoBusy) return;
+      if (!token()) { startDiscordLogin(); return; }
+      var startVal = $("autoOpenStart") ? $("autoOpenStart").value : autoOpenStart;
+      var penVal = $("autoOpenPenalty") ? $("autoOpenPenalty").value : autoOpenPenalty;
+      autoOpenStart = startVal;
+      autoOpenPenalty = penVal;
+      var openPayload = {
+        startAt: resolveAutoStartAt(startVal, Date.now() + autoSkew),
+        durationMin: 120,
+        scoring: "race",
+        racePenalty: penVal
+      };
+      autoBusy = true;
+      autoMsg = { kind: "", text: "자율 킬내기 방을 여는 중이에요..." };
+      renderAuto();
+      api("/api/killrace/auto/open", openPayload).then(function (r) {
+        autoBusy = false;
+        if (r.status === 401) { autoMsg = { kind: "bad", text: "로그인이 만료됐어요. 다시 로그인해 주세요" }; renderAuto(); return; }
+        if (!r.ok) {
+          autoMsg = { kind: "bad", text: autoErrorText(r, "방을 열지 못했어요. 잠시 뒤 다시 눌러 주세요") };
+          renderAuto();
+          return;
+        }
+        autoOpenForm = false;
+        autoMsg = { kind: "ok", text: "자율 킬내기 방이 열렸어요!" };
+        loadAutoSession();
+      });
+      return;
+    }
     if (act === "open-board") {
       if (AUTO && AUTO.boardUrl && /^https?:\/\//.test(AUTO.boardUrl)) { window.open(AUTO.boardUrl, "_blank", "noopener"); return; }
       if (AUTO && AUTO.eventId != null) { evWant = isDef(AUTO.eventId) ? null : Number(AUTO.eventId); open = {}; B = null; }
@@ -1244,12 +1404,18 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       autoBusy = false;
       if (r.status === 401) { autoMsg = { kind: "bad", text: "로그인이 만료됐어요. 다시 로그인해 주세요" }; renderAuto(); return; }
       if (!r.ok) {
-        var msg = (r.body && r.body.error && r.body.error.message) || (r.body && r.body.message) || "처리에 실패했어요. 잠시 뒤 다시 눌러 주세요";
-        autoMsg = { kind: "bad", text: msg };
+        autoMsg = { kind: "bad", text: autoErrorText(r, "처리에 실패했어요. 잠시 뒤 다시 눌러 주세요") };
         renderAuto();
         return;
       }
+      if (act === "signup") {
+        var iw = (r.body && (r.body.inactiveWarning || (r.body.entry && r.body.entry.inactiveWarning))) || "";
+        autoWarn = iw ? { sessionId: AUTO && AUTO.id, text: String(iw).trim() } : null;
+      } else if (act === "cancel") {
+        autoWarn = null;
+      }
       autoMsg = { kind: "ok", text: okLabel };
+      renderAuto();
       loadAutoSession();
     });
   }
@@ -1264,7 +1430,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         if (targetId === "boardGrade" && $(targetId)) $(targetId).hidden = true;
         return;
       }
-      var list = Array.isArray(r.body) ? r.body : Array.isArray(r.body.players) ? r.body.players : Array.isArray(r.body.list) ? r.body.list : [];
+      var list = Array.isArray(r.body) ? r.body : Array.isArray(r.body.players) ? r.body.players : Array.isArray(r.body.summary) ? r.body.summary : Array.isArray(r.body.list) ? r.body.list : [];
       if (!list.length) {
         if (targetId === "boardGrade" && $(targetId)) $(targetId).hidden = true;
         return;
@@ -1279,17 +1445,29 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var box = $(targetId);
     if (!box || !list || !list.length) return;
     var rows = list.map(function (p, idx) {
-      var g = Number(p.grade != null ? p.grade : p.tierGrade);
+      var rawTier = p.relativeTier != null ? p.relativeTier : (p.grade != null ? p.grade : p.tierGrade);
+      var g = rawTier != null ? Number(rawTier) : NaN;
       var gCls = isFinite(g) && g <= 2 ? "hi" : isFinite(g) && g <= 5 ? "mid" : "lo";
-      var gTxt = isFinite(g) && g >= 1 && g <= 9 ? g + "등급" : (p.gradeLabel || (idx + 1) + "위");
+      var tLabel = p.tierLabel || p.gradeLabel || "";
+      var gTxt = isFinite(g) && g >= 1 && g <= 9
+        ? g + "등급" + (tLabel ? " " + tLabel : "")
+        : (tLabel || (idx + 1) + "위");
       var subParts = [];
       if (p.kills != null) subParts.push(p.kills + "킬");
-      if (p.damage != null) subParts.push("딜 " + comma(Math.round(Number(p.damage) || 0)));
+      if (p.avgDmg != null && isFinite(Number(p.avgDmg))) subParts.push("평균딜 " + comma(Math.round(Number(p.avgDmg))));
+      else if (p.damage != null) subParts.push("딜 " + comma(Math.round(Number(p.damage) || 0)));
       if (p.games != null) subParts.push(p.games + "판");
+      if (p.team) subParts.push(String(p.team));
       if (p.quotaRate != null && isFinite(Number(p.quotaRate))) subParts.push("할당 " + Math.round(Number(p.quotaRate) * 100) + "%");
-      var pts = p.score != null ? p.score : p.points != null ? p.points : p.total;
+      var statHtml = "";
+      if (p.ptsPerGame != null && isFinite(Number(p.ptsPerGame))) {
+        statHtml = "<b>" + esc(Number(p.ptsPerGame).toFixed(2)) + "</b>점/판";
+      } else {
+        var pts = p.score != null ? p.score : p.points != null ? p.points : p.total;
+        if (pts != null) statHtml = "<b>" + esc(pts) + "</b>점";
+      }
       return '<li><span class="gbadge ' + gCls + '">' + esc(gTxt) + '</span><span style="min-width:0;"><b style="display:block;overflow-wrap:anywhere;">' + esc(safeName(p)) + '</b><span class="note">' + esc(subParts.join(" · ")) + '</span></span>' +
-        '<span class="gstat">' + (pts != null ? "<b>" + esc(pts) + "</b>점" : "") + "</span></li>";
+        '<span class="gstat">' + statHtml + "</span></li>";
     }).join("");
     var inner = '<details class="grade-box"><summary>개인 성적 · 1~9등급 상대평가 (' + list.length + '명)</summary><ul class="grade-list">' + rows + "</ul></details>";
     box.innerHTML = wrapCard ? '<div class="card grade-card">' + inner + "</div>" : inner;
@@ -1468,8 +1646,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   function teamCard(t) {
     var sub = "킬 " + t.kills + " · 딜 " + comma(t.damage) + " · 치킨 " + t.chickens + " · " + t.games + "판" + (t.bonus ? " · 보너스 " + signed(t.bonus) : "");
     var isOpen = !!open[t.name];
+    var cor3 = t.fallback3Man === true ? ' <span class="cor3-tag">3인 보정 (×1.18)</span>' : "";
     return '<article class="team' + (t.rank === 1 ? " first" : "") + '"><button type="button" class="team-h" data-team="' + esc(t.name) + '" aria-expanded="' + isOpen + '">' +
-      '<span class="rk">' + t.rank + '</span><span><span class="name">' + esc(t.name) + '</span><span class="sub">' + sub + "</span></span>" +
+      '<span class="rk">' + t.rank + '</span><span><span class="name">' + esc(t.name) + cor3 + '</span><span class="sub">' + sub + "</span></span>" +
       '<span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span></button>" + excludedSummary(t) +
       (isOpen ? '<div class="detail">' + membersOf(t) + ((t.rows || []).length ? t.rows.map(gameRow).join("") : '<p class="note" style="margin-top:6px;">끝난 판이 아직 없어요</p>') + "</div>" : "") + "</article>";
   }
