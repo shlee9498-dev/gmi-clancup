@@ -506,14 +506,35 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .grade-box{margin-top:12px;border-top:1px solid var(--line);padding-top:4px;}
 .grade-card .grade-box{margin-top:0;border-top:0;padding-top:0;}
 .grade-list{list-style:none;margin-top:4px;}
-.grade-list li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;}
+.grade-list li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;}
 .grade-list li:first-child{border-top:0;}
-.gbadge{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+.grade-emblem{width:32px;height:32px;object-fit:contain;display:block;}
+.grade-row-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;}
+.gbadge{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;}
 .gbadge.hi{background:var(--acc-soft);color:var(--band);box-shadow:inset 0 0 0 1px var(--ok);}
 .gbadge.mid{background:var(--chip);color:var(--ink);}
 .gbadge.lo{background:var(--bg);color:var(--body);box-shadow:inset 0 0 0 1px var(--line);}
 .gstat{text-align:right;font-size:12.5px;color:var(--body);white-space:nowrap;}
 .gstat b{font-family:var(--display);font-size:18px;font-weight:800;color:var(--ink);margin-right:3px;}
+.grade-more{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--link);text-decoration:none;}
+/* 홈 1~9티어 공식 분배표 배너 */
+.tier-showcase{display:flex;align-items:center;gap:12px;text-decoration:none;color:#F4F7FB;background:linear-gradient(135deg,#0D1518 0%,#12281F 62%,#163223 100%);border:1px solid rgba(198,226,102,.32);position:relative;overflow:hidden;}
+.tier-showcase::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#FDE047,#C6E266,transparent);opacity:.8;}
+.tier-embs{display:flex;align-items:flex-end;flex:0 0 auto;padding-left:2px;}
+.tier-embs img{object-fit:contain;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));}
+.tier-embs img.side{width:28px;height:28px;opacity:.92;}
+.tier-embs img.center{width:38px;height:38px;margin:0 -8px;position:relative;z-index:2;}
+.tier-sc-txt{flex:1 1 auto;min-width:0;}
+.tier-sc-txt b{display:block;font-size:15px;font-weight:800;color:#F8FAFC;line-height:1.3;letter-spacing:-.01em;}
+.tier-sc-txt span{display:block;margin-top:2px;font-size:12px;color:#B3CBAF;line-height:1.35;}
+.tier-sc-arr{flex:0 0 auto;width:20px;height:20px;stroke:var(--acc);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+/* 룰·티어 탭 1~9티어 비주얼 스트립 */
+.tier-strip-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;}
+.tier-strip-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:10px 6px 9px;border-radius:14px;background:#0D131D;border:1px solid rgba(255,255,255,.08);text-decoration:none;color:#F4F7FB;}
+.tier-strip-item img{width:38px;height:38px;object-fit:contain;display:block;}
+.tier-strip-item b{font-size:12.5px;font-weight:800;line-height:1.2;color:#F4F7FB;}
+.tier-strip-item small{font-size:11px;font-weight:600;color:#94A3B8;line-height:1.1;}
+.tier-strip-cta{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:12px;border-radius:var(--r-btn);background:var(--band);color:var(--acc);font-size:14px;font-weight:700;text-decoration:none;}
 @media (min-width:900px){ .wrap{max-width:640px;} .tabbar .in{max-width:640px;} }
 </style>
 </head>
@@ -570,6 +591,18 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       </div>
       <div id="autoBody"><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
     </section>
+    <a class="card tier-showcase" id="tierShowcase" href="killnaegi-tiers.html">
+      <span class="tier-embs" aria-hidden="true">
+        <img class="side" src="assets/tiers/t2.webp" alt="" width="28" height="28">
+        <img class="center" src="assets/tiers/t1.webp" alt="" width="38" height="38">
+        <img class="side" src="assets/tiers/t3.webp" alt="" width="28" height="28">
+      </span>
+      <span class="tier-sc-txt">
+        <b>🏆 공식 1~9티어 분배표 &amp; 내 티어 카드</b>
+        <span>챌린저~브론즈 승급 컷라인 · 내 티어 카드 PNG 저장</span>
+      </span>
+      <svg class="tier-sc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
     <a class="card banner" id="voteBanner" href="#vote" hidden>
       <span><b>매점 투표 중이에요</b><span id="voteBannerSub">매점에 뭐가 들어오면 좋을지 골라 주세요</span></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -691,6 +724,22 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     <nav class="seg" aria-label="룰 · 티어 · 건의함 고르기"><a href="#rule" data-seg="rule">룰</a><a href="#tier" data-seg="tier">티어표</a><a href="#feedback" data-seg="feedback">건의함</a></nav>
     <div id="ruleBox"></div>
     <div id="tierBox" hidden>
+      <div class="card">
+        <h2 class="card-h">공식 1~9티어 엠블럼 &amp; 구간</h2>
+        <p class="card-sub">회차별 판당 점수 상대평가로 1티어 챌린저부터 9티어 브론즈까지 배정돼요</p>
+        <div class="tier-strip-grid">
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-1"><img src="assets/tiers/t1.webp" alt="1티어 챌린저" width="38" height="38" loading="lazy"><b>1T 챌린저</b><small>상위 4%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-2"><img src="assets/tiers/t2.webp" alt="2티어 그랜드마스터" width="38" height="38" loading="lazy"><b>2T 그마</b><small>상위 11%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-3"><img src="assets/tiers/t3.webp" alt="3티어 마스터" width="38" height="38" loading="lazy"><b>3T 마스터</b><small>상위 23%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-4"><img src="assets/tiers/t4.webp" alt="4티어 다이아몬드" width="38" height="38" loading="lazy"><b>4T 다이아</b><small>상위 40%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-5"><img src="assets/tiers/t5.webp" alt="5티어 에메랄드" width="38" height="38" loading="lazy"><b>5T 에메랄드</b><small>상위 60%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-6"><img src="assets/tiers/t6.webp" alt="6티어 플래티넘" width="38" height="38" loading="lazy"><b>6T 플래티넘</b><small>상위 77%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-7"><img src="assets/tiers/t7.webp" alt="7티어 골드" width="38" height="38" loading="lazy"><b>7T 골드</b><small>상위 89%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-8"><img src="assets/tiers/t8.webp" alt="8티어 실버" width="38" height="38" loading="lazy"><b>8T 실버</b><small>상위 96%</small></a>
+          <a class="tier-strip-item" href="killnaegi-tiers.html#tier-9"><img src="assets/tiers/t9.webp" alt="9티어 브론즈" width="38" height="38" loading="lazy"><b>9T 브론즈</b><small>하위 4%</small></a>
+        </div>
+        <a class="tier-strip-cta" href="killnaegi-tiers.html">🏆 공식 1~9티어 분배표 &amp; 내 티어 카드 →</a>
+      </div>
       <div class="card">
         <h2 class="card-h">티어표</h2>
         <p class="card-sub">드래프트 · 사망 감점 순서에 쓰는 표예요. 숫자가 작을수록 위예요</p>
@@ -1336,7 +1385,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     }
     bodyEl.innerHTML = html;
     if (isDone && s.eventId != null && GRADE_CACHE[s.eventId]) {
-      renderGradeSummary(GRADE_CACHE[s.eventId], "autoGrade", false);
+      renderGradeSummary(GRADE_CACHE[s.eventId], "autoGrade", false, s.eventId);
     }
   }
   function handleAutoClick(btn) {
@@ -1422,7 +1471,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   function loadGradeSummary(eventId, targetId) {
     if (eventId == null) return;
     if (GRADE_CACHE[eventId]) {
-      renderGradeSummary(GRADE_CACHE[eventId], targetId, targetId === "boardGrade");
+      renderGradeSummary(GRADE_CACHE[eventId], targetId, targetId === "boardGrade", eventId);
       return;
     }
     api("/api/killrace/auto/players/" + encodeURIComponent(eventId) + "/summary").then(function (r) {
@@ -1436,12 +1485,12 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         return;
       }
       GRADE_CACHE[eventId] = list;
-      renderGradeSummary(list, targetId, targetId === "boardGrade");
+      renderGradeSummary(list, targetId, targetId === "boardGrade", eventId);
     }, function () {
       if (targetId === "boardGrade" && $(targetId)) $(targetId).hidden = true;
     });
   }
-  function renderGradeSummary(list, targetId, wrapCard) {
+  function renderGradeSummary(list, targetId, wrapCard, eventId) {
     var box = $(targetId);
     if (!box || !list || !list.length) return;
     var rows = list.map(function (p, idx) {
@@ -1452,6 +1501,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       var gTxt = isFinite(g) && g >= 1 && g <= 9
         ? g + "등급" + (tLabel ? " " + tLabel : "")
         : (tLabel || (idx + 1) + "위");
+      var embHtml = isFinite(g) && g >= 1 && g <= 9
+        ? '<img class="grade-emblem" src="assets/tiers/t' + Math.round(g) + '.webp" alt="' + esc(gTxt) + '" width="32" height="32" loading="lazy" decoding="async">'
+        : "";
       var subParts = [];
       if (p.kills != null) subParts.push(p.kills + "킬");
       if (p.avgDmg != null && isFinite(Number(p.avgDmg))) subParts.push("평균딜 " + comma(Math.round(Number(p.avgDmg))));
@@ -1466,10 +1518,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         var pts = p.score != null ? p.score : p.points != null ? p.points : p.total;
         if (pts != null) statHtml = "<b>" + esc(pts) + "</b>점";
       }
-      return '<li><span class="gbadge ' + gCls + '">' + esc(gTxt) + '</span><span style="min-width:0;"><b style="display:block;overflow-wrap:anywhere;">' + esc(safeName(p)) + '</b><span class="note">' + esc(subParts.join(" · ")) + '</span></span>' +
+      return '<li>' + (embHtml || '<span class="grade-emblem" aria-hidden="true"></span>') + '<span style="min-width:0;"><span class="grade-row-top"><b style="overflow-wrap:anywhere;">' + esc(safeName(p)) + '</b><span class="gbadge ' + gCls + '">' + esc(gTxt) + '</span></span><span class="note" style="display:block;margin-top:2px;">' + esc(subParts.join(" · ")) + '</span></span>' +
         '<span class="gstat">' + statHtml + "</span></li>";
     }).join("");
-    var inner = '<details class="grade-box"><summary>개인 성적 · 1~9등급 상대평가 (' + list.length + '명)</summary><ul class="grade-list">' + rows + "</ul></details>";
+    var tierHref = "killnaegi-tiers.html" + (eventId != null ? "?event=" + encodeURIComponent(eventId) : "");
+    var inner = '<details class="grade-box"><summary>개인 성적 · 1~9등급 상대평가 (' + list.length + '명)</summary><ul class="grade-list">' + rows + '</ul><a class="grade-more" href="' + tierHref + '">🏆 공식 1~9티어 분배표 · 내 티어 카드 →</a></details>';
     box.innerHTML = wrapCard ? '<div class="card grade-card">' + inner + "</div>" : inner;
     box.hidden = false;
   }
