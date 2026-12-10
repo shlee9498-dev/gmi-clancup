@@ -175,6 +175,7 @@ main{padding-top:14px;}
 .team-h .sub{font-size:12.5px;color:var(--mute);display:block;}
 .team-h .total{font-family:var(--display);font-size:34px;font-weight:800;line-height:1;}
 .team.first .team-h .total{color:var(--ink);}
+.ex-note{font-size:12.5px;color:var(--bad);background:var(--bad-soft);padding:6px 14px;border-top:1px solid var(--line);line-height:1.45;}
 .detail{border-top:1px solid var(--line);padding:10px 14px 14px;}
 .mem{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;}
 .mem .t{flex:0 0 auto;min-width:40px;text-align:center;background:var(--band);color:var(--acc);font-family:var(--display);font-weight:800;font-size:14px;border-radius:999px;padding:1px 8px;}
@@ -448,6 +449,60 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .bgm[aria-pressed="true"] .off{display:none;}
 
 @media (prefers-reduced-motion:reduce){ .jungle .lv,.has-mt .card .wait::before{animation:none;} .rank1::after{display:none;} }
+/* 무인 킬내기 라이브 로비 · 팀 배정 · 1~9등급 성적표 */
+.auto-card{box-shadow:var(--shadow),inset 0 0 0 1.5px var(--line);}
+.auto-card.is-live{box-shadow:var(--shadow),inset 0 0 0 2px var(--ok);}
+.auto-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.auto-st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;}
+.auto-st.open{background:var(--acc-soft);color:var(--ok);}
+.auto-st.checkin{background:#FEF3C7;color:#92400E;}
+.auto-st.live{background:var(--bad);color:#fff;}
+.auto-st.done,.auto-st.idle{background:var(--chip);color:var(--body);}
+.auto-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font-size:13.5px;color:var(--body);}
+.auto-cd{display:inline-flex;align-items:center;gap:4px;background:var(--band);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;}
+.auto-cd .num{font-size:14px;color:var(--acc);}
+.auto-counts{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:13px;font-weight:600;color:var(--ink);display:flex;flex-wrap:wrap;gap:6px 12px;}
+.auto-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.auto-acts .btn{flex:1 1 130px;padding:0 12px;font-size:14px;}
+.btn.acc{background:var(--acc);color:var(--band);}
+.btn.warn{background:var(--bad-soft);color:var(--bad);}
+.auto-badge-ok{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:1 1 130px;min-height:44px;padding:0 12px;border-radius:var(--r-btn);background:var(--acc-soft);color:var(--ok);font-size:14px;font-weight:700;}
+.auto-msg{font-size:13px;margin-top:8px;color:var(--body);}
+.auto-msg.ok{color:var(--ok);font-weight:600;}
+.auto-msg.bad{color:var(--bad);font-weight:600;}
+.auto-sec{font-size:12.5px;font-weight:700;color:var(--mute);margin-top:12px;}
+.auto-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.pchip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:var(--bg);font-size:12.5px;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);}
+.pchip.is-wait{background:#fff;border:1px dashed var(--line);box-shadow:none;color:var(--body);}
+.pchip.me{background:var(--pick);box-shadow:inset 0 0 0 1.5px var(--ok);}
+.psrc{font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--chip);color:var(--body);}
+.psrc.app{background:var(--acc-soft);color:var(--ok);}
+.ptier{font-family:var(--display);font-weight:800;font-size:12.5px;color:var(--link);}
+.auto-teams{margin-top:10px;display:grid;gap:10px;}
+.ateam{background:var(--bg);border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1px var(--line);}
+.ateam-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.ateam-name{font-size:15px;font-weight:800;color:var(--ink);}
+.ateam-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.atag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);}
+.atag.goal{background:var(--band);color:var(--acc);box-shadow:none;}
+.atag.voice{background:var(--acc-soft);color:var(--ok);box-shadow:none;}
+.ateam-m{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px;border-top:1px solid var(--line);}
+.ateam-m:first-of-type{border-top:0;}
+.ateam-m .mn{font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere;}
+.ateam-m .mq{flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--body);white-space:nowrap;}
+.auto-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.auto-quick .btn{flex:1 1 140px;font-size:14px;padding:0 12px;}
+.grade-box{margin-top:12px;border-top:1px solid var(--line);padding-top:4px;}
+.grade-card .grade-box{margin-top:0;border-top:0;padding-top:0;}
+.grade-list{list-style:none;margin-top:4px;}
+.grade-list li{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;}
+.grade-list li:first-child{border-top:0;}
+.gbadge{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;}
+.gbadge.hi{background:var(--acc-soft);color:var(--band);box-shadow:inset 0 0 0 1px var(--ok);}
+.gbadge.mid{background:var(--chip);color:var(--ink);}
+.gbadge.lo{background:var(--bg);color:var(--body);box-shadow:inset 0 0 0 1px var(--line);}
+.gstat{text-align:right;font-size:12.5px;color:var(--body);white-space:nowrap;}
+.gstat b{font-family:var(--display);font-size:18px;font-weight:800;color:var(--ink);margin-right:3px;}
 @media (min-width:900px){ .wrap{max-width:640px;} .tabbar .in{max-width:640px;} }
 </style>
 </head>
@@ -497,6 +552,13 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   </div></div>
 
   <main class="wrap">
+    <section class="card auto-card" id="autoCard" aria-labelledby="autoTitle">
+      <div class="auto-top">
+        <h2 class="card-h" id="autoTitle">⚡ 무인 킬내기</h2>
+        <span class="auto-st idle" id="autoSt">확인 중</span>
+      </div>
+      <div id="autoBody"><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
+    </section>
     <a class="card banner" id="voteBanner" href="#vote" hidden>
       <span><b>매점 투표 중이에요</b><span id="voteBannerSub">매점에 뭐가 들어오면 좋을지 골라 주세요</span></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -548,6 +610,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   <main class="wrap">
     <div class="rchips" id="rChips" style="margin:2px 0 12px;"></div>
     <div id="standings"><div class="card"><span class="sk sk-l"></span><span class="sk sk-l"></span><span class="sk sk-l s"></span><p class="wait">불러오는 중이에요</p></div></div>
+    <div id="boardGrade" hidden></div>
     <p class="foot">판이 끝나면 1~2분 뒤 공식 기록으로 자동 반영돼요</p>
     <p class="foot"><a href="killnaegi-board.html" id="boardFull">큰 화면 점수판 열기</a></p>
   </main>
@@ -729,6 +792,30 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   function bug(e) { if (!isNet(e) && window.knOops) window.knOops("화면을 그리다 멈췄어요. 새로고침해 주세요"); }
   // 로그인 호출 — { ok, status, body, code } · 연결이 안 되면 status 0. 401 이면 토큰을 지운다(killrace/ 와 같다)
   var token = function () { return store.get("kr_token") || ""; };
+  var sessStore = {
+    get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+  // 혹시 OAuth 가 #token= 으로 돌아온 경우 바로 읽고 주소에서 지운다
+  (function takeToken() {
+    var h = location.hash || "";
+    if (h.indexOf("token=") < 0) return;
+    var q = new URLSearchParams(h.replace(/^#/, ""));
+    var tk = q.get("token"), nc = q.get("nonce");
+    history.replaceState(null, "", location.pathname + location.search);
+    if (tk && nc && nc === sessStore.get("kr_nonce")) { store.set("kr_token", tk); sessStore.del("kr_nonce"); }
+  })();
+  // 기존 killrace/app.js 와 동일한 디스코드 OAuth 시작 흐름
+  function startDiscordLogin() {
+    var nonce = "", abc = "abcdefghijklmnopqrstuvwxyz0123456789", buf = new Uint8Array(24);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (var i = 0; i < 24; i++) buf[i] = Math.floor(Math.random() * 256);
+    for (var j = 0; j < 24; j++) nonce += abc[buf[j] % abc.length];
+    sessStore.set("kr_nonce", nonce);
+    var back = location.origin + location.pathname.replace(/[^/]*$/, "") + "killrace/";
+    location.href = GAPI + "/api/auth/login?intent=killrace&nonce=" + nonce + "&return=" + encodeURIComponent(back);
+  }
   function api(path, body) {
     var h = { "Content-Type": "application/json" };
     if (token()) h.Authorization = "Bearer " + token();
@@ -830,7 +917,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var tab = v === "vote" ? "home" : v;
     document.querySelectorAll("[data-tab]").forEach(function (a) { if (a.getAttribute("data-tab") === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     clearInterval(timer); timer = null;
-    if (v === "home") { loadHome(); timer = setInterval(loadHome, 30000); }
+    clearInterval(autoCdTimer); autoCdTimer = null;
+    if (v === "home") { loadHome(); timer = setInterval(loadHome, 30000); autoCdTimer = setInterval(tickAutoCd, 1000); }
     if (v === "board") { loadBoard(); timer = setInterval(loadBoard, 15000); }
     if (v === "me" && !loaded.me) { loaded.me = true; initMe(); }
     else if (v === "me" && !$("meBand").hidden) playMe();
@@ -858,6 +946,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     Promise.resolve(p).then(function () { busy[k] = false; }, function (e) { busy[k] = false; bug(e); });
   }
   function loadHome() {
+    job("auto", loadAutoSession);
     job("next", function () {
       if (!HOME.a) { cardState("next", "load"); $("nextBody").hidden = true; $("nextWait").textContent = "불러오는 중이에요"; }
       return getJSON("/api/killrace/apply", function () { $("nextWait").textContent = "서버가 깨어나는 중이에요. 조금만 기다려 주세요"; })
@@ -876,12 +965,336 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     });
   }
   $("v-home").addEventListener("click", function (e) {
+    var autoBtn = e.target.closest("[data-auto]");
+    if (autoBtn) { handleAutoClick(autoBtn); return; }
     var b = e.target.closest("[data-retry]"); if (!b) return;
     var k = b.getAttribute("data-retry");
     if (k === "next") { HOME.a = null; loadHome(); }
     if (k === "last") job("last", loadLast);
     if (k === "top") job("top", loadTop);
   });
+
+  /* ---------- 무인 킬내기 라이브 로비 (GET /api/killrace/auto/session · 디코 양방향 동기화) ---------- */
+  var AUTO = null, autoSkew = 0, autoBusy = false, autoMsg = null, autoCdTimer = null;
+  var GRADE_CACHE = {};
+  function normAuto(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var s = raw.session && typeof raw.session === "object" ? raw.session : raw;
+    if (!s || (!s.status && !s.id && !s.nextOpenAt && !raw.nextOpenAt && !s.startAt && !s.teams && !s.participants)) return null;
+    var parts = Array.isArray(s.participants) ? s.participants : Array.isArray(raw.participants) ? raw.participants : [];
+    var teams = Array.isArray(s.teams) ? s.teams : Array.isArray(raw.teams) ? raw.teams : [];
+    var me = raw.me || s.me || raw.mySignup || s.mySignup || null;
+    var counts = s.counts || raw.counts || null;
+    return {
+      id: s.id || s.sessionId || null,
+      eventId: s.eventId != null ? s.eventId : raw.eventId != null ? raw.eventId : null,
+      title: s.title || s.name || s.label || "",
+      status: String(s.status || "scheduled").toLowerCase(),
+      startAt: toMs(s.startAt != null ? s.startAt : s.start),
+      endAt: toMs(s.endAt != null ? s.endAt : s.end),
+      checkinAt: toMs(s.checkinAt != null ? s.checkinAt : s.checkinStartAt),
+      checkinEndAt: toMs(s.checkinEndAt != null ? s.checkinEndAt : s.checkinDeadline),
+      nextOpenAt: toMs(s.nextOpenAt != null ? s.nextOpenAt : raw.nextOpenAt != null ? raw.nextOpenAt : s.nextStartAt),
+      boardUrl: s.boardUrl || raw.boardUrl || "",
+      participants: parts,
+      teams: teams,
+      me: me,
+      counts: counts
+    };
+  }
+  function loadAutoSession() {
+    return api("/api/killrace/auto/session").then(function (r) {
+      if (r && r.ok && r.body) {
+        if (r.body.serverNow) autoSkew = Number(r.body.serverNow) - Date.now();
+        var s = normAuto(r.body);
+        AUTO = s || { fallback: true, status: "scheduled" };
+      } else {
+        if (!AUTO) AUTO = { fallback: true, status: "scheduled" };
+      }
+      renderAuto();
+      if (AUTO && !AUTO.fallback && (AUTO.status === "finished" || AUTO.status === "ended" || AUTO.status === "completed") && AUTO.eventId) {
+        loadGradeSummary(AUTO.eventId, "autoGrade");
+      }
+    }, function () {
+      if (!AUTO) AUTO = { fallback: true, status: "scheduled" };
+      renderAuto();
+    });
+  }
+  function autoStatusMeta(st) {
+    if (st === "open" || st === "recruiting") return { cls: "open", label: "🟢 모집 중" };
+    if (st === "checkin" || st === "replenishing" || st === "checking_in") return { cls: "checkin", label: "⏰ 체크인 중" };
+    if (st === "live" || st === "running" || st === "active") return { cls: "live", label: "🚀 진행 중" };
+    if (st === "finished" || st === "ended" || st === "completed") return { cls: "done", label: "🏁 종료됨" };
+    return { cls: "idle", label: "📅 다음 자동 오픈 예정" };
+  }
+  function fmtCd(ms) {
+    if (ms <= 0) return "00:00";
+    var sec = Math.floor(ms / 1000), d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (d > 0) return d + "일 " + h + "시간";
+    if (h > 0) return h + "시간 " + two(m) + "분";
+    return two(m) + ":" + two(s);
+  }
+  function autoCountdownTarget(s, nowMs) {
+    if (!s) return null;
+    if (s.status === "checkin" || s.status === "replenishing" || s.status === "checking_in") {
+      var dl = s.checkinEndAt || s.startAt;
+      if (dl && dl > nowMs) return { label: "체크인 마감", at: dl };
+    }
+    if (s.status === "open" || s.status === "recruiting") {
+      if (s.checkinAt && s.checkinAt > nowMs) return { label: "체크인까지", at: s.checkinAt };
+      if (s.startAt && s.startAt > nowMs) return { label: "시작까지", at: s.startAt };
+    }
+    if (s.status === "live" || s.status === "running" || s.status === "active") {
+      if (s.endAt && s.endAt > nowMs) return { label: "종료까지", at: s.endAt };
+    }
+    if (s.nextOpenAt && s.nextOpenAt > nowMs) return { label: "오픈까지", at: s.nextOpenAt };
+    if (s.startAt && s.startAt > nowMs) return { label: "시작까지", at: s.startAt };
+    return null;
+  }
+  function tickAutoCd() {
+    var el = $("autoCdVal");
+    if (!el || !AUTO) return;
+    var tgt = autoCountdownTarget(AUTO, Date.now() + autoSkew);
+    if (!tgt) { var p = $("autoCd"); if (p) p.hidden = true; return; }
+    el.textContent = fmtCd(tgt.at - (Date.now() + autoSkew));
+  }
+  function autoCountsOf(s) {
+    var c = s.counts;
+    if (c && (c.confirmed != null || c.checkedIn != null || c.waiting != null || c.waitlist != null || c.sixmanWait != null)) {
+      return {
+        confirmed: Number(c.confirmed) || 0,
+        checkedIn: Number(c.checkedIn != null ? c.checkedIn : c.checked_in) || 0,
+        waiting: Number(c.waitlist != null ? c.waitlist : c.sixmanWait != null ? c.sixmanWait : c.waiting != null ? c.waiting : c.sixman_wait != null ? c.sixman_wait : c.wait) || 0
+      };
+    }
+    var conf = 0, chk = 0, wait = 0;
+    (s.entries || s.participants || []).forEach(function (p) {
+      var r = String(p.role || p.status || "confirmed").toLowerCase();
+      if (r === "sixman_wait" || r === "wait" || r === "waiting" || r === "sub") wait++;
+      else conf++;
+      if (p.checkedIn || p.checked_in || p.status === "checked_in") chk++;
+    });
+    return { confirmed: conf, checkedIn: chk, waiting: wait };
+  }
+  function myAutoEntry(s) {
+    if (s.me && typeof s.me === "object") {
+      if (s.me.signedUp === false) return null;
+      if (s.me.signedUp || s.me.role || s.me.status || s.me.checkedIn || s.me.checked_in) return s.me;
+    }
+    if (!ME_IGN) return null;
+    var low = ME_IGN.toLowerCase();
+    return (s.entries || s.participants || []).filter(function (p) {
+      var n = p.pubgName || p.ign || p.nick || p.displayName || p.name || "";
+      return n && String(n).toLowerCase() === low;
+    })[0] || null;
+  }
+  function safeName(p) {
+    var v = p && (p.pubgName || p.ign || p.displayName || p.nick || p.name || "");
+    v = String(v).trim();
+    if (!v || /^\d{15,22}$/.test(v)) return "참가자";
+    return v;
+  }
+  function playerQuotaText(m) {
+    var pts = m.quota != null ? m.quota : m.targetPoints != null ? m.targetPoints : m.targetScore != null ? m.targetScore : m.goal != null ? m.goal : m.allotment;
+    var kills = m.targetKills != null ? m.targetKills : m.estKills != null ? m.estKills : m.quotaKills != null ? m.quotaKills : (pts != null && isFinite(Number(pts)) ? Math.max(1, Math.round(Number(pts) / 2.2)) : null);
+    if (pts == null || !isFinite(Number(pts))) return "";
+    return "목표 " + Math.round(Number(pts)) + "점" + (kills != null && isFinite(Number(kills)) ? " · 약 " + Math.round(Number(kills)) + "킬" : "");
+  }
+  function renderAuto() {
+    var card = $("autoCard"), stEl = $("autoSt"), bodyEl = $("autoBody");
+    if (!card || !stEl || !bodyEl) return;
+    var s = AUTO || { fallback: true, status: "scheduled" };
+    var meta = autoStatusMeta(s.status);
+    stEl.className = "auto-st " + meta.cls;
+    stEl.textContent = meta.label;
+    card.className = "card auto-card" + (meta.cls === "live" ? " is-live" : "");
+    var nowMs = Date.now() + autoSkew;
+    var tgt = autoCountdownTarget(s, nowMs);
+    var timeStr = s.startAt && s.endAt ? mdw(s.startAt) + " " + hm(s.startAt) + "~" + hm(s.endAt) + " KST"
+      : s.nextOpenAt ? "다음 오픈 " + mdw(s.nextOpenAt) + " " + hm(s.nextOpenAt) + " KST"
+      : s.startAt ? mdw(s.startAt) + " " + hm(s.startAt) + " KST"
+      : "자동 스케줄 대기 중";
+    var html = "";
+    if (s.title) html += '<p class="card-sub" style="margin-top:4px;font-weight:700;color:var(--ink);">' + esc(s.title) + "</p>";
+    html += '<div class="auto-meta"><span>' + esc(timeStr) + "</span>" +
+      (tgt ? '<span class="auto-cd" id="autoCd">' + esc(tgt.label) + ' <span class="num" id="autoCdVal">' + esc(fmtCd(tgt.at - nowMs)) + "</span></span>" : "") + "</div>";
+
+    if (s.fallback || (s.status === "scheduled" && !(s.participants || []).length && !(s.teams || []).length)) {
+      html += '<p class="note" style="margin-top:8px;">운영자 없이 정해진 시각에 자동으로 열리고 디스코드와 실시간 동기화돼요. 모집이 열리면 여기서 1초 만에 신청 · 체크인할 수 있어요.</p>';
+      if (!token()) {
+        html += '<div class="auto-acts"><button type="button" class="btn dark" data-auto="login">디스코드로 로그인하고 1초 신청</button></div>';
+      }
+      bodyEl.innerHTML = html;
+      return;
+    }
+
+    var cnt = autoCountsOf(s);
+    html += '<div class="auto-counts"><span>확정 <b>' + cnt.confirmed + "명</b></span><span>·</span><span>체크인 <b>" + cnt.checkedIn + "명</b></span><span>·</span><span>대기 <b>" + cnt.waiting + "명</b></span></div>";
+
+    var isOpen = s.status === "open" || s.status === "recruiting";
+    var isCheckin = s.status === "checkin" || s.status === "replenishing" || s.status === "checking_in";
+    var isLive = s.status === "live" || s.status === "running" || s.status === "active";
+    var isDone = s.status === "finished" || s.status === "ended" || s.status === "completed";
+    var canJoin = isOpen || isCheckin;
+
+    if (canJoin) {
+      if (!token()) {
+        html += '<div class="auto-acts"><button type="button" class="btn dark" data-auto="login">디스코드로 로그인하고 1초 신청</button></div>';
+      } else {
+        var mine = myAutoEntry(s);
+        var checked = !!(mine && (mine.checkedIn || mine.checked_in || mine.status === "checked_in"));
+        var role = mine ? String(mine.role || "confirmed").toLowerCase() : "";
+        html += '<div class="auto-acts">';
+        if (!mine) {
+          html += '<button type="button" class="btn acc" data-auto="signup" data-role="confirmed"' + (autoBusy ? " disabled" : "") + ">🔥 참가 신청</button>" +
+            '<button type="button" class="btn line" data-auto="signup" data-role="sixman_wait"' + (autoBusy ? " disabled" : "") + ">🟡 대타 대기</button>";
+        } else {
+          if (checked) {
+            html += '<span class="auto-badge-ok">✅ 출석 체크인 완료</span>';
+          } else {
+            html += '<button type="button" class="btn acc" data-auto="checkin"' + (autoBusy ? " disabled" : "") + ">✅ 출석 체크인</button>";
+          }
+          if (isOpen && role === "sixman_wait") {
+            html += '<button type="button" class="btn line" data-auto="signup" data-role="confirmed"' + (autoBusy ? " disabled" : "") + ">🔥 확정 전환</button>";
+          }
+          html += '<button type="button" class="btn warn" data-auto="cancel"' + (autoBusy ? " disabled" : "") + ">❌ 신청 취소</button>";
+        }
+        html += "</div>";
+      }
+    }
+    if (autoMsg) {
+      html += '<p class="auto-msg ' + esc(autoMsg.kind || "") + '" role="status">' + esc(autoMsg.text) + "</p>";
+    }
+
+    var parts = s.entries || s.participants || [];
+    if (parts.length) {
+      var myLow = ME_IGN ? ME_IGN.toLowerCase() : "";
+      html += '<p class="auto-sec">실시간 참가자 (' + parts.length + '명 · 디코/앱 동기화)</p><div class="auto-chips">' +
+        parts.map(function (p) {
+          var nm = safeName(p), isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
+          var chk = !!(p.checkedIn || p.checked_in || p.status === "checked_in");
+          var src = String(p.source || "").toLowerCase();
+          var srcTag = src === "app" ? '<span class="psrc app">앱</span>' : src === "discord" ? '<span class="psrc">디코</span>' : "";
+          var tierTag = p.tier != null && isFinite(Number(p.tier)) ? '<span class="ptier">' + esc(tierNum(Number(p.tier))) + "T</span>" : "";
+          var isMe = !!(p.isMe || (myLow && nm.toLowerCase() === myLow));
+          return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + tierTag + esc(nm) + (isW ? " (대타)" : "") + srcTag + "</span>";
+        }).join("") + "</div>";
+    }
+
+    var teams = s.teams || [];
+    if (isLive || teams.length) {
+      if (teams.length) {
+        html += '<p class="auto-sec">자동 밸런스 팀 배정</p><div class="auto-teams">' +
+          teams.map(function (t) {
+            var goal = t.goal != null ? t.goal : t.targetGoal;
+            var voice = t.voiceChannel || t.voiceRoom || t.channelName || "";
+            var mems = Array.isArray(t.members) ? t.members : Array.isArray(t.players) ? t.players : [];
+            return '<div class="ateam"><div class="ateam-h"><span class="ateam-name">' + esc(t.name || "팀") + '</span><span class="ateam-tags">' +
+              (goal != null ? '<span class="atag goal">목표 ' + esc(goal) + "점</span>" : "") +
+              (voice ? '<span class="atag voice">🔊 ' + esc(voice) + "</span>" : "") + "</span></div>" +
+              mems.map(function (m) {
+                var qt = playerQuotaText(m);
+                var tr = m.tier != null && isFinite(Number(m.tier)) ? esc(tierNum(Number(m.tier))) + "T " : "";
+                return '<div class="ateam-m"><span class="mn">' + tr + esc(safeName(m)) + "</span>" + (qt ? '<span class="mq">' + esc(qt) + "</span>" : "") + "</div>";
+              }).join("") + "</div>";
+          }).join("") + "</div>";
+      }
+      var csvHref = GAPI + "/api/killrace/board.csv" + (s.eventId != null ? "?event=" + encodeURIComponent(s.eventId) : "");
+      html += '<div class="auto-quick">' +
+        '<button type="button" class="btn dark" data-auto="open-board">📊 실시간 점수판 보기</button>' +
+        '<a class="btn line" href="' + esc(csvHref) + '" target="_blank" rel="noopener">📄 시트지(CSV) 내려받기</a>' +
+        "</div>";
+    }
+
+    if (isDone && s.eventId != null) {
+      html += '<div id="autoGrade"></div>';
+    }
+    bodyEl.innerHTML = html;
+    if (isDone && s.eventId != null && GRADE_CACHE[s.eventId]) {
+      renderGradeSummary(GRADE_CACHE[s.eventId], "autoGrade", false);
+    }
+  }
+  function handleAutoClick(btn) {
+    var act = btn.getAttribute("data-auto");
+    if (act === "login") { startDiscordLogin(); return; }
+    if (act === "open-board") {
+      if (AUTO && AUTO.boardUrl && /^https?:\/\//.test(AUTO.boardUrl)) { window.open(AUTO.boardUrl, "_blank", "noopener"); return; }
+      if (AUTO && AUTO.eventId != null) { evWant = isDef(AUTO.eventId) ? null : Number(AUTO.eventId); open = {}; B = null; }
+      location.hash = "#board";
+      return;
+    }
+    if (autoBusy) return;
+    if (!token()) { startDiscordLogin(); return; }
+    var path = null, payload = { source: "app" }, okLabel = "완료했어요";
+    if (AUTO && AUTO.id) payload.sessionId = AUTO.id;
+    if (act === "signup") {
+      path = "/api/killrace/auto/signup";
+      payload.role = btn.getAttribute("data-role") || "confirmed";
+      okLabel = payload.role === "sixman_wait" ? "대타 대기 신청됐어요 (디스코드 동기화)" : "참가 신청됐어요 (디스코드 동기화)";
+    } else if (act === "checkin") {
+      path = "/api/killrace/auto/checkin";
+      okLabel = "출석 체크인됐어요 (디스코드 동기화)";
+    } else if (act === "cancel") {
+      path = "/api/killrace/auto/cancel";
+      okLabel = "신청이 취소됐어요 (디스코드 동기화)";
+    }
+    if (!path) return;
+    autoBusy = true; autoMsg = { kind: "", text: "디스코드와 동기화하는 중이에요..." }; renderAuto();
+    api(path, payload).then(function (r) {
+      autoBusy = false;
+      if (r.status === 401) { autoMsg = { kind: "bad", text: "로그인이 만료됐어요. 다시 로그인해 주세요" }; renderAuto(); return; }
+      if (!r.ok) {
+        var msg = (r.body && r.body.error && r.body.error.message) || (r.body && r.body.message) || "처리에 실패했어요. 잠시 뒤 다시 눌러 주세요";
+        autoMsg = { kind: "bad", text: msg };
+        renderAuto();
+        return;
+      }
+      autoMsg = { kind: "ok", text: okLabel };
+      loadAutoSession();
+    });
+  }
+  function loadGradeSummary(eventId, targetId) {
+    if (eventId == null) return;
+    if (GRADE_CACHE[eventId]) {
+      renderGradeSummary(GRADE_CACHE[eventId], targetId, targetId === "boardGrade");
+      return;
+    }
+    api("/api/killrace/auto/players/" + encodeURIComponent(eventId) + "/summary").then(function (r) {
+      if (!r || !r.ok || !r.body) {
+        if (targetId === "boardGrade" && $(targetId)) $(targetId).hidden = true;
+        return;
+      }
+      var list = Array.isArray(r.body) ? r.body : Array.isArray(r.body.players) ? r.body.players : Array.isArray(r.body.list) ? r.body.list : [];
+      if (!list.length) {
+        if (targetId === "boardGrade" && $(targetId)) $(targetId).hidden = true;
+        return;
+      }
+      GRADE_CACHE[eventId] = list;
+      renderGradeSummary(list, targetId, targetId === "boardGrade");
+    }, function () {
+      if (targetId === "boardGrade" && $(targetId)) $(targetId).hidden = true;
+    });
+  }
+  function renderGradeSummary(list, targetId, wrapCard) {
+    var box = $(targetId);
+    if (!box || !list || !list.length) return;
+    var rows = list.map(function (p, idx) {
+      var g = Number(p.grade != null ? p.grade : p.tierGrade);
+      var gCls = isFinite(g) && g <= 2 ? "hi" : isFinite(g) && g <= 5 ? "mid" : "lo";
+      var gTxt = isFinite(g) && g >= 1 && g <= 9 ? g + "등급" : (p.gradeLabel || (idx + 1) + "위");
+      var subParts = [];
+      if (p.kills != null) subParts.push(p.kills + "킬");
+      if (p.damage != null) subParts.push("딜 " + comma(Math.round(Number(p.damage) || 0)));
+      if (p.games != null) subParts.push(p.games + "판");
+      if (p.quotaRate != null && isFinite(Number(p.quotaRate))) subParts.push("할당 " + Math.round(Number(p.quotaRate) * 100) + "%");
+      var pts = p.score != null ? p.score : p.points != null ? p.points : p.total;
+      return '<li><span class="gbadge ' + gCls + '">' + esc(gTxt) + '</span><span style="min-width:0;"><b style="display:block;overflow-wrap:anywhere;">' + esc(safeName(p)) + '</b><span class="note">' + esc(subParts.join(" · ")) + '</span></span>' +
+        '<span class="gstat">' + (pts != null ? "<b>" + esc(pts) + "</b>점" : "") + "</span></li>";
+    }).join("");
+    var inner = '<details class="grade-box"><summary>개인 성적 · 1~9등급 상대평가 (' + list.length + '명)</summary><ul class="grade-list">' + rows + "</ul></details>";
+    box.innerHTML = wrapCard ? '<div class="card grade-card">' + inner + "</div>" : inner;
+    box.hidden = false;
+  }
   // 상금 스폰서 줄 — 신청 페이지(killnaegi.html)와 같은 규칙. 보증금이 꺼져 있으면 외부 참가는 참가비가 있어 문구를 나눈다
   function paintSponsor(a) {
     // 스폰서 표기 = 본인 동의한 이름 글자만(10/12 세무 자문: 로고 · 링크 · 배너는 광고 대가가 되어 매출로 잡힘) — 이름 글자가 아닌 게 섞이면 아예 안 보인다
@@ -1041,12 +1454,23 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 
   /* ---------- 점수판 ---------- */
   var evWant = null, B = null, open = {};
+  function excludedSummary(t) {
+    var exList = Array.isArray(t.excludedGames) ? t.excludedGames : Array.isArray(t.excluded) ? t.excluded : [];
+    var exCount = Number(t.excludedCount) || exList.length;
+    if (!(exCount > 0)) return "";
+    var seen = {}, reasons = [];
+    exList.forEach(function (g) {
+      var r = String((g && (g.why || g.reason)) || "").replace(/account\.[A-Za-z0-9_-]+/g, "").trim();
+      if (r && !seen[r]) { seen[r] = true; reasons.push(r); }
+    });
+    return '<p class="ex-note">인정 안 된 판 ' + exCount + "개" + (reasons.length ? " — 사유: " + esc(reasons.slice(0, 2).join(", ")) : "") + "</p>";
+  }
   function teamCard(t) {
     var sub = "킬 " + t.kills + " · 딜 " + comma(t.damage) + " · 치킨 " + t.chickens + " · " + t.games + "판" + (t.bonus ? " · 보너스 " + signed(t.bonus) : "");
     var isOpen = !!open[t.name];
     return '<article class="team' + (t.rank === 1 ? " first" : "") + '"><button type="button" class="team-h" data-team="' + esc(t.name) + '" aria-expanded="' + isOpen + '">' +
       '<span class="rk">' + t.rank + '</span><span><span class="name">' + esc(t.name) + '</span><span class="sub">' + sub + "</span></span>" +
-      '<span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span></button>" +
+      '<span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span></button>" + excludedSummary(t) +
       (isOpen ? '<div class="detail">' + membersOf(t) + ((t.rows || []).length ? t.rows.map(gameRow).join("") : '<p class="note" style="margin-top:6px;">끝난 판이 아직 없어요</p>') + "</div>" : "") + "</article>";
   }
   // 팀원 — 티어 칩 · 닉 · 사망 감점 순서(팀 안 티어가 높은 순서 · §1.22). 한 명이라도 티어를 모르면 순서는 적지 않는다
@@ -1133,6 +1557,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     $("rChips").innerHTML = chips.join("");
     $("standings").innerHTML = B.teams.length ? B.teams.map(teamCard).join("") : '<div class="card"><p class="msg empty">팀이 아직 없어요. 드래프트가 끝나면 올라와요</p>' + (!B.past && now < ev.start ? '<div class="wait-box" id="waitBox"><p class="cd">시작까지 <b>' + untilText(ev.start - now) + "</b></p></div>" : "") + "</div>";
     if (!B.teams.length && !B.past && now < ev.start && isDef(B.eventId)) applyChip(now);
+    $("boardGrade").hidden = true;
+    if (done && B.eventId != null) loadGradeSummary(B.eventId, "boardGrade");
   }
   // 시작 전 빈 점수판 — 남은 시간 · 신청 마감 전이면 「솔로로 신청하기」 칩(신청 정보는 홈과 같은 /apply · 화면에만 씀)
   function untilText(ms) {
@@ -1310,6 +1736,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       ME_IGN = ign;
       $("who").className = "who";
       $("who").innerHTML = '<span class="tdot" id="whoTier">·</span>' + esc(ign);
+      if (AUTO) renderAuto();
       tierOfIgn(ign).then(function (t) { if (t) $("whoTier").textContent = tierNum(t.tier); else $("who").className = "who plain", $("whoTier").remove(); });
     });
   }
@@ -1683,8 +2110,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     return '<div class="card"><h2 class="card-h">한눈에 보기</h2><p class="card-sub">자세한 룰은 아래에 있어요</p>' +
       row(1, "1번 = 팀장", "§1.33.5", "<p>팀 안에서 티어가 가장 높은 사람이 1번(팀장)이에요. 티어가 같으면 티어표 순위가 높은 쪽이에요. 1번부터 4번까지 같은 순서로 줄 세워요</p>") +
       (maps.length ? row(2, "맵 4개 고정", "§1.33.5", '<div class="maps">' + maps.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("<i>→</i>") + "</div>") : "") +
-      (drops ? row(3, "낙하지 — 맵마다 3곳", "§1.33.5", '<p style="margin-bottom:4px;">팀은 이 중에서 골라 내려요</p><div class="tscroll"><table class="dtab"><tbody>' + drops + "</tbody></table></div>") : "") +
-      row(4, '팀 안 상금 나누기 <span class="ex-tag">예시예요</span>', "§1.33.6",
+      (drops ? row(3, "낙하지 — 맵별 지정 구역", "§1.33.5", '<p style="margin-bottom:4px;">팀은 이 중에서 골라 내려요 (에란겔 포트야드 포함)</p><div class="tscroll"><table class="dtab"><tbody>' + drops + "</tbody></table></div>") : "") +
+      row(4, "블루칩 부활 기준", "§1.14", "<p>블루칩 부활은 3페이즈(5번째 비행기 14:01 탑승)까지 OK · 6번째 비행기(16:31 탑승)는 4페이즈 시작(16:01) 이후라 -10점(판단대로 감수 가능)</p>") +
+      row(5, '팀 안 상금 나누기 <span class="ex-tag">예시예요</span>', "§1.33.6",
         "<p style=\"margin-bottom:6px;\">팀 안 1번부터 4번까지 10 : 7 : 5 : 2로 나눠요. 상금 30만 원 회차라면 이렇게 돼요</p>" +
         '<table class="split"><thead><tr><th scope="col"></th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">3번</th><th scope="col">4번</th></tr></thead><tbody>' +
         '<tr class="ratio"><th scope="row">비율</th><td>10</td><td>7</td><td>5</td><td>2</td></tr>' +

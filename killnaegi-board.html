@@ -41,6 +41,11 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums;}
 .chip.hot{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-ink);font-weight:700;}
 .chip.warn{background:var(--red-soft);border-color:var(--red-soft);color:var(--red);font-weight:700;}
+.chip.csv-btn{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-ink);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+.chip.csv-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.host-warn{border-radius:var(--r-md);padding:10px 12px;margin-bottom:10px;font-size:13.5px;font-weight:700;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;line-height:1.55;}
+.host-warn div + div{margin-top:4px;}
+.ex-pub{font-size:12.5px;color:#92400E;background:#FEF3C7;border-top:1px solid #FDE68A;padding:6px 14px;}
 .empty{text-align:center;padding:40px 8px;color:var(--ink-faint);}
 .empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:4px;}
 
@@ -120,7 +125,7 @@ body.obs .top h1 span{color:#FBBF24;}
 body.obs .chips{gap:4px;justify-content:flex-end;}
 body.obs .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#E5E7EB;font-size:13px;font-weight:700;padding:3px 9px;}
 body.obs .chip b{color:#fff;}
-body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov{display:none !important;}
+body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov,body.obs .ex-pub,body.obs .csv-btn,body.obs #hostMismatch{display:none !important;}
 body.obs .wrap{max-width:420px;margin:0;padding:6px 0 0;}
 body.obs .team{background:rgba(17,18,20,.88);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;margin-top:8px;box-shadow:0 6px 18px rgba(0,0,0,.38);position:relative;}
 body.obs .team:first-child{margin-top:4px;}
@@ -163,6 +168,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
 
   <section class="card" id="hostCard" hidden>
     <h2 class="card-h">진행자</h2>
+    <div class="host-warn" id="hostMismatch" hidden role="alert"></div>
     <div class="state idle" id="runState"></div>
     <div class="row" style="margin-top:10px;">
       <button type="button" class="btn main" data-act="run" id="runBtn">지금 집계</button>
@@ -223,6 +229,23 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     <div class="grid">
       <div><label class="label" for="newStart">시작</label><input class="input" id="newStart" type="datetime-local"></div>
       <div><label class="label" for="newEnd">끝</label><input class="input" id="newEnd" type="datetime-local"></div>
+    </div>
+    <div class="grid">
+      <div>
+        <label class="label" for="newScoring">점수 방식</label>
+        <select class="input" id="newScoring" aria-label="점수 방식">
+          <option value="race">목표선착 무감점</option>
+          <option value="classic">사망감점</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="newLateRevive">늦은 부활</label>
+        <select class="input" id="newLateRevive" aria-label="늦은 부활 판정 방식">
+          <option value="penalty">판정되면 그 판 −10</option>
+          <option value="flag">의심 표시만</option>
+          <option value="off">보지 않음</option>
+        </select>
+      </div>
     </div>
     <p class="muted" id="newBoostNote">새 대회는 버닝 시각을 넣지 않아요. 팀마다 정해진 판 순번이 1.5배예요</p>
     <div class="row" style="margin-top:10px;"><button type="button" class="btn" data-act="evCreate">새 대회 만들기</button></div>
@@ -313,9 +336,15 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     return t.boostUsed || B.boostAt == null ? "" : lead ? "1.5배 판이 아직 남아 있어요" : "1.5배 판이 남아 있어요";
   }
 
+  function csvChip(){
+    if (obsMode || !B || B.error) return "";
+    var evId = (B.event && B.event.id != null) ? B.event.id : B.eventId;
+    var href = GAPI + "/api/killrace/board.csv" + (evId != null ? "?event=" + encodeURIComponent(evId) : "");
+    return '<a class="chip csv-btn" href="' + esc(href) + '" target="_blank" rel="noopener">📄 시트지(CSV)</a>';
+  }
   function renderChips(){
     if (!B || B.error) { $("chips").innerHTML = ""; return; }
-    if (B.past) { $("chips").innerHTML = '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>"; return; }
+    if (B.past) { $("chips").innerHTML = '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>" + csvChip(); return; }
     var t = now(), chips = [];
     if (obsMode) {
       if (t < B.event.start) chips.push('<span class="chip">시작 <b>' + mins(B.event.start - t) + "분</b> 전</span>");
@@ -338,6 +367,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     chips.push(B.stale ? '<span class="chip warn">연결이 끊겼어요. 다시 받는 중</span>'
       : '<span class="chip">' + (last ? "<b>" + hm(last) + "</b> 갱신" : "아직 집계 전") + "</span>");
     if (isHost) chips.push('<span class="chip hot">진행자</span>');
+    chips.push(csvChip());
     $("chips").innerHTML = chips.join("");
   }
 
@@ -414,6 +444,9 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         var obsDone = t.reachedAt != null ? '<span class="obs-done">달성</span>' : "";
         var obsGoal = t.goal ? '<span class="obs-goal">/' + t.goal + "</span>" : "";
         var obsBar = t.goal ? '<span class="obs-bar"><i style="width:' + pct + '%"></i></span>' : "";
+        var exList = Array.isArray(t.excludedGames) ? t.excludedGames : Array.isArray(t.excluded) ? t.excluded : [];
+        var exCount = Number(t.excludedCount) || exList.length;
+        var exPub = !obsMode && exCount > 0 ? '<div class="ex-pub">인정 안 된 판 ' + exCount + "개 — 팀장에게 닉 확인 요청</div>" : "";
         return '<article class="team' + (t.rank === 1 ? " first" : "") + '">' +
           '<button type="button" class="team-h" data-act="toggle" data-team="' + esc(t.name) + '" aria-expanded="' + isOpen + '">' +
             '<span class="rk">' + t.rank + '</span>' +
@@ -421,7 +454,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
             '<span class="score"><span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span>" + obsGoal +
               (t.provisional ? '<span class="prov">잠정 +' + t.provisional + "킬</span>" : "") +
               "</span>" + (t.shot ? shotText(t.shot) : "") +
-          "</button>" + obsBar +
+          "</button>" + obsBar + exPub +
           (isOpen ? '<div class="detail">' + chaseLine(t) +
             '<p class="members">' + t.members.map(function(m){ return m.slot + "번 " + esc(m.ign); }).join(" · ") + "</p>" + rows + "</div>" : "") +
           "</article>";
@@ -447,8 +480,23 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     $("links").innerHTML = withToken.length ? withToken.map(function(t){
       return "<li><span>" + esc(t.name) + '</span><button type="button" class="mini" data-act="copy" data-link="' + esc(base + t.liveToken) + '">주소 복사</button></li>';
     }).join("") : '<li class="muted">아직 없어요. 팀 등록이 끝난 뒤에 만들어 주세요</li>';
-    var ex = [];
-    B.teams.forEach(function(t){ (t.excluded || []).forEach(function(g){ ex.push(esc(t.name) + " · " + hm(g.startedAt) + " " + esc(g.map) + " · " + esc(g.reason)); }); });
+    var ex = [], warns = [];
+    B.teams.forEach(function(t){
+      var list = Array.isArray(t.excludedGames) ? t.excludedGames : Array.isArray(t.excluded) ? t.excluded : [];
+      list.forEach(function(g){
+        var why = g.why || g.reason || "불인정";
+        var mis = Array.isArray(g.mismatchIgns) ? g.mismatchIgns.filter(Boolean) : [];
+        if (mis.length) {
+          warns.push("<div>⚠️ 불인정 판 감지: " + esc(t.name) + " (" + esc(why) + " · 미등록 닉: " + esc(mis.join(", ")) + ")</div>");
+        }
+        ex.push(esc(t.name) + " · " + hm(g.startedAt) + " " + esc(g.map || "") + " · " + esc(why) + (mis.length ? " (미등록 닉: " + esc(mis.join(", ")) + ")" : ""));
+      });
+    });
+    var warnEl = $("hostMismatch");
+    if (warnEl) {
+      warnEl.hidden = !warns.length;
+      warnEl.innerHTML = warns.join("");
+    }
     $("excluded").innerHTML = ex.length ? '<label class="label">점수에서 빠진 판</label><p class="muted">' + ex.join("<br>") + "</p>" : "";
     renderEv();
   }
@@ -488,7 +536,10 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   }
   function logLine(e){
     var a = e.after || {}, b = e.before || {}, what;
-    if (e.action === "eventCreate") what = "새 대회 " + esc(a.name) + " " + md(a.start) + " " + hm(a.start) + "~" + hm(a.end) + (a.boostAt != null ? ", 1.5배 " + hm(a.boostAt) : "");
+    if (e.action === "eventCreate") what = "새 대회 " + esc(a.name) + " " + md(a.start) + " " + hm(a.start) + "~" + hm(a.end) +
+      (a.scoring ? ", " + (a.scoring === "race" ? "목표선착" : "사망감점") : "") +
+      (a.lateRevive ? ", 늦은 부활 " + (REVIVE_KO[a.lateRevive] || esc(a.lateRevive)) : "") +
+      (a.boostAt != null ? ", 1.5배 " + hm(a.boostAt) : "");
     else if (e.action === "bonus") what = esc(e.team) + " 보너스 " + ptsOf(e.before) + " → " + ptsOf(e.after);
     else if (e.action === "lateRevive") what = "늦은 부활 " + (REVIVE_KO[e.before] || "?") + " → " + (REVIVE_KO[e.after] || "?");
     else {
@@ -518,6 +569,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     bad_boost: "1.5배 판 시각은 시작과 끝 사이로 잡아 주세요", event_closed: "끝난 회차는 여기서 못 바꿔요",
     boost_by_seq: "이 회차는 판 순번으로 1.5배가 붙어서 시각을 넣지 않아요",
     bad_mode: "판정 방식을 다시 골라 주세요",
+    bad_scoring: "점수 방식을 다시 골라 주세요",
     bad_team: "팀 이름을 30자 안으로 적어 주세요", bad_points: "보너스는 −100에서 100 사이 정수로 적어 주세요",
     bad_event: "회차를 못 찾았어요", no_event: "회차를 못 찾았어요", unauthorized: "운영 키가 맞지 않아요",
     bad_action: "서버가 아직 이 기능을 몰라요. 서버 배포가 끝난 뒤에 다시 해 주세요" };
@@ -589,7 +641,14 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       return;
     }
     if (act === "evCreate") {
-      evAct({ action: "eventCreate", name: $("newName").value.trim(), start: fromLocal($("newStart").value), end: fromLocal($("newEnd").value) }, "newMsg",
+      evAct({
+        action: "eventCreate",
+        name: $("newName").value.trim(),
+        start: fromLocal($("newStart").value),
+        end: fromLocal($("newEnd").value),
+        scoring: $("newScoring").value,
+        lateRevive: $("newLateRevive").value
+      }, "newMsg",
         function(j){ return (j.event && j.event.name ? j.event.name + " " : "") + "만들었어요"; })
         .then(function(ok){ if (ok) ["newName", "newStart", "newEnd"].forEach(function(id){ $(id).value = ""; }); });
       return;
