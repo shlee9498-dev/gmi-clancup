@@ -1060,15 +1060,15 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   }
   function autoCountsOf(s) {
     var c = s.counts;
-    if (c && (c.confirmed != null || c.checkedIn != null || c.waiting != null)) {
+    if (c && (c.confirmed != null || c.checkedIn != null || c.waiting != null || c.waitlist != null || c.sixmanWait != null)) {
       return {
         confirmed: Number(c.confirmed) || 0,
         checkedIn: Number(c.checkedIn != null ? c.checkedIn : c.checked_in) || 0,
-        waiting: Number(c.waiting != null ? c.waiting : c.sixman_wait != null ? c.sixman_wait : c.wait) || 0
+        waiting: Number(c.waitlist != null ? c.waitlist : c.sixmanWait != null ? c.sixmanWait : c.waiting != null ? c.waiting : c.sixman_wait != null ? c.sixman_wait : c.wait) || 0
       };
     }
     var conf = 0, chk = 0, wait = 0;
-    (s.participants || []).forEach(function (p) {
+    (s.entries || s.participants || []).forEach(function (p) {
       var r = String(p.role || p.status || "confirmed").toLowerCase();
       if (r === "sixman_wait" || r === "wait" || r === "waiting" || r === "sub") wait++;
       else conf++;
@@ -1083,13 +1083,13 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     }
     if (!ME_IGN) return null;
     var low = ME_IGN.toLowerCase();
-    return (s.participants || []).filter(function (p) {
-      var n = p.ign || p.nick || p.displayName || p.name || "";
+    return (s.entries || s.participants || []).filter(function (p) {
+      var n = p.pubgName || p.ign || p.nick || p.displayName || p.name || "";
       return n && String(n).toLowerCase() === low;
     })[0] || null;
   }
   function safeName(p) {
-    var v = p && (p.ign || p.displayName || p.nick || p.name || "");
+    var v = p && (p.pubgName || p.ign || p.displayName || p.nick || p.name || "");
     v = String(v).trim();
     if (!v || /^\d{15,22}$/.test(v)) return "참가자";
     return v;
@@ -1166,7 +1166,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       html += '<p class="auto-msg ' + esc(autoMsg.kind || "") + '" role="status">' + esc(autoMsg.text) + "</p>";
     }
 
-    var parts = s.participants || [];
+    var parts = s.entries || s.participants || [];
     if (parts.length) {
       var myLow = ME_IGN ? ME_IGN.toLowerCase() : "";
       html += '<p class="auto-sec">실시간 참가자 (' + parts.length + '명 · 디코/앱 동기화)</p><div class="auto-chips">' +
