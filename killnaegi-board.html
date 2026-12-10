@@ -109,6 +109,35 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
 .foot a{color:var(--ink-dim);}
 [hidden]{display:none !important;}
 @media (prefers-reduced-motion:no-preference){ .total{transition:color .3s ease-out;} }
+
+.obs-goal,.obs-done,.obs-bar{display:none;}
+/* 방송용 보기(?obs=1) — 투명 배경 · 420x600 세로 칸에 5팀 큰 글씨(팀명 28px↑ · 점수 44px↑) · 운영 UI 숨김 */
+html.obs,body.obs{background:transparent !important;overflow:hidden;}
+body.obs .top{background:rgba(17,18,20,.90);border-bottom:1.5px solid rgba(255,255,255,.14);border-radius:16px 16px 0 0;padding:10px 14px;max-width:420px;margin:0;}
+body.obs .top-in{padding:0;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:none;}
+body.obs .top h1{font-size:24px;color:#fff;margin:0;letter-spacing:-.2px;white-space:nowrap;}
+body.obs .top h1 span{color:#FBBF24;}
+body.obs .chips{gap:4px;justify-content:flex-end;}
+body.obs .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#E5E7EB;font-size:13px;font-weight:700;padding:3px 9px;}
+body.obs .chip b{color:#fff;}
+body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov{display:none !important;}
+body.obs .wrap{max-width:420px;margin:0;padding:6px 0 0;}
+body.obs .team{background:rgba(17,18,20,.88);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;margin-top:8px;box-shadow:0 6px 18px rgba(0,0,0,.38);position:relative;}
+body.obs .team:first-child{margin-top:4px;}
+body.obs .team.first{border-color:#F59E0B;background:linear-gradient(90deg,rgba(245,158,11,.22),rgba(17,18,20,.92) 48%);}
+body.obs .team-h{grid-template-columns:42px 1fr auto;gap:8px;padding:12px 14px;min-height:84px;cursor:default;pointer-events:none;}
+body.obs .rk{font-size:36px;color:#D1D5DB;text-shadow:0 2px 6px rgba(0,0,0,.55);}
+body.obs .team.first .rk{color:#FBBF24;}
+body.obs .name{font-size:28px;font-weight:800;color:#FFFFFF;line-height:1.1;letter-spacing:-.4px;text-shadow:0 2px 6px rgba(0,0,0,.6);}
+body.obs .move{font-size:15px;margin-left:6px;}
+body.obs .score{display:flex;align-items:baseline;justify-content:flex-end;gap:3px;}
+body.obs .total{font-size:46px;font-weight:800;color:#FFFFFF;line-height:.95;text-shadow:0 2px 8px rgba(0,0,0,.6);}
+body.obs .team.first .total{color:#FBBF24;}
+body.obs .obs-goal{display:inline;font-family:var(--display);font-size:20px;font-weight:700;color:#9CA3AF;font-variant-numeric:tabular-nums;}
+body.obs .obs-done{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;background:#F59E0B;color:#111214;font-size:13px;font-weight:800;vertical-align:middle;}
+body.obs .obs-bar{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.10);}
+body.obs .obs-bar i{display:block;height:100%;background:#3B82F6;}
+body.obs .team.first .obs-bar i{background:#F59E0B;}
 </style>
 </head>
 <body>
@@ -221,7 +250,10 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
   "use strict";
   var LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
   var GAPI = LOCAL ? location.origin : "https://mri-academy-production.up.railway.app";
-  var hostMode = new URLSearchParams(location.search).get("host") === "1";
+  var qs = new URLSearchParams(location.search);
+  var obsMode = qs.get("obs") === "1";
+  var hostMode = !obsMode && qs.get("host") === "1";
+  if (obsMode) { document.documentElement.classList.add("obs"); document.body.classList.add("obs"); }
   var store = { get: function(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
                 set: function(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} } };
   var keep = { get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
@@ -285,6 +317,15 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
     if (!B || B.error) { $("chips").innerHTML = ""; return; }
     if (B.past) { $("chips").innerHTML = '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>"; return; }
     var t = now(), chips = [];
+    if (obsMode) {
+      if (t < B.event.start) chips.push('<span class="chip">시작 <b>' + mins(B.event.start - t) + "분</b> 전</span>");
+      else if (t < B.event.end) chips.push('<span class="chip">남은 <b>' + mins(B.event.end - t) + "분</b></span>");
+      else chips.push('<span class="chip"><b>마감</b></span>');
+      var lastObs = B.run && B.run.ok && B.run.at ? B.run.at : B.updatedAt ? Date.parse(B.updatedAt) : null;
+      if (lastObs) chips.push('<span class="chip"><b>' + hm(lastObs) + "</b></span>");
+      $("chips").innerHTML = chips.join("");
+      return;
+    }
     if (t < B.event.start) chips.push('<span class="chip">시작까지 <b>' + mins(B.event.start - t) + "분</b></span>");
     else if (t < B.event.end) chips.push('<span class="chip">끝까지 <b>' + mins(B.event.end - t) + "분</b></span>");
     else chips.push('<span class="chip"><b>' + hm(B.event.end) + "</b> 마감 · 돌던 판까지 집계해요</span>");
@@ -369,14 +410,18 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
           ? '<span class="move ' + (t.prevRank > t.rank ? "up" : "down") + '">' + (t.prevRank > t.rank ? "▲" : "▼") + Math.abs(t.prevRank - t.rank) + "</span>" : "";
         var sub = t.games + "판 · 킬 " + t.kills + " · 치킨 " + t.chickens + (t.bonus ? " · 보너스 " + signed(t.bonus) : "");
         var rows = t.rows.length ? t.rows.map(function(g){ return gameRow(t, g); }).join("") : '<p class="muted" style="padding:8px 0;">끝난 판이 아직 없어요</p>';
+        var pct = t.goal ? Math.max(0, Math.min(100, Math.round((t.total / t.goal) * 100))) : 0;
+        var obsDone = t.reachedAt != null ? '<span class="obs-done">달성</span>' : "";
+        var obsGoal = t.goal ? '<span class="obs-goal">/' + t.goal + "</span>" : "";
+        var obsBar = t.goal ? '<span class="obs-bar"><i style="width:' + pct + '%"></i></span>' : "";
         return '<article class="team' + (t.rank === 1 ? " first" : "") + '">' +
           '<button type="button" class="team-h" data-act="toggle" data-team="' + esc(t.name) + '" aria-expanded="' + isOpen + '">' +
             '<span class="rk">' + t.rank + '</span>' +
-            '<span><span class="name">' + esc(t.name) + move + '</span><span class="sub" style="display:block;">' + sub + "</span></span>" +
-            '<span class="score"><span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span>" +
+            '<span><span class="name">' + esc(t.name) + obsDone + move + '</span><span class="sub" style="display:block;">' + sub + "</span></span>" +
+            '<span class="score"><span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span>" + obsGoal +
               (t.provisional ? '<span class="prov">잠정 +' + t.provisional + "킬</span>" : "") +
               "</span>" + (t.shot ? shotText(t.shot) : "") +
-          "</button>" +
+          "</button>" + obsBar +
           (isOpen ? '<div class="detail">' + chaseLine(t) +
             '<p class="members">' + t.members.map(function(m){ return m.slot + "번 " + esc(m.ign); }).join(" · ") + "</p>" + rows + "</div>" : "") +
           "</article>";
