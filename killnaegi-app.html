@@ -638,14 +638,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       <p class="lb-note" id="topNote" hidden>상금은 없고 이름표만 달려요 · 배그 시즌마다 새로 시작해요</p>
       <div class="fail" id="topFail" hidden><span>순위를 불러오지 못했어요</span><button type="button" class="retry" data-retry="top">다시 시도</button></div>
     </div>
-    <!-- 클랜 운영비·행사 자율 후원(투네이션 · 계좌 비노출) + 상금 스폰서 1:1 문의 -->
+    <!-- 무상금·자율 회차 기본 표기 — 서버에 prize 또는 sponsor가 등록된 회차일 때만 상금/스폰서 줄 노출 -->
     <div class="spon" id="spon">
       <p id="sponName" hidden></p>
-      <p id="sponFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요 · 자율 후원은 클랜 운영비와 행사에 쓰여요</p>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
-        <a class="spon-chip" href="https://toon.at/donate/mriacademy" target="_blank" rel="noopener">💎 클랜 운영·후원 (투네이션)</a>
-        <a class="spon-chip" id="sponChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">스폰서 문의</a>
-      </div>
+      <p id="sponFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요</p>
+      <a class="spon-chip" id="sponChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener" hidden>스폰서 문의</a>
     </div>
   </main>
 </section>
@@ -1561,10 +1558,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (!/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]+$/.test(sp)) sp = "";   // 허용 목록 — 한글 · 영문 · 숫자 · 공백만(. / : @ 등이 하나라도 있으면 숨김)
     var hasPrize = Boolean(sp || (typeof a.prize === "string" && a.prize.trim()));
     $("sponName").hidden = !sp; $("sponName").textContent = sp ? "이번 회차 상금 스폰서: " + sp + "님" : "";
+    if ($("sponChip")) $("sponChip").hidden = !hasPrize;
     var dep = a.deposit && Number(a.deposit.external) > 0;
     $("sponFree").textContent = hasPrize
       ? (dep ? "선수는" : "클랜원 · 레슨생은") + " 참가비 없이 뛰어요 · 이번 회차 상금은 공지를 따라요"
-      : "참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요 · 자율 후원은 클랜 운영비와 행사에 쓰여요";
+      : "참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요";
   }
   function paintNext() {
     var a = HOME.a, b = HOME.b;
