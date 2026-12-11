@@ -1733,7 +1733,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
             var voice = t.voiceChannel || t.voiceRoom || t.channelName || "";
             var voiceUrl = isValidVoiceUrl(t.voiceUrl) ? String(t.voiceUrl).trim() : "";
             var voiceHtml = voiceUrl
-              ? '<a class="atag voice voice-link" href="' + esc(voiceUrl) + '" target="_blank" rel="noopener">🔊 ' + esc(voice || "음성방") + " 입장 ↗</a>"
+              ? '<a class="atag voice voice-link" href="' + esc(voiceUrl) + '" target="_blank" rel="noopener noreferrer">🔊 ' + esc(voice || "음성방") + " 입장 ↗</a>"
               : (voice ? '<span class="atag voice">🔊 ' + esc(voice) + "</span>" : "");
             var mems = Array.isArray(t.members) ? t.members : Array.isArray(t.players) ? t.players : [];
             var bt = bTeams.filter(function (x) { return x.name === t.name; })[0] || null;

@@ -916,7 +916,7 @@ test("killnaegi-app.html v4.1 rookie badge, strict voiceUrl deep-link, /등록�
   // Valid Discord voiceUrl renders clickable 1-tap link
   assert.match(
     liveHtml,
-    /<a class="atag voice voice-link" href="https:\/\/discord\.com\/channels\/123456789012345678\/987654321098765432" target="_blank" rel="noopener">🔊 SQUAD 1 입장 ↗<\/a>/
+    /<a class="atag voice voice-link" href="https:\/\/discord\.com\/channels\/123456789012345678\/987654321098765432" target="_blank" rel="noopener noreferrer">🔊 SQUAD 1 입장 ↗<\/a>/
   );
 
   // Invalid / malicious voiceUrls fall back to static non-clickable pills
