@@ -183,7 +183,7 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   min-width: 0;
-  max-width: 230px;
+  max-width: 260px;
 }
 
 .round-select {
@@ -288,6 +288,45 @@ a { color: inherit; }
   color: #6EE7B7;
   font-size: 12px;
   font-weight: 700;
+}
+
+.hero-pill.is-beta {
+  background: rgba(234, 179, 8, 0.12);
+  border-color: rgba(234, 179, 8, 0.34);
+  color: #FDE68A;
+}
+
+.hero-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.season-banner {
+  margin: 14px auto 0;
+  max-width: 560px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.season-banner.is-official {
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #A7F3D0;
+}
+
+.season-banner.is-beta {
+  background: rgba(234, 179, 8, 0.1);
+  border: 1px solid rgba(234, 179, 8, 0.32);
+  color: #FDE68A;
 }
 
 /* ---------- Section Heading ---------- */
@@ -1367,14 +1406,16 @@ a { color: inherit; }
 <main class="container">
   <section class="hero">
     <div class="hero-kicker">
-      <span class="accent">GmI KILLNAEGI</span>
+      <span class="accent">OFFICIAL SEASON</span>
       <span>·</span>
-      <span>OFFICIAL 1–9 TIER BOARD</span>
+      <span>9회(12/10)~ 공식 데이터</span>
     </div>
     <h1 class="hero-title" id="heroTitle">공식 1~9티어 분배표</h1>
+    <p class="hero-sub">OFFICIAL SEASON · 9회(12/10)~ 공식 데이터 기준 상대평가 1~9티어</p>
     <div class="hero-meta" id="heroMeta">
       <span>상대평가 공식 기록을 불러오는 중입니다…</span>
     </div>
+    <div class="season-banner" id="seasonBanner" hidden></div>
   </section>
 
   <div id="loadingBox" class="state-card" aria-busy="true">
@@ -1471,6 +1512,26 @@ a { color: inherit; }
   "use strict";
 
   var API_BASE = "https://mri-academy-production.up.railway.app";
+  var OFFICIAL_SINCE_EVENT_ID = 10;
+  var officialSinceEventId = OFFICIAL_SINCE_EVENT_ID;
+  function isOfficialEv(id, evObj) {
+    if (evObj && evObj.season) return evObj.season === "official";
+    return Number(id) >= officialSinceEventId;
+  }
+  function findEventMeta(id) {
+    var n = Number(id);
+    return (state.events || []).filter(function (e) { return Number(e.id) === n; })[0] || null;
+  }
+  function updateSeasonBanner(eventId) {
+    var banner = $("seasonBanner");
+    if (!banner) return;
+    var isOff = isOfficialEv(eventId, findEventMeta(eventId));
+    banner.hidden = false;
+    banner.className = "season-banner " + (isOff ? "is-official" : "is-beta");
+    banner.textContent = isOff
+      ? "🏆 공식 시즌 데이터 (9회~)"
+      : "🧪 베타 시즌 (1~8회) 아카이브 데이터";
+  }
   var TIER_META = {
     1: { ko: "챌린저", en: "CHALLENGER", band: "상위 4%", color: "#FDE047", sub: "#38BDF8", soft: "rgba(253,224,71,0.12)", border: "rgba(253,224,71,0.34)" },
     2: { ko: "그랜드마스터", en: "GRANDMASTER", band: "상위 11%", color: "#F43F5E", sub: "#FB7185", soft: "rgba(244,63,94,0.12)", border: "rgba(244,63,94,0.34)" },
@@ -2127,6 +2188,7 @@ a { color: inherit; }
   /* ---------- Data Loader ---------- */
   function loadRound(eventId) {
     state.eventId = eventId;
+    updateSeasonBanner(eventId);
     $("loadingBox").hidden = false;
     $("errorBox").hidden = true;
     $("boardContent").hidden = true;
@@ -2149,11 +2211,12 @@ a { color: inherit; }
       state.byTier = byTier;
       state.promoMap = computePromotion(state.players, byTier);
 
+      var isOff = isOfficialEv(eventId, findEventMeta(eventId));
       var evTitle = data.eventName || (eventId + "회차 GmI 킬내기");
       $("heroTitle").textContent = evTitle;
       document.title = evTitle + " · 공식 1~9티어 분배표";
       $("heroMeta").innerHTML =
-        '<span class="hero-pill">' + (data.finished ? "공식 확정" : "진행 집계") + '</span>' +
+        '<span class="hero-pill' + (isOff ? "" : " is-beta") + '">' + (isOff ? (data.finished ? "공식 확정" : "진행 집계") : "베타 아카이브") + '</span>' +
         '<span>참가 선수 <b class="num">' + state.players.length + '명</b></span>' +
         '<span>·</span>' +
         '<span>판당 점수 상대평가 1~9티어</span>';
@@ -2175,15 +2238,19 @@ a { color: inherit; }
   function init() {
     var requested = getUrlEventId();
     fetchJSON("/api/killrace/events").then(function (res) {
+      if (res && isFinite(Number(res.officialSinceEventId))) {
+        officialSinceEventId = Number(res.officialSinceEventId);
+      }
       var list = (res && Array.isArray(res.events)) ? res.events : [];
       state.events = list;
       var sel = $("roundSelect");
       if (list.length) {
         sel.innerHTML = list.map(function (ev) {
-          return '<option value="' + esc(ev.id) + '">' + esc(ev.name || (ev.id + "회차")) + '</option>';
+          var prefix = isOfficialEv(ev.id, ev) ? "[공식] " : "[베타] ";
+          return '<option value="' + esc(ev.id) + '">' + esc(prefix + (ev.name || (ev.id + "회차"))) + '</option>';
         }).join("");
       } else {
-        sel.innerHTML = '<option value="10">9회 약식 GmI 킬내기</option>';
+        sel.innerHTML = '<option value="10">[공식] 9회 약식 GmI 킬내기</option>';
       }
 
       var now = Date.now();
@@ -2197,7 +2264,8 @@ a { color: inherit; }
       loadRound(defaultId);
     }).catch(function () {
       var fallbackId = requested || 10;
-      $("roundSelect").innerHTML = '<option value="' + fallbackId + '">' + fallbackId + '회차 킬내기</option>';
+      var prefix = isOfficialEv(fallbackId) ? "[공식] " : "[베타] ";
+      $("roundSelect").innerHTML = '<option value="' + fallbackId + '">' + esc(prefix + fallbackId + "회차 킬내기") + '</option>';
       loadRound(fallbackId);
     });
   }

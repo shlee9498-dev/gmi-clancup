@@ -41,6 +41,8 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
 .chip b{color:var(--ink);font-variant-numeric:tabular-nums;}
 .chip.hot{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-ink);font-weight:700;}
 .chip.warn{background:var(--red-soft);border-color:var(--red-soft);color:var(--red);font-weight:700;}
+.chip.season-off{background:var(--green-soft);border-color:var(--green-soft);color:var(--green);font-weight:700;}
+.chip.season-beta{background:#FEF3C7;border-color:#FDE68A;color:#92400E;font-weight:700;}
 .chip.csv-btn{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent-ink);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
 .chip.csv-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .host-warn{border-radius:var(--r-md);padding:10px 12px;margin-bottom:10px;font-size:13.5px;font-weight:700;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;line-height:1.55;}
@@ -294,8 +296,15 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   var fromLocal = function(v){ return v ? new Date(v + ":00+09:00").toISOString() : null; };
   var now = function(){ return Date.now() + skew; };
   // 회차 고르기(읽기만) — ?event=<번호>. 비었거나 지금 대회면 종전 화면. 지난 회차는 진행자 칸 없이 끝난 기록만 보여 준다
+  var OFFICIAL_SINCE_EVENT_ID = 10;
   var evWant = (function(){ var v = new URLSearchParams(location.search).get("event") || ""; return /^\d{1,6}$/.test(v) ? Number(v) : null; })();
   var EVS = null;
+  var isOfficialEv = function(id, evObj){
+    if (evObj && evObj.season) return evObj.season === "official";
+    var since = EVS && isFinite(Number(EVS.officialSinceEventId)) ? Number(EVS.officialSinceEventId) : OFFICIAL_SINCE_EVENT_ID;
+    return Number(id) >= since;
+  };
+  var seasonPrefix = function(id, evObj){ return isOfficialEv(id, evObj) ? "[공식] " : "[베타] "; };
   var md = function(ms){ var d = new Date(ms + 9 * 3600000); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate(); };
   // 회차 글자 — 이름의 「N회」 · 없으면 「번외」 · 둘 다 없으면 종전처럼 번호(1회 「대승배 GmI 킬내기」)
   var roundOf = function(name, id){ var m = /(\d+)\s*회/.exec(name || ""); return m ? m[1] + "회" : /번외/.test(name || "") ? "번외" : (id ? id + "회" : ""); };
@@ -343,9 +352,18 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     var href = GAPI + "/api/killrace/board.csv" + (evId != null ? "?event=" + encodeURIComponent(evId) : "");
     return '<a class="chip csv-btn" href="' + esc(href) + '" target="_blank" rel="noopener">📄 시트지(CSV)</a>';
   }
+  function seasonChip(){
+    if (obsMode || !B || B.error) return "";
+    var evId = (B.event && B.event.id != null) ? B.event.id : B.eventId;
+    var evMeta = EVS && EVS.events ? EVS.events.filter(function(x){ return x.id === evId; })[0] : null;
+    var isOff = isOfficialEv(evId, evMeta || B.event);
+    return isOff
+      ? '<span class="chip season-off">🏆 공식 시즌 (9회~)</span>'
+      : '<span class="chip season-beta">🧪 베타 시즌 (1~8회)</span>';
+  }
   function renderChips(){
     if (!B || B.error) { $("chips").innerHTML = ""; return; }
-    if (B.past) { $("chips").innerHTML = '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>" + csvChip(); return; }
+    if (B.past) { $("chips").innerHTML = seasonChip() + '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>" + csvChip(); return; }
     var t = now(), chips = [];
     if (obsMode) {
       if (t < B.event.start) chips.push('<span class="chip">시작 <b>' + mins(B.event.start - t) + "분</b> 전</span>");
@@ -356,6 +374,8 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       $("chips").innerHTML = chips.join("");
       return;
     }
+    var sc = seasonChip();
+    if (sc) chips.push(sc);
     if (t < B.event.start) chips.push('<span class="chip">시작까지 <b>' + mins(B.event.start - t) + "분</b></span>");
     else if (t < B.event.end) chips.push('<span class="chip">끝까지 <b>' + mins(B.event.end - t) + "분</b></span>");
     else chips.push('<span class="chip"><b>' + hm(B.event.end) + "</b> 마감 · 돌던 판까지 집계해요</span>");
@@ -678,14 +698,14 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   function loadEvents(){
     fetch(GAPI + "/api/killrace/events", { cache: "no-store" })
       .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(j){ if (j && Array.isArray(j.events)) { EVS = j; renderPick(); } })
+      .then(function(j){ if (j && Array.isArray(j.events)) { EVS = j; renderPick(); renderChips(); } })
       .catch(function(){});
   }
   function renderPick(){
     if (!EVS || EVS.events.length < 2) { $("pickRow").hidden = true; return; }
     var cur = evWant != null ? evWant : EVS.currentId;
     $("evSel").innerHTML = EVS.events.map(function(e){
-      return '<option value="' + e.id + '"' + (e.id === cur ? " selected" : "") + ">" + esc(roundOf(e.name, e.id)) + " · " + md(e.start) + (e.id === EVS.currentId ? " (지금)" : "") + "</option>";
+      return '<option value="' + e.id + '"' + (e.id === cur ? " selected" : "") + ">" + esc(seasonPrefix(e.id, e) + roundOf(e.name, e.id)) + " · " + md(e.start) + (e.id === EVS.currentId ? " (지금)" : "") + "</option>";
     }).join("");
     $("pickRow").hidden = false;
   }
