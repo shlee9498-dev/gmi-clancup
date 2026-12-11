@@ -88,6 +88,15 @@ a{color:var(--link);}
 .dchip{display:inline-block;background:var(--acc);color:var(--band);font-weight:700;font-size:12.5px;border-radius:999px;padding:2px 9px;line-height:1.5;}
 .tag-live{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bad);color:#fff;letter-spacing:.04em;}
 .tag-done{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--band-cell);border:1px solid var(--band-line);color:#fff;}
+.b-tags{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.tag-season{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;}
+.tag-season.official{background:var(--acc);color:var(--band);}
+.tag-season.beta{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#F3E8C8;}
+.season-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:4px;border-radius:999px;background:var(--band-cell);border:1px solid var(--band-line);}
+.season-seg button{min-height:40px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--band-label);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease;}
+.season-seg button[aria-pressed="true"]{background:var(--acc);color:var(--band);box-shadow:0 1px 3px rgba(0,0,0,.22);}
+.season-seg button[data-season="beta"][aria-pressed="true"]{background:#F3E8C8;color:#3A2A05;}
+.season-note{font-size:12.5px;color:var(--band-label);margin-top:8px;line-height:1.45;}
 .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
 .cells.two{grid-template-columns:repeat(2,1fr);}
 .cell{background:var(--band-cell);border:1px solid var(--band-line);border-radius:14px;padding:10px 10px 9px;min-width:0;}
@@ -644,7 +653,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 <!-- 점수판 -->
 <section id="v-board" data-view hidden>
   <div class="band"><div class="wrap">
-    <div class="b-top"><a class="back" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>홈</a><span class="tag-done" id="bTag" hidden></span></div>
+    <div class="b-top"><a class="back" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>홈</a><span class="b-tags"><span class="tag-season" id="bSeason" hidden></span><span class="tag-done" id="bTag" hidden></span></span></div>
     <h1 class="b-title" id="bTitle">점수판</h1>
     <p class="b-sub" id="bSub"></p>
     <div class="cells" id="bCells" hidden>
@@ -671,6 +680,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       <input class="b-input" id="meIgn" maxlength="40" autocapitalize="off" spellcheck="false" placeholder="스팀 닉" aria-label="스팀 닉">
       <button class="b-btn" type="submit">보기</button>
     </form>
+    <div class="season-seg" id="meSeasonSeg" role="group" aria-label="기록 시즌 선택">
+      <button type="button" data-season="official" aria-pressed="true">🏆 공식 시즌 (9회~)</button>
+      <button type="button" data-season="beta" aria-pressed="false">🧪 베타 시즌 (1~8회)</button>
+    </div>
+    <p class="season-note" id="meSeasonNote">9회(12/10)부터 새 룰로 누적되는 공식 데이터예요 · 1~8회는 베타 시즌 탭에서 볼 수 있어요</p>
     <div id="meBand" hidden>
       <div class="me-top">
         <div class="tier-sq" id="meTier"><b></b><small>티어</small></div>
@@ -745,8 +759,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       </div>
       <div class="card">
         <h2 class="card-h">티어표</h2>
-        <p class="card-sub">드래프트 · 사망 감점 순서에 쓰는 표예요. 숫자가 작을수록 위예요</p>
-        <div class="legend"><span><span class="nick">닉</span> 10판 이상</span><span><span class="nick thin">닉</span> 10판 미만</span></div>
+        <p class="card-sub">드래프트 · 사망 감점 순서에 쓰는 표예요. 숫자가 작을수록 위예요 · 판 수는 공식 시즌(9회~) 기준</p>
+        <div class="legend"><span><span class="nick">닉</span> 공식 10판 이상</span><span><span class="nick thin">닉</span> 공식 10판 미만</span></div>
         <div id="tierList" style="margin-top:10px;"></div>
         <p class="note" style="margin-top:6px;">5~8티어가 한 분이라도 있으면 저티어 판이에요</p>
       </div>
@@ -801,6 +815,17 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   var LOCAL = location.hostname === "localhost" || location.hostname === "127.0.0.1";
   var GAPI = LOCAL ? location.origin : "https://mri-academy-production.up.railway.app";
   var POLL = "shop-2026-10";
+  var OFFICIAL_SINCE_EVENT_ID = 10;
+  function officialSince() {
+    return EVS && isFinite(Number(EVS.officialSinceEventId)) ? Number(EVS.officialSinceEventId) : OFFICIAL_SINCE_EVENT_ID;
+  }
+  function isOfficialEv(id, evObj) {
+    if (evObj && evObj.season) return evObj.season === "official";
+    return Number(id) >= officialSince();
+  }
+  function seasonPrefix(id, evObj) {
+    return isOfficialEv(id, evObj) ? "[공식] " : "[베타] ";
+  }
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); };
   var kst = function (ms) { return new Date(ms + 9 * 3600000); };
@@ -1749,14 +1774,15 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var now = Date.now();
     $("evSel").innerHTML = list.map(function (e) {
       var tag = now >= e.start && now < e.end + 30 * 60000 ? " (지금)" : isDef(e.id) && now < e.start ? " (다음)" : "";
-      return '<option value="' + e.id + '"' + (e.id === cur ? " selected" : "") + ">" + esc(roundOf(e.name, e.id)) + " · " + md(e.start) + tag + "</option>";
+      var label = seasonPrefix(e.id, e) + (e.name ? e.name : roundOf(e.name, e.id)) + (isFinite(e.start) ? " · " + md(e.start) : "") + tag;
+      return '<option value="' + e.id + '"' + (e.id === cur ? " selected" : "") + ">" + esc(label) + "</option>";
     }).join("");
     $("evSel").value = String(cur);
     $("evSel").hidden = false;
   }
   function setDef(b) { if (b && b.event) DEF = { id: b.eventId, name: b.event.name, start: b.event.start, end: b.event.end }; }
   function loadBoard() {
-    loadEvents().then(renderPick);
+    loadEvents().then(function () { renderPick(); if (B) renderBoard(); });
     if (!DEF && evWant != null) getJSON("/api/killrace/board").then(function (b) { setDef(b); renderPick(); }).catch(bug);   // 다른 회차로 바로 들어와도 기본 회차를 목록에 둔다
     loadRules().then(function () { if (B) renderBoard(); }).catch(bug);
     tierList().then(function () { if (B) renderBoard(); }).catch(bug);
@@ -1772,8 +1798,16 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var ev = B.event, now = Date.now() + (B.serverNow ? B.serverNow - Date.now() : 0);
     var last = B.run && B.run.ok && B.run.at ? B.run.at : B.updatedAt ? Date.parse(B.updatedAt) : null;
     var done = B.past || now >= ev.end + 30 * 60000, live = !done && now >= ev.start && now < ev.end;
+    var evMeta = EVS && EVS.events ? EVS.events.filter(function (x) { return x.id === B.eventId; })[0] : null;
+    var isOff = isOfficialEv(B.eventId, evMeta || ev);
     $("bTitle").textContent = "킬내기 " + roundOf(ev.name, B.eventId);
-    $("bSub").textContent = mdw(ev.start) + " " + hm(ev.start) + "~" + hm(ev.end) + " · 팀 " + B.teams.length + (RULES && RULES.maps ? " · " + RULES.maps : "") + (last && !done ? " · " + hm(last) + " 갱신" : "");
+    $("bSub").textContent = (isOff ? "공식 시즌 (9회~) · " : "베타 시즌 (1~8회) · ") + mdw(ev.start) + " " + hm(ev.start) + "~" + hm(ev.end) + " · 팀 " + B.teams.length + (RULES && RULES.maps ? " · " + RULES.maps : "") + (last && !done ? " · " + hm(last) + " 갱신" : "");
+    var sTag = $("bSeason");
+    if (sTag) {
+      sTag.hidden = false;
+      sTag.className = "tag-season " + (isOff ? "official" : "beta");
+      sTag.textContent = isOff ? "🏆 공식 시즌" : "🧪 베타 시즌 (1~8회)";
+    }
     var tag = $("bTag");
     tag.hidden = false;
     tag.className = live ? "tag-live" : "tag-done";
@@ -1822,12 +1856,46 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   });
 
   /* ---------- 내 기록 ---------- */
-  var CAREER = null;
-  function loadCareer() {
-    if (CAREER) return Promise.resolve(CAREER);
-    return getJSON("/api/killrace/career").then(function (j) { CAREER = j; return j; });
+  var CAREER_CACHE = {};
+  var meSeason = "official";
+  var meCurrentIgn = "";
+  var meReqSeq = 0;
+  var ME_SEASON_NOTE = {
+    official: "9회(12/10)부터 새 룰로 누적되는 공식 데이터예요 · 1~8회는 베타 시즌 탭에서 볼 수 있어요",
+    beta: "1~8회 구 룰로 치른 베타 시즌 아카이브 기록이에요"
+  };
+  function loadCareer(season) {
+    var s = season === "beta" ? "beta" : season === "all" ? "all" : "official";
+    if (CAREER_CACHE[s]) return Promise.resolve(CAREER_CACHE[s]);
+    return getJSON("/api/killrace/career?season=" + encodeURIComponent(s)).then(function (j) {
+      CAREER_CACHE[s] = j;
+      return j;
+    });
+  }
+  function updateSeasonUi() {
+    var seg = $("meSeasonSeg");
+    if (seg) {
+      seg.querySelectorAll("[data-season]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-season") === meSeason));
+      });
+    }
+    var note = $("meSeasonNote");
+    if (note) note.textContent = ME_SEASON_NOTE[meSeason] || ME_SEASON_NOTE.official;
+  }
+  if ($("meSeasonSeg")) {
+    $("meSeasonSeg").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-season]");
+      if (!btn) return;
+      var next = btn.getAttribute("data-season") === "beta" ? "beta" : "official";
+      if (next === meSeason) return;
+      meSeason = next;
+      updateSeasonUi();
+      var ign = meCurrentIgn || ($("meIgn") ? $("meIgn").value.trim() : "") || store.get("kn_ign") || ME_IGN;
+      if (ign && $("meForm").hidden) findMe(ign);
+    });
   }
   function initMe() {
+    updateSeasonUi();
     var saved = store.get("kn_ign") || ME_IGN;
     if (saved) { $("meIgn").value = saved; findMe(saved); }
   }
@@ -1845,20 +1913,31 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     })[0] || null;
   }
   function findMe(ign) {
+    meCurrentIgn = ign;
+    var season = meSeason;
+    var reqId = ++meReqSeq;
     $("meOut").innerHTML = '<div class="card"><span class="sk sk-l"></span><span class="sk sk-l s"></span><p class="wait">불러오는 중이에요</p></div>';
     var low = ign.toLowerCase();
-    Promise.all([loadCareer().catch(function () { return null; }), loadEvents(), TABLE_P(), loadLb().catch(function () { return null; }), tierOfIgn(ign)]).then(function (r) {
+    Promise.all([loadCareer(season).catch(function () { return null; }), loadEvents(), TABLE_P(), loadLb().catch(function () { return null; }), tierOfIgn(ign)]).then(function (r) {
+      if (reqId !== meReqSeq) return;
       var career = r[0], local = r[2], lb = r[3], t = r[4];
       var main = local && local.alias[low];
       var p = career ? careerOf(career.players, ign) || (main ? careerOf(career.players, main) : null) : null;
       if (!t && p && local) t = localTier(local, p.ign) || (p.aka || []).map(function (a) { return localTier(local, a); }).filter(Boolean)[0] || null;
       if (!career && !t) { $("meOut").innerHTML = '<div class="card">' + FAIL + "</div>"; return; }
-      if (!p && !t) { $("meOut").innerHTML = '<div class="card"><p class="msg">「' + esc(ign) + '」 기록을 찾지 못했어요. 배그 프로필의 스팀 닉 그대로인지 봐 주세요</p></div>'; return; }
-      paintMe(p, t, ign, !career, lb);
+      if (!p && !t) {
+        var notFound = season === "official"
+          ? "「" + esc(ign) + "」 공식 시즌(9회~) 기록을 찾지 못했어요. 1~8회 기록은 위 베타 시즌 탭에서 보거나, 배그 프로필의 스팀 닉 그대로인지 봐 주세요"
+          : "「" + esc(ign) + "」 베타 시즌(1~8회) 기록을 찾지 못했어요. 배그 프로필의 스팀 닉 그대로인지 봐 주세요";
+        $("meOut").innerHTML = '<div class="card"><p class="msg">' + notFound + "</p></div>";
+        return;
+      }
+      paintMe(p, t, ign, !career, lb, career, season);
     });
   }
-  function paintMe(p, t, ign, careerFail, lb) {
+  function paintMe(p, t, ign, careerFail, lb, career, season) {
     var name = p ? p.ign : ign;
+    var isBeta = season === "beta";
     $("meForm").hidden = true; $("meBand").hidden = false;
     $("meName").textContent = name;
     var sq = $("meTier");
@@ -1873,23 +1952,29 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     $("meGames").textContent = p ? p.games : "—";
     ["meKpg", "meDpg", "meGames"].forEach(function (id, i) { var el = $(id); el.removeAttribute("data-final"); if (p) { el.setAttribute("data-count", [p.killsPerGame, p.damagePerGame, p.games][i]); el.setAttribute("data-digits", i ? 0 : 2); } else el.removeAttribute("data-count"); });
     if (!p) {
-      $("meOut").innerHTML = '<div class="card"><p class="msg">' + (careerFail ? "기록은 지금 불러오지 못했어요. 잠시 뒤 다시 열어 주세요" : "킬내기 기록은 아직 없어요") + "</p></div>";
+      var emptyMsg = careerFail
+        ? "기록은 지금 불러오지 못했어요. 잠시 뒤 다시 열어 주세요"
+        : isBeta ? "베타 시즌(1~8회) 기록은 없어요"
+        : "공식 시즌(9회~) 기록은 아직 없어요 · 1~8회 기록은 위 베타 시즌 탭에서 볼 수 있어요";
+      $("meOut").innerHTML = '<div class="card"><p class="msg">' + emptyMsg + "</p></div>";
       return;
     }
     // 순위까지 — 서버 리더보드 기준(rules.minGames · recentDays). 순위 계산은 서버 몫이고 여기서는 판 수만 견준다
     var rules = lb && lb.rules || {}, min = Number(rules.minGames) || 0;
     var mine = lb && (lb.list || []).filter(function (x) { return x.key === p.key; })[0];
     var rankCard = "";
-    if (mine) rankCard = '<div class="card' + (mine.rank === 1 ? " rank1" : "") + '"><h2 class="card-h">' + badgeHtml(mine.label) + " 개인 순위 " + mine.rank + '위</h2><p class="card-sub">판당 킬 · 판당 딜을 반씩 섞어 매겨요 · 수요일 아침에 새로 매겨요</p></div>';
-    else if (min && p.games < min) rankCard = '<div class="card"><h2 class="card-h">개인 순위까지 <span class="num" style="font-size:22px;">' + p.games + "/" + min + '판</span></h2>' +
-      '<div class="prog"><i style="width:' + Math.min(100, Math.round(p.games / min * 100)) + '%"></i></div><p class="note">' + (min - p.games) + "판 더 뛰면 순위에 들어요" + (rules.season ? " · " + (rules.season.no || rules.season.number) + "시즌 판만 세요" : " · 최근 " + (rules.recentDays || 30) + "일 안에 뛴 판이 있어야 해요") + "</p></div>";
-    else if (min) rankCard = '<div class="card"><h2 class="card-h">개인 순위</h2><p class="card-sub">' + min + "판은 넘었어요. " + (rules.season ? "수요일 아침에 순위를 새로 매겨요" : "최근 " + (rules.recentDays || 30) + "일 안에 뛰면 수요일 아침에 순위에 올라요") + "</p></div>";
+    if (!isBeta) {
+      if (mine) rankCard = '<div class="card' + (mine.rank === 1 ? " rank1" : "") + '"><h2 class="card-h">' + badgeHtml(mine.label) + " 개인 순위 " + mine.rank + '위</h2><p class="card-sub">판당 킬 · 판당 딜을 반씩 섞어 매겨요 · 수요일 아침에 새로 매겨요</p></div>';
+      else if (min && p.games < min) rankCard = '<div class="card"><h2 class="card-h">개인 순위까지 <span class="num" style="font-size:22px;">' + p.games + "/" + min + '판</span></h2>' +
+        '<div class="prog"><i style="width:' + Math.min(100, Math.round(p.games / min * 100)) + '%"></i></div><p class="note">' + (min - p.games) + "판 더 뛰면 순위에 들어요" + (rules.season ? " · " + (rules.season.no || rules.season.number) + "시즌 판만 세요" : " · 최근 " + (rules.recentDays || 30) + "일 안에 뛴 판이 있어야 해요") + "</p></div>";
+      else if (min) rankCard = '<div class="card"><h2 class="card-h">개인 순위</h2><p class="card-sub">' + min + "판은 넘었어요. " + (rules.season ? "수요일 아침에 순위를 새로 매겨요" : "최근 " + (rules.recentDays || 30) + "일 안에 뛰면 수요일 아침에 순위에 올라요") + "</p></div>";
+    }
     var evs = (p.events || []).slice().reverse().map(function (id) {
       var e = EVS && EVS.events.filter(function (x) { return x.id === id; })[0];
-      return '<a href="#board" data-ev="' + id + '">' + esc(e ? roundOf(e.name, id) + " · " + md(e.start) : id + "회차") + "</a>";
+      return '<a href="#board" data-ev="' + id + '">' + esc(seasonPrefix(id, e) + (e ? roundOf(e.name, id) + " · " + md(e.start) : id + "회차")) + "</a>";
     }).join("");
-    $("meOut").innerHTML = rankCard + compareCard(p, CAREER) +
-      '<div class="card"><h2 class="card-h">누적</h2>' +
+    $("meOut").innerHTML = rankCard + compareCard(p, career, season) +
+      '<div class="card"><h2 class="card-h">' + (isBeta ? "베타 시즌 누적 (1~8회)" : "공식 시즌 누적 (9회~)") + '</h2>' +
       (p.teamTopKills > 0 ? '<p class="topk"><b>팀 킬 1등</b> ' + comma(p.teamTopKills) + "회 · " + comma(p.games) + "판 중</p>" : "") +
       '<div class="kv three">' +
       '<div><small>킬</small><b data-count="' + (Number(p.kills) || 0) + '">' + comma(p.kills) + '</b></div><div><small>딜</small><b data-count="' + (Number(p.damage) || 0) + '">' + comma(p.damage) + "</b></div>" +
@@ -1941,12 +2026,13 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       '<em aria-hidden="true" style="left:' + Math.min(86, Math.max(14, avgAt)) + '%">평균 ' + fmt(avg) + "</em></div>" +
       '<p class="cmp-t">' + line + "</p></div>";
   }
-  function compareCard(p, c) {
+  function compareCard(p, c, season) {
     var a = careerAvg(c);
     if (!a || !p.games) return "";
-    return '<div class="card flame"><h2 class="card-h">킬내기 평균과 비교</h2>' +
+    var isBeta = season === "beta";
+    return '<div class="card flame"><h2 class="card-h">' + (isBeta ? "베타 시즌 평균과 비교" : "공식 시즌 평균과 비교") + '</h2>' +
       cmpRow("평균 처치", Number(p.killsPerGame) || 0, a.kpg, 2, "킬") + cmpRow("평균 딜", Number(p.damagePerGame) || 0, a.dpg, 0, "딜") +
-      '<p class="note" style="margin-top:12px;">킬내기 전체 ' + comma(a.games) + "판 기준 · 세로선이 평균이에요</p></div>";
+      '<p class="note" style="margin-top:12px;">' + (isBeta ? "베타 시즌(1~8회) " : "공식 시즌(9회~) ") + "전체 " + comma(a.games) + "판 기준 · 세로선이 평균이에요</p></div>";
   }
   $("meOut").addEventListener("click", function (e) {
     var a = e.target.closest("[data-ev]"); if (!a) return;
@@ -2201,7 +2287,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     fbState("body",
       '<div class="kchips" role="group" aria-label="건의 종류">' + FB_KINDS.map(function (k) { return '<button type="button" class="kchip" data-kind="' + k.key + '" aria-pressed="' + (fbPick === k.key) + '">' + esc(k.label) + "</button>"; }).join("") + "</div>" +
       '<label class="fb-label" for="fbEv">회차</label><select class="fb-sel" id="fbEv"><option value="">없음</option>' +
-      evs.map(function (e) { return '<option value="' + e.id + '">' + esc(roundOf(e.name, e.id)) + " · " + md(e.start) + "</option>"; }).join("") + "</select>" +
+      evs.map(function (e) { return '<option value="' + e.id + '">' + esc(seasonPrefix(e.id, e) + roundOf(e.name, e.id)) + " · " + md(e.start) + "</option>"; }).join("") + "</select>" +
       '<label class="fb-label" for="fbText">내용</label>' +
       '<p class="note" style="margin-top:4px;">특정 사람을 탓하는 글보다 있었던 일을 적어 주세요</p>' +
       '<textarea class="fb-text" id="fbText" maxlength="' + FB_MAX + '" placeholder="있었던 일을 차근차근 적어 주세요"></textarea>' +
@@ -2302,7 +2388,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   }
   function loadTier() {
     $("tierList").innerHTML = '<span class="sk sk-l"></span><span class="sk sk-l s"></span><p class="wait">불러오는 중이에요</p>';
-    Promise.all([tierList(), loadCareer().catch(function () { return null; })]).then(function (r) {
+    Promise.all([tierList(), loadCareer("official").catch(function () { return null; })]).then(function (r) {
       var list = r[0], career = r[1];
       if (!list || !list.length) { $("tierList").innerHTML = FAIL; loaded.tier = false; return; }
       var games = {};
@@ -2316,7 +2402,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         return '<div class="tier"><div class="tier-h"><span class="num">' + tier + "</span><small>티어 · " + row.length + "명</small></div>" +
           '<div class="nicks">' + row.map(function (t) {
             var g = games[String(t.ign).toLowerCase()], thin = career && !(g >= 10);
-            return '<span class="nick' + (thin ? " thin" : "") + '"' + (career ? ' title="' + (g || 0) + '판"' : "") + ">" + esc(t.ign) + "</span>";
+            return '<span class="nick' + (thin ? " thin" : "") + '"' + (career ? ' title="공식 ' + (g || 0) + '판"' : "") + ">" + esc(t.ign) + "</span>";
           }).join("") + "</div></div>";
       }).join("") + (career ? "" : '<p class="note">판 수를 불러오지 못해 점선 표시는 빠졌어요</p>');
     });
