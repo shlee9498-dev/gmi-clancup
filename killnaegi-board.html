@@ -205,14 +205,25 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       <h3 class="sub-h">늦은 블루칩 부활</h3>
       <p class="muted" id="reviveNote"></p>
       <div class="row" style="margin-top:8px;">
-        <select class="input" id="reviveMode" aria-label="늦은 부활 판정 방식" style="flex:1 1 200px;">
+        <select class="input" id="reviveMode" aria-label="늦은 부활 판정 방식" style="flex:1 1 180px;">
           <option value="penalty">판정되면 그 판 −10</option>
           <option value="flag">의심 표시만</option>
           <option value="off">보지 않음</option>
         </select>
+        <input class="input" id="reviveCutSec" type="number" min="0" max="3600" step="1" inputmode="numeric" placeholder="컷(초) · 기본 P4+45초" aria-label="늦은 부활 컷 초" style="flex:0 1 180px;">
         <button type="button" class="btn" data-act="reviveSave">저장</button>
       </div>
       <p class="msg" id="reviveMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="discordChBox">
+      <h3 class="sub-h">디스코드 알림 채널</h3>
+      <p class="muted">목표 달성 · 불인정 판(닉 불일치) 알림을 보낼 채널 ID예요. 비우고 저장하면 알림을 꺼요</p>
+      <div class="row" style="margin-top:8px;">
+        <input class="input" id="discordChId" maxlength="25" inputmode="numeric" autocomplete="off" placeholder="채널 ID (숫자 · 비우면 끔)" aria-label="디스코드 알림 채널 ID" style="flex:1 1 200px;">
+        <button type="button" class="btn" data-act="discordChSave">저장</button>
+      </div>
+      <p class="msg" id="discordChMsg" role="status" aria-live="polite"></p>
     </div>
 
     <h3 class="sub-h">팀별 시작 보너스</h3>
@@ -248,6 +259,16 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
           <option value="flag">의심 표시만</option>
           <option value="off">보지 않음</option>
         </select>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <label class="label" for="newReviveCutSec">늦은 부활 컷(초 · 선택)</label>
+        <input class="input" id="newReviveCutSec" type="number" min="0" max="3600" step="1" inputmode="numeric" placeholder="비우면 기본 (P4+45초 / 990초)">
+      </div>
+      <div>
+        <label class="label" for="newDiscordCh">디스코드 알림 채널 ID (선택)</label>
+        <input class="input" id="newDiscordCh" maxlength="25" inputmode="numeric" autocomplete="off" placeholder="비우면 알림 없음">
       </div>
     </div>
     <p class="muted" id="newBoostNote">새 대회는 버닝 시각을 넣지 않아요. 팀마다 정해진 판 순번이 1.5배예요</p>
@@ -325,11 +346,27 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       .catch(function(){ if (B && !B.error) { B.stale = true; renderChips(); } });
   }
 
-  // 늦은 부활 — 「닉 16:31 탑승 · 4페이즈 16:01」(경기 시작부터 분:초)
+  // 늦은 부활 — 기본 4페이즈 시작 + 45초(6차 비행기 16:31까지 OK · 7차 19:01부터 −10) · 회차별 late_revive_cut_sec 지원
   function mmss(sec){ if (sec == null || !isFinite(sec)) return "?"; var m = Math.floor(sec / 60), x = Math.round(sec % 60); return m + ":" + (x < 10 ? "0" : "") + x; }
+  function reviveCutOf(b){
+    var phase = (b && b.revivePhase) || 4;
+    var rawCut = b && (b.late_revive_cut_sec != null ? b.late_revive_cut_sec : b.lateReviveCutSec != null ? b.lateReviveCutSec : null);
+    var cutSec = rawCut != null && rawCut !== "" && isFinite(Number(rawCut)) && Number(rawCut) > 0 ? Math.round(Number(rawCut)) : null;
+    var rawGrace = b && b.reviveGraceSec != null && b.reviveGraceSec !== "" ? Number(b.reviveGraceSec) : null;
+    var graceSec = rawGrace != null && isFinite(rawGrace) && rawGrace >= 0 ? Math.round(rawGrace) : null;
+    return { phase: phase, cutSec: cutSec, graceSec: graceSec };
+  }
   function reviveWho(rv){
     var who = (rv.who || []).map(function(w){ return esc(w.ign || w.slot + "번") + " " + mmss(w.sec) + " 탑승"; }).join(", ");
-    return who + (rv.sec != null ? " · " + (rv.phase || 4) + "페이즈 " + mmss(rv.sec) : "");
+    var rawCut = rv.cutSec != null ? rv.cutSec : rv.late_revive_cut_sec != null ? rv.late_revive_cut_sec : rv.lateReviveCutSec != null ? rv.lateReviveCutSec : null;
+    var cut = rawCut != null && isFinite(Number(rawCut)) && Number(rawCut) > 0 ? Number(rawCut) : null;
+    var grace = rv.graceSec != null && isFinite(Number(rv.graceSec)) ? Number(rv.graceSec) : null;
+    var phase = rv.phase || (B && B.revivePhase) || 4;
+    if (rv.sec != null) {
+      var effCut = cut != null ? cut : (grace != null && grace > 0 ? rv.sec + grace : null);
+      return who + " · " + phase + "페이즈 " + mmss(rv.sec) + (effCut != null ? " (컷 " + mmss(effCut) + ")" : "");
+    }
+    return who + (cut != null ? " · 컷 " + mmss(cut) : "");
   }
   var REVIVE_KO = { penalty: "−10", flag: "의심 표시만", off: "안 봄" };
 
@@ -361,9 +398,27 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       ? '<span class="chip season-off">🏆 공식 시즌 (9회~)</span>'
       : '<span class="chip season-beta">🧪 베타 시즌 (1~8회)</span>';
   }
+  function reviveCutChip(){
+    if (obsMode || !B || B.error || !B.lateRevive || B.lateRevive === "off") return "";
+    var rc = reviveCutOf(B);
+    var evId = (B.event && B.event.id != null) ? B.event.id : B.eventId;
+    var evMeta = EVS && EVS.events ? EVS.events.filter(function(x){ return x.id === evId; })[0] : null;
+    if (rc.cutSec != null) {
+      return '<span class="chip" title="늦은 블루칩 부활 컷 ' + rc.cutSec + '초">부활컷 <b>' + mmss(rc.cutSec) + "</b> (" + rc.cutSec + "초)</span>";
+    }
+    if (rc.graceSec != null) {
+      return rc.graceSec > 0
+        ? '<span class="chip" title="' + rc.phase + '페이즈 시작 + ' + rc.graceSec + '초 (6차 비행기 16:31까지 OK)">부활컷 <b>' + rc.phase + "P+" + rc.graceSec + "초</b></span>"
+        : '<span class="chip" title="' + rc.phase + '페이즈 시작 직후 (베타 기준)">부활컷 <b>' + rc.phase + "P 시작</b></span>";
+    }
+    if (isOfficialEv(evId, evMeta || B.event)) {
+      return '<span class="chip" title="' + rc.phase + '페이즈 시작 + 45초 (6차 비행기 16:31까지 OK · 7차 19:01부터 −10)">부활컷 <b>' + rc.phase + "P+45초</b></span>";
+    }
+    return "";
+  }
   function renderChips(){
     if (!B || B.error) { $("chips").innerHTML = ""; return; }
-    if (B.past) { $("chips").innerHTML = seasonChip() + '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>" + csvChip(); return; }
+    if (B.past) { $("chips").innerHTML = seasonChip() + '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>" + reviveCutChip() + csvChip(); return; }
     var t = now(), chips = [];
     if (obsMode) {
       if (t < B.event.start) chips.push('<span class="chip">시작 <b>' + mins(B.event.start - t) + "분</b> 전</span>");
@@ -384,6 +439,8 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       chips.push(t < B.boostAt ? '<span class="chip">1.5배 판까지 <b>' + mins(B.boostAt - t) + "분</b></span>"
         : '<span class="chip hot">지금 시작하는 판은 ' + B.boostMul + "배</span>");
     }
+    var rcc = reviveCutChip();
+    if (rcc) chips.push(rcc);
     var last = B.run && B.run.ok && B.run.at ? B.run.at : B.updatedAt ? Date.parse(B.updatedAt) : null;
     chips.push(B.stale ? '<span class="chip warn">연결이 끊겼어요. 다시 받는 중</span>'
       : '<span class="chip">' + (last ? "<b>" + hm(last) + "</b> 갱신" : "아직 집계 전") + "</span>");
@@ -415,7 +472,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
 
   function gameRow(t, g){
     if (g.void) {
-      return '<div class="game void"><div class="game-h">' + esc(g.map) + " <span>" + hm(g.startedAt) + '</span></div><div class="game-s">0</div>' +
+      return '<div class="game void"><div class="game-h">' + esc(g.map) + " <span>" + hm(g.startedAt || g.at) + '</span></div><div class="game-s">0</div>' +
         '<div class="game-d">' + (g.why === "drop" ? "튕겨서 낙하를 못 해 무효로 했어요" : t.members.length + "명이 아니라 인정되지 않았어요") + "</div>" +
         (isHost && g.why === "drop" ? '<div class="host-row"><button type="button" class="mini on" data-act="voidGame" data-team="' + esc(t.name) + '" data-mid="' + esc(g.matchId) + '" data-clear="1">무효 해제</button></div>' : "") + "</div>";
     }
@@ -441,7 +498,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         (g.logout && g.logout.length && !g.leave ? '<div class="host-row"><span class="tag leave">' + g.logout.join("·") + "번이 살아 있는 채로 나갔어요 · 이탈인지 확인해 주세요</span></div>" : "") +
         (rv && rv.state === "late" && !g.reviveOut && !g.leave ? '<div class="host-row"><span class="tag leave">늦은 부활 의심이에요 · 이탈 −10 으로 처리할지 확인해 주세요</span></div>' : "");
     }
-    return '<div class="game"><div class="game-h">' + g.seq + "판 " + esc(g.map) + " <span>" + hm(g.startedAt) + (g.place ? " · " + g.place + "위" : "") + "</span>" + tag + '</div>' +
+    return '<div class="game"><div class="game-h">' + g.seq + "판 " + esc(g.map) + " <span>" + hm(g.startedAt || g.at) + (g.place ? " · " + g.place + "위" : "") + "</span>" + tag + '</div>' +
       '<div class="game-s' + (g.score < 0 ? " minus" : "") + '">' + signed(g.score) + '</div><div class="game-d">' + parts.join(" · ") + "</div>" + host + "</div>";
   }
 
@@ -511,7 +568,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         if (mis.length) {
           warns.push("<div>⚠️ 불인정 판 감지: " + esc(t.name) + " (" + esc(why) + " · 미등록 닉: " + esc(mis.join(", ")) + ")</div>");
         }
-        ex.push(esc(t.name) + " · " + hm(g.startedAt) + " " + esc(g.map || "") + " · " + esc(why) + (mis.length ? " (미등록 닉: " + esc(mis.join(", ")) + ")" : ""));
+        ex.push(esc(t.name) + " · " + hm(g.at || g.startedAt) + " " + esc(g.map || "") + " · " + esc(why) + (mis.length ? " (미등록 닉: " + esc(mis.join(", ")) + ")" : ""));
       });
     });
     var warnEl = $("hostMismatch");
@@ -536,8 +593,19 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     var rvMode = B.lateRevive;
     $("reviveBox").hidden = !REVIVE_KO[rvMode];
     if (REVIVE_KO[rvMode]) {
-      if (!$("reviveBox").contains(document.activeElement)) $("reviveMode").value = rvMode;
-      $("reviveNote").textContent = (B.revivePhase || 4) + "페이즈가 시작된 뒤 부활 비행기를 타면 그 판은 이탈처럼 −10이에요. 바꾸면 바로 다시 집계해요";
+      var rc = reviveCutOf(B);
+      if (!$("reviveBox").contains(document.activeElement)) {
+        $("reviveMode").value = rvMode;
+        $("reviveCutSec").value = rc.cutSec != null ? String(rc.cutSec) : "";
+      }
+      $("reviveNote").textContent = rc.cutSec != null
+        ? rc.phase + "페이즈 기준 · 현재 컷 " + mmss(rc.cutSec) + " (" + rc.cutSec + "초 · 6차 비행기 16:31까지 OK · 7차 19:01부터 −10). 바꾸면 바로 다시 집계해요"
+        : rc.graceSec === 0
+          ? rc.phase + "페이즈 시작 직후(+0초 · 베타 기준) 부활 비행기를 타면 그 판은 이탈처럼 −10이에요. 바꾸면 바로 다시 집계해요"
+          : rc.phase + "페이즈 시작 + " + (rc.graceSec != null ? rc.graceSec : 45) + "초(6차 비행기 16:31까지 OK · 7차 19:01부터 −10) 이후 부활 비행기를 타면 그 판은 이탈처럼 −10이에요. 바꾸면 바로 다시 집계해요";
+    }
+    if ($("discordChBox") && !$("discordChBox").contains(document.activeElement)) {
+      $("discordChId").value = B.discordChannelId || "";
     }
     var all = B.bonusAll, names = B.teams.map(function(t){ return t.name; });
     if (!all) { all = {}; B.teams.forEach(function(t){ if (t.bonus) all[t.name] = t.bonus; }); }
@@ -556,14 +624,31 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     var log = (B.hostLog || []).slice().reverse();
     $("hostLog").innerHTML = log.length ? log.map(logLine).join("") : '<li class="muted">아직 바꾼 게 없어요</li>';
   }
+  function reviveLogVal(v){
+    if (v && typeof v === "object") {
+      var m = REVIVE_KO[v.mode || v.lateRevive] || esc(v.mode || v.lateRevive || "?");
+      var cut = v.late_revive_cut_sec != null ? v.late_revive_cut_sec : v.lateReviveCutSec;
+      return m + (cut != null ? " (컷 " + mmss(cut) + ")" : "");
+    }
+    return REVIVE_KO[v] || "?";
+  }
   function logLine(e){
-    var a = e.after || {}, b = e.before || {}, what;
-    if (e.action === "eventCreate") what = "새 대회 " + esc(a.name) + " " + md(a.start) + " " + hm(a.start) + "~" + hm(a.end) +
-      (a.scoring ? ", " + (a.scoring === "race" ? "목표선착" : "사망감점") : "") +
-      (a.lateRevive ? ", 늦은 부활 " + (REVIVE_KO[a.lateRevive] || esc(a.lateRevive)) : "") +
-      (a.boostAt != null ? ", 1.5배 " + hm(a.boostAt) : "");
+    var a = e.after || {}, b = e.before || {}, cfgA = a.config || {}, what;
+    if (e.action === "eventCreate") {
+      var sc = a.scoring || cfgA.scoring;
+      var lr = a.lateRevive || cfgA.lateRevive;
+      var lc = a.late_revive_cut_sec != null ? a.late_revive_cut_sec : cfgA.late_revive_cut_sec != null ? cfgA.late_revive_cut_sec : a.lateReviveCutSec != null ? a.lateReviveCutSec : cfgA.lateReviveCutSec;
+      var dch = a.discordChannelId || cfgA.discordChannelId;
+      what = "새 대회 " + esc(a.name) + " " + md(a.start) + " " + hm(a.start) + "~" + hm(a.end) +
+        (sc ? ", " + (sc === "race" ? "목표선착" : "사망감점") : "") +
+        (lr ? ", 늦은 부활 " + (REVIVE_KO[lr] || esc(lr)) : "") +
+        (lc != null ? ", 컷 " + mmss(lc) : "") +
+        (dch ? ", 알림 채널 설정" : "") +
+        (a.boostAt != null ? ", 1.5배 " + hm(a.boostAt) : "");
+    }
     else if (e.action === "bonus") what = esc(e.team) + " 보너스 " + ptsOf(e.before) + " → " + ptsOf(e.after);
-    else if (e.action === "lateRevive") what = "늦은 부활 " + (REVIVE_KO[e.before] || "?") + " → " + (REVIVE_KO[e.after] || "?");
+    else if (e.action === "lateRevive") what = "늦은 부활 " + reviveLogVal(e.before) + " → " + reviveLogVal(e.after);
+    else if (e.action === "discordChannel") what = e.after ? "디스코드 알림 채널 설정" : "디스코드 알림 채널 해제";
     else {
       var f = { start: "시작", end: "끝", boostAt: "1.5배" };
       what = Object.keys(f).filter(function(k){ return k in a; }).map(function(k){ return f[k] + " " + orNone(b[k]) + " → " + orNone(a[k]); }).join(", ");
@@ -591,6 +676,9 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     bad_boost: "1.5배 판 시각은 시작과 끝 사이로 잡아 주세요", event_closed: "끝난 회차는 여기서 못 바꿔요",
     boost_by_seq: "이 회차는 판 순번으로 1.5배가 붙어서 시각을 넣지 않아요",
     bad_mode: "판정 방식을 다시 골라 주세요",
+    bad_cut: "늦은 부활 컷은 0~3600 사이 정수로 적어 주세요",
+    bad_revive_cut: "늦은 부활 컷은 0~3600 사이 정수로 적어 주세요",
+    bad_discord_channel: "디스코드 채널 ID는 숫자 5~25자리로 적어 주세요",
     bad_scoring: "점수 방식을 다시 골라 주세요",
     bad_team: "팀 이름을 30자 안으로 적어 주세요", bad_points: "보너스는 −100에서 100 사이 정수로 적어 주세요",
     bad_event: "회차를 못 찾았어요", no_event: "회차를 못 찾았어요", unauthorized: "운영 키가 맞지 않아요",
@@ -609,7 +697,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         var q = code === "event_open"
           ? "지금 회차(" + ((r.body.current && r.body.current.name) || "") + ")가 아직 집계 중이에요. 새 대회를 만들면 점수판 기본 화면과 팀 등록이 새 회차로 넘어가요. 그래도 만들까요?"
           : "이 시각으로 바꾸면 이미 점수에 들어간 판 " + r.body.count + "개가 빠져요\n" +
-            (r.body.games || []).slice(0, 3).map(function(g){ return g.team + " " + g.seq + "판 " + hm(g.startedAt); }).join("\n") + "\n그래도 바꿀까요?";
+            (r.body.games || []).slice(0, 3).map(function(g){ return g.team + " " + g.seq + "판 " + hm(g.startedAt || g.at); }).join("\n") + "\n그래도 바꿀까요?";
         if (!confirm(q)) { m.className = "msg"; m.textContent = "그대로 뒀어요"; return false; }
         body.confirm = true;
         return send().then(settle);
@@ -657,22 +745,55 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       return;
     }
     if (act === "reviveSave") {
-      evAct({ action: "lateRevive", event: B.eventId, mode: $("reviveMode").value }, "reviveMsg",
+      var cutEl = $("reviveCutSec"), cutRaw = cutEl ? cutEl.value.trim() : "";
+      if (cutEl && cutEl.validity && cutEl.validity.badInput) { $("reviveMsg").className = "msg"; $("reviveMsg").textContent = EV_ERR.bad_cut; return; }
+      var rvBody = { action: "lateRevive", event: B.eventId, mode: $("reviveMode").value };
+      if (cutRaw !== "") {
+        var cutNum = Number(cutRaw);
+        if (!isFinite(cutNum) || Math.floor(cutNum) !== cutNum || cutNum < 0 || cutNum > 3600) {
+          $("reviveMsg").className = "msg"; $("reviveMsg").textContent = EV_ERR.bad_cut; return;
+        }
+        rvBody.late_revive_cut_sec = cutNum;
+      } else if (reviveCutOf(B).cutSec != null) {
+        rvBody.late_revive_cut_sec = null;
+      }
+      evAct(rvBody, "reviveMsg",
         function(j){ return !j.changed ? "바뀐 게 없어요" : j.rerun === "ok" ? "바꿨어요. 판 점수를 다시 셌어요" : "바꿨어요. 다음 집계에서 판 점수에 반영돼요"; })
         .then(function(ok){ if (ok) render(); });
       return;
     }
+    if (act === "discordChSave") {
+      var ch = $("discordChId").value.trim();
+      if (ch && !/^\d{5,25}$/.test(ch)) { $("discordChMsg").className = "msg"; $("discordChMsg").textContent = EV_ERR.bad_discord_channel; return; }
+      evAct({ action: "discordChannel", event: B.eventId, discordChannelId: ch }, "discordChMsg",
+        function(j){ return j.changed === false ? "바뀐 게 없어요" : ch ? "알림 채널을 설정했어요" : "알림 채널을 껐어요"; })
+        .then(function(ok){ if (ok) render(); });
+      return;
+    }
     if (act === "evCreate") {
-      evAct({
+      var newCutEl = $("newReviveCutSec"), newCutRaw = newCutEl ? newCutEl.value.trim() : "";
+      if (newCutEl && newCutEl.validity && newCutEl.validity.badInput) { $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_cut; return; }
+      var newCh = $("newDiscordCh") ? $("newDiscordCh").value.trim() : "";
+      if (newCh && !/^\d{5,25}$/.test(newCh)) { $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_discord_channel; return; }
+      var createBody = {
         action: "eventCreate",
         name: $("newName").value.trim(),
         start: fromLocal($("newStart").value),
         end: fromLocal($("newEnd").value),
         scoring: $("newScoring").value,
         lateRevive: $("newLateRevive").value
-      }, "newMsg",
+      };
+      if (newCutRaw !== "") {
+        var newCutNum = Number(newCutRaw);
+        if (!isFinite(newCutNum) || Math.floor(newCutNum) !== newCutNum || newCutNum < 0 || newCutNum > 3600) {
+          $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_cut; return;
+        }
+        createBody.late_revive_cut_sec = newCutNum;
+      }
+      if (newCh) createBody.discordChannelId = newCh;
+      evAct(createBody, "newMsg",
         function(j){ return (j.event && j.event.name ? j.event.name + " " : "") + "만들었어요"; })
-        .then(function(ok){ if (ok) ["newName", "newStart", "newEnd"].forEach(function(id){ $(id).value = ""; }); });
+        .then(function(ok){ if (ok) ["newName", "newStart", "newEnd", "newReviveCutSec", "newDiscordCh"].forEach(function(id){ if ($(id)) $(id).value = ""; }); });
       return;
     }
     if (act === "tokens") { admin({ action: "tokens" }, "주소를 만들었어요"); return; }
