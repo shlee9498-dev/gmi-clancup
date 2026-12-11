@@ -239,8 +239,8 @@ footer a{color:var(--ink-dim);}
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
     </form>
     <div class="done" id="done" hidden></div>
-    <!-- 상금 스폰서 줄(10/12 자문 · 지휘) — 공개 모금처럼 보이지 않게: 계좌 · 금액 안내 없이 문의는 디스코드 하나로 -->
-    <div class="sponsor" id="sponsor"><div id="sponsorLine" hidden></div><div id="sponsorFree">선수는 참가비 없이 뛰어요 · 상금은 스폰서와 운영진이 내요</div><a class="sp-chip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">스폰서 문의</a></div>
+    <!-- 무상금·자율 회차 기본 표기 — 서버에 prize 또는 sponsor가 등록된 회차일 때만 상금/스폰서 줄 노출 -->
+    <div class="sponsor" id="sponsor"><div id="sponsorLine" hidden></div><div id="sponsorFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요</div><a class="sp-chip" id="sponsorChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener" hidden>스폰서 문의</a></div>
   </section>
 
   <section class="card" id="mine" aria-labelledby="mineTitle">
@@ -451,9 +451,11 @@ function syncFee(p) {
 }
 function syncPayInfo() {
   syncFee("n"); syncFee("m");
-  // 상금 스폰서 줄 — 계좌는 여기 적지 않는다(10/12 자문: 공개 모금처럼 보이지 않게 · 문의는 디스코드 하나).
-  // 보증금이 꺼져 있으면 외부 참가는 참가비가 있어 「선수는 참가비 없이」가 틀리므로 문구를 나눈다
-  $("sponsorFree").textContent = (deposit ? "선수는" : "클랜원 · 레슨생은") + " 참가비 없이 뛰어요 · 상금은 스폰서와 운영진이 내요";
+  var hasPrize = Boolean(ROUND.hasPrize);
+  if ($("sponsorChip")) $("sponsorChip").hidden = !hasPrize;
+  $("sponsorFree").textContent = hasPrize
+    ? (deposit ? "선수는" : "클랜원 · 레슨생은") + " 참가비 없이 뛰어요 · 이번 회차 상금은 공지를 따라요"
+    : "참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요";
 }
 function picked(p, key) { var c = document.querySelector('input[name="' + p + key + '"]:checked'); return c ? c.value : ""; }
 function pick(p, key, value) { Array.prototype.forEach.call(document.querySelectorAll('input[name="' + p + key + '"]'), function (r) { r.checked = r.value === value; }); }
@@ -603,6 +605,7 @@ function applyRound(d) {
   var sp = typeof d.sponsor === "string" ? d.sponsor.trim().replace(/님$/, "").slice(0, 30) : "";
   if (!/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]+$/.test(sp)) sp = "";   // 허용 목록 — 한글 · 영문 · 숫자 · 공백만(. / : @ 등이 하나라도 있으면 숨김)
   $("sponsorLine").hidden = !sp; $("sponsorLine").textContent = sp ? "이번 회차 상금 스폰서: " + sp + "님" : "";
+  ROUND.hasPrize = Boolean(sp || prize);
   paintRound();
 }
 // 시작 · 끝 — 점수판 응답의 지금 회차(읽기만 · 실패하면 시각 칩을 숨긴 채로 둔다)
