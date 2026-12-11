@@ -346,21 +346,27 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       .catch(function(){ if (B && !B.error) { B.stale = true; renderChips(); } });
   }
 
-  // 늦은 부활 — 기본 4페이즈 시작 + 45초(6차 비행기 16:31까지 OK · 7차 19:01부터 −10) · 회차별 late_revive_cut_sec 지원
+  // 늦은 부활 — 기본 4페이즈 시작 + 45초(6차 비행기 16:31까지 OK · 7차 19:01부터 −10) · 회차별 lateReviveCutSec 지원
   function mmss(sec){ if (sec == null || !isFinite(sec)) return "?"; var m = Math.floor(sec / 60), x = Math.round(sec % 60); return m + ":" + (x < 10 ? "0" : "") + x; }
+  function parseCutSec(rawCut){
+    if (rawCut == null || typeof rawCut === "boolean") return null;
+    if (typeof rawCut === "string" && rawCut.trim() === "") return null;
+    var n = Number(rawCut);
+    return isFinite(n) && n >= 0 ? Math.round(n) : null;
+  }
   function reviveCutOf(b){
     var phase = (b && b.revivePhase) || 4;
-    var rawCut = b && (b.late_revive_cut_sec != null ? b.late_revive_cut_sec : b.lateReviveCutSec != null ? b.lateReviveCutSec : null);
-    var cutSec = rawCut != null && rawCut !== "" && isFinite(Number(rawCut)) && Number(rawCut) > 0 ? Math.round(Number(rawCut)) : null;
+    var rawCut = b && (b.lateReviveCutSec != null ? b.lateReviveCutSec : b.late_revive_cut_sec != null ? b.late_revive_cut_sec : null);
+    var cutSec = parseCutSec(rawCut);
     var rawGrace = b && b.reviveGraceSec != null && b.reviveGraceSec !== "" ? Number(b.reviveGraceSec) : null;
     var graceSec = rawGrace != null && isFinite(rawGrace) && rawGrace >= 0 ? Math.round(rawGrace) : null;
     return { phase: phase, cutSec: cutSec, graceSec: graceSec };
   }
   function reviveWho(rv){
     var who = (rv.who || []).map(function(w){ return esc(w.ign || w.slot + "번") + " " + mmss(w.sec) + " 탑승"; }).join(", ");
-    var rawCut = rv.cutSec != null ? rv.cutSec : rv.late_revive_cut_sec != null ? rv.late_revive_cut_sec : rv.lateReviveCutSec != null ? rv.lateReviveCutSec : null;
-    var cut = rawCut != null && isFinite(Number(rawCut)) && Number(rawCut) > 0 ? Number(rawCut) : null;
-    var grace = rv.graceSec != null && isFinite(Number(rv.graceSec)) ? Number(rv.graceSec) : null;
+    var rawCut = rv.cutSec != null ? rv.cutSec : rv.lateReviveCutSec != null ? rv.lateReviveCutSec : rv.late_revive_cut_sec != null ? rv.late_revive_cut_sec : null;
+    var cut = parseCutSec(rawCut);
+    var grace = rv.graceSec != null && rv.graceSec !== "" && isFinite(Number(rv.graceSec)) ? Number(rv.graceSec) : null;
     var phase = rv.phase || (B && B.revivePhase) || 4;
     if (rv.sec != null) {
       var effCut = cut != null ? cut : (grace != null && grace > 0 ? rv.sec + grace : null);
@@ -599,7 +605,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         $("reviveCutSec").value = rc.cutSec != null ? String(rc.cutSec) : "";
       }
       $("reviveNote").textContent = rc.cutSec != null
-        ? rc.phase + "페이즈 기준 · 현재 컷 " + mmss(rc.cutSec) + " (" + rc.cutSec + "초 · 6차 비행기 16:31까지 OK · 7차 19:01부터 −10). 바꾸면 바로 다시 집계해요"
+        ? rc.phase + "페이즈 기준 · 현재 컷 " + mmss(rc.cutSec) + " (" + rc.cutSec + "초 · 비우면 기본 " + rc.phase + "P+45초). 바꾸면 바로 다시 집계해요"
         : rc.graceSec === 0
           ? rc.phase + "페이즈 시작 직후(+0초 · 베타 기준) 부활 비행기를 타면 그 판은 이탈처럼 −10이에요. 바꾸면 바로 다시 집계해요"
           : rc.phase + "페이즈 시작 + " + (rc.graceSec != null ? rc.graceSec : 45) + "초(6차 비행기 16:31까지 OK · 7차 19:01부터 −10) 이후 부활 비행기를 타면 그 판은 이탈처럼 −10이에요. 바꾸면 바로 다시 집계해요";
@@ -627,8 +633,8 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   function reviveLogVal(v){
     if (v && typeof v === "object") {
       var m = REVIVE_KO[v.mode || v.lateRevive] || esc(v.mode || v.lateRevive || "?");
-      var cut = v.late_revive_cut_sec != null ? v.late_revive_cut_sec : v.lateReviveCutSec;
-      return m + (cut != null ? " (컷 " + mmss(cut) + ")" : "");
+      var cut = parseCutSec(v.lateReviveCutSec != null ? v.lateReviveCutSec : v.late_revive_cut_sec);
+      return m + (cut != null ? " (컷 " + mmss(cut) + " · " + cut + "초)" : "");
     }
     return REVIVE_KO[v] || "?";
   }
@@ -637,12 +643,12 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     if (e.action === "eventCreate") {
       var sc = a.scoring || cfgA.scoring;
       var lr = a.lateRevive || cfgA.lateRevive;
-      var lc = a.late_revive_cut_sec != null ? a.late_revive_cut_sec : cfgA.late_revive_cut_sec != null ? cfgA.late_revive_cut_sec : a.lateReviveCutSec != null ? a.lateReviveCutSec : cfgA.lateReviveCutSec;
+      var lc = parseCutSec(a.lateReviveCutSec != null ? a.lateReviveCutSec : cfgA.lateReviveCutSec != null ? cfgA.lateReviveCutSec : a.late_revive_cut_sec != null ? a.late_revive_cut_sec : cfgA.late_revive_cut_sec);
       var dch = a.discordChannelId || cfgA.discordChannelId;
       what = "새 대회 " + esc(a.name) + " " + md(a.start) + " " + hm(a.start) + "~" + hm(a.end) +
         (sc ? ", " + (sc === "race" ? "목표선착" : "사망감점") : "") +
         (lr ? ", 늦은 부활 " + (REVIVE_KO[lr] || esc(lr)) : "") +
-        (lc != null ? ", 컷 " + mmss(lc) : "") +
+        (lc != null ? ", 컷 " + mmss(lc) + " (" + lc + "초)" : "") +
         (dch ? ", 알림 채널 설정" : "") +
         (a.boostAt != null ? ", 1.5배 " + hm(a.boostAt) : "");
     }
@@ -678,6 +684,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     bad_mode: "판정 방식을 다시 골라 주세요",
     bad_cut: "늦은 부활 컷은 0~3600 사이 정수로 적어 주세요",
     bad_revive_cut: "늦은 부활 컷은 0~3600 사이 정수로 적어 주세요",
+    bad_late_revive_cut: "늦은 부활 컷은 0~3600 사이 정수로 적어 주세요",
     bad_discord_channel: "디스코드 채널 ID는 숫자 5~25자리로 적어 주세요",
     bad_scoring: "점수 방식을 다시 골라 주세요",
     bad_team: "팀 이름을 30자 안으로 적어 주세요", bad_points: "보너스는 −100에서 100 사이 정수로 적어 주세요",
@@ -746,16 +753,16 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     }
     if (act === "reviveSave") {
       var cutEl = $("reviveCutSec"), cutRaw = cutEl ? cutEl.value.trim() : "";
-      if (cutEl && cutEl.validity && cutEl.validity.badInput) { $("reviveMsg").className = "msg"; $("reviveMsg").textContent = EV_ERR.bad_cut; return; }
+      if (cutEl && cutEl.validity && cutEl.validity.badInput) { $("reviveMsg").className = "msg"; $("reviveMsg").textContent = EV_ERR.bad_late_revive_cut; return; }
       var rvBody = { action: "lateRevive", event: B.eventId, mode: $("reviveMode").value };
       if (cutRaw !== "") {
         var cutNum = Number(cutRaw);
         if (!isFinite(cutNum) || Math.floor(cutNum) !== cutNum || cutNum < 0 || cutNum > 3600) {
-          $("reviveMsg").className = "msg"; $("reviveMsg").textContent = EV_ERR.bad_cut; return;
+          $("reviveMsg").className = "msg"; $("reviveMsg").textContent = EV_ERR.bad_late_revive_cut; return;
         }
-        rvBody.late_revive_cut_sec = cutNum;
+        rvBody.lateReviveCutSec = cutNum;
       } else if (reviveCutOf(B).cutSec != null) {
-        rvBody.late_revive_cut_sec = null;
+        rvBody.lateReviveCutSec = null;
       }
       evAct(rvBody, "reviveMsg",
         function(j){ return !j.changed ? "바뀐 게 없어요" : j.rerun === "ok" ? "바꿨어요. 판 점수를 다시 셌어요" : "바꿨어요. 다음 집계에서 판 점수에 반영돼요"; })
@@ -772,7 +779,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     }
     if (act === "evCreate") {
       var newCutEl = $("newReviveCutSec"), newCutRaw = newCutEl ? newCutEl.value.trim() : "";
-      if (newCutEl && newCutEl.validity && newCutEl.validity.badInput) { $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_cut; return; }
+      if (newCutEl && newCutEl.validity && newCutEl.validity.badInput) { $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_late_revive_cut; return; }
       var newCh = $("newDiscordCh") ? $("newDiscordCh").value.trim() : "";
       if (newCh && !/^\d{5,25}$/.test(newCh)) { $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_discord_channel; return; }
       var createBody = {
@@ -786,9 +793,9 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       if (newCutRaw !== "") {
         var newCutNum = Number(newCutRaw);
         if (!isFinite(newCutNum) || Math.floor(newCutNum) !== newCutNum || newCutNum < 0 || newCutNum > 3600) {
-          $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_cut; return;
+          $("newMsg").className = "msg"; $("newMsg").textContent = EV_ERR.bad_late_revive_cut; return;
         }
-        createBody.late_revive_cut_sec = newCutNum;
+        createBody.lateReviveCutSec = newCutNum;
       }
       if (newCh) createBody.discordChannelId = newCh;
       evAct(createBody, "newMsg",

@@ -2422,8 +2422,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   }
   function reviveCutNote(board) {
     var phase = (board && board.revivePhase) || 4;
-    var rawCut = board && (board.late_revive_cut_sec != null ? board.late_revive_cut_sec : board.lateReviveCutSec != null ? board.lateReviveCutSec : null);
-    var cutSec = rawCut != null && rawCut !== "" && isFinite(Number(rawCut)) && Number(rawCut) > 0 ? Math.round(Number(rawCut)) : null;
+    var rawCut = board && (board.lateReviveCutSec != null ? board.lateReviveCutSec : board.late_revive_cut_sec != null ? board.late_revive_cut_sec : null);
+    var cutNum = (typeof rawCut === "number" || (typeof rawCut === "string" && rawCut.trim() !== "")) ? Number(rawCut) : NaN;
+    var cutSec = isFinite(cutNum) && cutNum >= 0 ? Math.round(cutNum) : null;
     if (cutSec != null) {
       var m = Math.floor(cutSec / 60), s = cutSec % 60;
       return " (이번 회차 컷 " + m + ":" + (s < 10 ? "0" : "") + s + " · " + cutSec + "초 · 판단대로 감수 가능)";
