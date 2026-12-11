@@ -84,6 +84,22 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
 .tag.leave{background:var(--red-soft);color:var(--red);}
 .tag.ok{background:var(--green-soft);color:var(--green);}
 .tag.cor3{background:#FEF3C7;color:#92400E;vertical-align:middle;margin-left:5px;}
+.cap-pend{display:block;font-size:12px;font-weight:700;color:#92400E;background:#FEF3C7;border-radius:999px;padding:2px 8px;margin-top:4px;font-variant-numeric:tabular-nums;}
+.cap-diff{display:inline-block;font-size:11.5px;font-weight:700;color:var(--red);background:var(--red-soft);border-radius:999px;padding:1px 8px;margin-left:5px;vertical-align:middle;}
+.prize-tbl{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;background:#FAFBFC;}
+.prize-tbl-h{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:800;margin-bottom:6px;}
+.prize-tbl-h small{font-weight:600;color:var(--ink-faint);font-size:12px;}
+.prize-grid{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;}
+.prize-grid th,.prize-grid td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;}
+.prize-grid th{font-size:11.5px;color:var(--ink-faint);font-weight:600;border-top:0;}
+.prize-grid th:first-child,.prize-grid td:first-child{text-align:left;font-weight:700;color:var(--ink);}
+.prize-cap{display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:var(--red);background:var(--red-soft);border-radius:999px;padding:0 6px;}
+.cap-verify{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;background:#FAFBFC;}
+.cap-verify-h{font-size:13px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.cap-vrow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;}
+.cap-vrow:first-of-type{border-top:0;}
+.cap-vmeta{color:var(--ink-dim);font-variant-numeric:tabular-nums;}
+.cap-vdiff{display:block;font-size:12px;color:var(--red);font-weight:600;margin-top:2px;}
 .host-row{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;}
 .mini.on{background:var(--red-soft);border-color:var(--red-soft);color:var(--red);}
@@ -128,7 +144,7 @@ body.obs .top h1 span{color:#FBBF24;}
 body.obs .chips{gap:4px;justify-content:flex-end;}
 body.obs .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#E5E7EB;font-size:13px;font-weight:700;padding:3px 9px;}
 body.obs .chip b{color:#fff;}
-body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov,body.obs .ex-pub,body.obs .csv-btn,body.obs #hostMismatch,body.obs .cor3{display:none !important;}
+body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov,body.obs .ex-pub,body.obs .csv-btn,body.obs #hostMismatch,body.obs .cor3,body.obs .cap-pend,body.obs .cap-diff,body.obs .v4-chip,body.obs .prize-tbl,body.obs .cap-verify{display:none !important;}
 body.obs .wrap{max-width:420px;margin:0;padding:6px 0 0;}
 body.obs .team{background:rgba(17,18,20,.88);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;margin-top:8px;box-shadow:0 6px 18px rgba(0,0,0,.38);position:relative;}
 body.obs .team:first-child{margin-top:4px;}
@@ -226,6 +242,40 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       <p class="msg" id="discordChMsg" role="status" aria-live="polite"></p>
     </div>
 
+    <div id="v4CfgBox">
+      <h3 class="sub-h">v4 마감 · 상금 분배 · 동주 시트 설정</h3>
+      <p class="muted">2시간 하드 컷오프, 우승 상금 풀 차등 분배, 동주 시트지 링크를 관리해요</p>
+      <div class="grid">
+        <div>
+          <label class="label" for="v4TimeCutMode">마감 시간 룰</label>
+          <select class="input" id="v4TimeCutMode" aria-label="마감 시간 룰">
+            <option value="hard">딱 2시간 하드 컷 (노래방룰 폐지)</option>
+            <option value="start_only">종료 전 시작 판 인정 (기존)</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="v4PrizePool">우승 상금 풀 (원 · 0=무상금)</label>
+          <input class="input" id="v4PrizePool" type="number" min="0" max="10000000" step="1000" inputmode="numeric" placeholder="0 (예: 40000)" aria-label="우승 상금 풀">
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label class="label" for="v4PrizeSplitMode">차등 분배 방식</label>
+          <select class="input" id="v4PrizeSplitMode" aria-label="차등 분배 방식">
+            <option value="attainment">달성률 차등 (동주 시트 정본)</option>
+            <option value="quota">티어 할당 비중</option>
+            <option value="hybrid">할당 50% + 달성률 50%</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="v4SheetUrl">동주 구글 시트 링크 (선택)</label>
+          <input class="input" id="v4SheetUrl" type="url" maxlength="400" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..." aria-label="동주 구글 시트 링크">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;"><button type="button" class="btn" data-act="v4ConfigSave">v4 설정 저장</button></div>
+      <p class="msg" id="v4CfgMsg" role="status" aria-live="polite"></p>
+    </div>
+
     <h3 class="sub-h">팀별 시작 보너스</h3>
     <p class="muted">0판부터 총점에 더해요. 칸을 비우고 저장하면 지워져요</p>
     <ul class="links" id="bonusList"></ul>
@@ -312,6 +362,9 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); };
   var hm = function(ms){ if (ms == null) return "–"; var d = new Date(ms + 9 * 3600000); return ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2); };
   var signed = function(n){ return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n); };
+  var comma = function(n){ return Number(n || 0).toLocaleString("ko-KR"); };
+  var isValidSheetUrl = function(u){ return /^https:\/\/docs\.google\.com\/spreadsheets\//i.test(String(u || "").trim()); };
+  var SPLIT_MODE_KO = { attainment: "달성률 차등", quota: "할당 비중", hybrid: "할당50+달성50" };
   var mins = function(ms){ return Math.max(0, Math.ceil(ms / 60000)); };
   var toLocal = function(ms){ if (ms == null) return ""; return new Date(ms + 9 * 3600000).toISOString().slice(0, 16); };
   var fromLocal = function(v){ return v ? new Date(v + ":00+09:00").toISOString() : null; };
@@ -395,6 +448,21 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     var href = GAPI + "/api/killrace/board.csv" + (evId != null ? "?event=" + encodeURIComponent(evId) : "");
     return '<a class="chip csv-btn" href="' + esc(href) + '" target="_blank" rel="noopener">📄 시트지(CSV)</a>';
   }
+  function timeCutChip(){
+    if (obsMode || !B || B.error || B.timeCutMode !== "hard") return "";
+    return '<span class="chip v4-chip">⏱ 2시간 하드 컷 (노래방룰 없음)</span>';
+  }
+  function verifyChip(){
+    if (obsMode || !B || B.error || !B.verificationSummary) return "";
+    var vs = B.verificationSummary;
+    var v = Number(vs.verified) || 0, p = Number(vs.pending) || 0, d = Number(vs.diff) || 0;
+    if (v + p + d === 0) return "";
+    return '<span class="chip v4-chip' + (d > 0 ? " warn" : "") + '">검증 ✅' + v + " · 🔄" + p + " · ⚠️" + d + "</span>";
+  }
+  function sheetChip(){
+    if (obsMode || !B || B.error || !isValidSheetUrl(B.sheetUrl)) return "";
+    return '<a class="chip csv-btn v4-chip" href="' + esc(String(B.sheetUrl).trim()) + '" target="_blank" rel="noopener">📋 동주 시트지</a>';
+  }
   function seasonChip(){
     if (obsMode || !B || B.error) return "";
     var evId = (B.event && B.event.id != null) ? B.event.id : B.eventId;
@@ -424,7 +492,10 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   }
   function renderChips(){
     if (!B || B.error) { $("chips").innerHTML = ""; return; }
-    if (B.past) { $("chips").innerHTML = seasonChip() + '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>" + reviveCutChip() + csvChip(); return; }
+    if (B.past) {
+      $("chips").innerHTML = seasonChip() + '<span class="chip">' + md(B.event.start) + " " + hm(B.event.start) + "~" + hm(B.event.end) + " · 끝난 회차예요</span>" + timeCutChip() + reviveCutChip() + verifyChip() + sheetChip() + csvChip();
+      return;
+    }
     var t = now(), chips = [];
     if (obsMode) {
       if (t < B.event.start) chips.push('<span class="chip">시작 <b>' + mins(B.event.start - t) + "분</b> 전</span>");
@@ -439,7 +510,9 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     if (sc) chips.push(sc);
     if (t < B.event.start) chips.push('<span class="chip">시작까지 <b>' + mins(B.event.start - t) + "분</b></span>");
     else if (t < B.event.end) chips.push('<span class="chip">끝까지 <b>' + mins(B.event.end - t) + "분</b></span>");
-    else chips.push('<span class="chip"><b>' + hm(B.event.end) + "</b> 마감 · 돌던 판까지 집계해요</span>");
+    else chips.push('<span class="chip"><b>' + hm(B.event.end) + "</b> " + (B.timeCutMode === "hard" ? "2시간 하드 마감" : "마감 · 돌던 판까지 집계해요") + "</span>");
+    var tcc = timeCutChip();
+    if (tcc) chips.push(tcc);
     if (seqBoost() && t < B.event.end) chips.push('<span class="chip">팀마다 <b>' + B.boostSeqs.join(" · ") + "번째 판</b> " + B.boostMul + "배</span>");
     else if (B.boostAt != null && t < B.event.end) {
       chips.push(t < B.boostAt ? '<span class="chip">1.5배 판까지 <b>' + mins(B.boostAt - t) + "분</b></span>"
@@ -447,10 +520,14 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     }
     var rcc = reviveCutChip();
     if (rcc) chips.push(rcc);
+    var vc = verifyChip();
+    if (vc) chips.push(vc);
     var last = B.run && B.run.ok && B.run.at ? B.run.at : B.updatedAt ? Date.parse(B.updatedAt) : null;
     chips.push(B.stale ? '<span class="chip warn">연결이 끊겼어요. 다시 받는 중</span>'
       : '<span class="chip">' + (last ? "<b>" + hm(last) + "</b> 갱신" : "아직 집계 전") + "</span>");
     if (isHost) chips.push('<span class="chip hot">진행자</span>');
+    var shc = sheetChip();
+    if (shc) chips.push(shc);
     chips.push(csvChip());
     $("chips").innerHTML = chips.join("");
   }
@@ -508,6 +585,53 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       '<div class="game-s' + (g.score < 0 ? " minus" : "") + '">' + signed(g.score) + '</div><div class="game-d">' + parts.join(" · ") + "</div>" + host + "</div>";
   }
 
+  function prizeSplitSection(t){
+    if (obsMode || !t || !t.prizeSplit || !Array.isArray(t.prizeSplit.members) || !t.prizeSplit.members.length) return "";
+    var ps = t.prizeSplit;
+    var pool = Number(ps.prizePoolKrw) || 0;
+    var modeTxt = SPLIT_MODE_KO[ps.mode] || ps.mode || "달성률 차등";
+    var rows = ps.members.map(function(m){
+      var attPct = m.attainmentPct != null ? Math.round(Number(m.attainmentPct)) : Math.round((Number(m.attainment) || 0) * 100);
+      var share = m.sharePct != null ? Number(m.sharePct).toFixed(1) + "%" : "0.0%";
+      var tierTxt = m.tier != null ? esc(m.tier) + "T " : "";
+      var capTag = m.overLegalCap ? '<span class="prize-cap">⚠️ 5만원 상한</span>' : "";
+      return "<tr><td>" + tierTxt + esc(m.ign || (m.slot + "번")) + capTag + "</td>" +
+        "<td>" + (m.quotaPts != null ? Math.round(Number(m.quotaPts)) : "–") + "</td>" +
+        "<td>" + (m.contrib != null ? Number(m.contrib).toFixed(1) : "0") + "</td>" +
+        "<td>" + attPct + "%</td>" +
+        "<td>" + share + "</td>" +
+        (pool > 0 ? "<td>" + comma(m.prizeKrw || 0) + "원</td>" : "") + "</tr>";
+    }).join("");
+    return '<div class="prize-tbl"><div class="prize-tbl-h"><span>할당 달성률 &amp; 차등 상금 분배</span><small>' +
+      esc(modeTxt) + (pool > 0 ? " · 상금 풀 " + comma(pool) + "원" : " · 무상금 친선") +
+      (ps.hasOverLegalCap ? " · ⚠️ 5만원 상한 주의" : "") + "</small></div>" +
+      '<table class="prize-grid"><thead><tr><th>선수</th><th>할당</th><th>기여</th><th>달성률</th><th>지분</th>' +
+      (pool > 0 ? "<th>예상 상금</th>" : "") + "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  function captainVerifySection(t){
+    if (obsMode || !t) return "";
+    var list = (t.verification && Array.isArray(t.verification.reports) && t.verification.reports.length)
+      ? t.verification.reports
+      : (Array.isArray(t.captainReports) ? t.captainReports : []);
+    if (!list.length) return "";
+    var cnt = (t.verification && t.verification.counts) || null;
+    var summary = cnt ? '<span class="muted">✅' + (cnt.verified || 0) + " · 🔄" + (cnt.pending || 0) + " · ⚠️" + (cnt.diff || 0) + "</span>" : "";
+    var items = list.map(function(r){
+      var st = String(r.verifyStatus || r.status || "pending").toLowerCase();
+      var badge = st === "verified" ? '<span class="tag ok">✅ API검증</span>'
+        : st === "diff" ? '<span class="tag leave">⚠️ 차이감지</span>'
+        : '<span class="tag cor3">🔄 API대기</span>';
+      var scVal = r.apiScore != null ? r.apiScore : r.score != null ? r.score : r.provisionalScore;
+      var meta = (r.seq != null ? r.seq + "판 " : "") + esc(r.map || "") + " · 킬 " + (Number(r.kills) || 0) + " · 딜 " + comma(r.damage || 0) +
+        (r.chicken ? " · 🍗" : "") + (scVal != null ? " · " + signed(Number(scVal)) + "점" : "");
+      var dTxt = r.diffSummary || r.summary || "";
+      var diffLine = st === "diff" && dTxt ? '<span class="cap-vdiff">' + esc(dTxt) + "</span>" : "";
+      return '<div class="cap-vrow"><div class="cap-vmeta">' + meta + diffLine + "</div><div>" + badge + "</div></div>";
+    }).join("");
+    return '<div class="cap-verify"><div class="cap-verify-h"><span>팀장 입력 ↔ 봇 검증 대조</span>' + summary + "</div>" + items + "</div>";
+  }
+
   function render(){
     $("hostGate").hidden = !(hostMode && !isHost) || !!(B && B.past);
     $("hostCard").hidden = !isHost;
@@ -519,7 +643,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     else {
       var showMove = B.rankChangedAt && now() - B.rankChangedAt < 10 * 60000;
       el.innerHTML = B.teams.map(function(t){
-        var isOpen = !!open[t.name];
+        var isOpen = !obsMode && !!open[t.name];
         var move = showMove && t.prevRank && t.prevRank !== t.rank
           ? '<span class="move ' + (t.prevRank > t.rank ? "up" : "down") + '">' + (t.prevRank > t.rank ? "▲" : "▼") + Math.abs(t.prevRank - t.rank) + "</span>" : "";
         var sub = t.games + "판 · 킬 " + t.kills + " · 치킨 " + t.chickens + (t.bonus ? " · 보너스 " + signed(t.bonus) : "");
@@ -532,16 +656,25 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         var exCount = Number(t.excludedCount) || exList.length;
         var exPub = !obsMode && exCount > 0 ? '<div class="ex-pub">인정 안 된 판 ' + exCount + "개 — 팀장에게 닉 확인 요청</div>" : "";
         var cor3 = !obsMode && t.fallback3Man === true ? ' <span class="tag cor3">3인 보정 (×1.18)</span>' : "";
+        var pendNum = Number(t.pendingScore) || 0;
+        var liveTot = t.liveTotal != null ? t.liveTotal : (Number(t.total) || 0) + pendNum;
+        var capPend = !obsMode && pendNum !== 0
+          ? '<span class="cap-pend">🔄 팀장 ' + signed(pendNum) + "점 대기 (실시간 합 " + liveTot + ")</span>" : "";
+        var diffCnt = t.verification && t.verification.counts ? Number(t.verification.counts.diff) || 0 : 0;
+        var capDiff = !obsMode && diffCnt > 0
+          ? ' <span class="cap-diff">⚠️ 검증 차이 ' + diffCnt + "건</span>" : "";
         return '<article class="team' + (t.rank === 1 ? " first" : "") + '">' +
           '<button type="button" class="team-h" data-act="toggle" data-team="' + esc(t.name) + '" aria-expanded="' + isOpen + '">' +
             '<span class="rk">' + t.rank + '</span>' +
-            '<span><span class="name">' + esc(t.name) + obsDone + move + cor3 + '</span><span class="sub" style="display:block;">' + sub + "</span></span>" +
+            '<span><span class="name">' + esc(t.name) + obsDone + move + cor3 + capDiff + '</span><span class="sub" style="display:block;">' + sub + "</span></span>" +
             '<span class="score"><span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span>" + obsGoal +
               (t.provisional ? '<span class="prov">잠정 +' + t.provisional + "킬</span>" : "") +
+              capPend +
               "</span>" + (t.shot ? shotText(t.shot) : "") +
           "</button>" + obsBar + exPub +
           (isOpen ? '<div class="detail">' + chaseLine(t) +
-            '<p class="members">' + t.members.map(function(m){ return m.slot + "번 " + esc(m.ign); }).join(" · ") + "</p>" + rows + "</div>" : "") +
+            '<p class="members">' + t.members.map(function(m){ return m.slot + "번 " + esc(m.ign); }).join(" · ") + "</p>" +
+            prizeSplitSection(t) + captainVerifySection(t) + rows + "</div>" : "") +
           "</article>";
       }).join("");
     }
@@ -576,6 +709,12 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
         }
         ex.push(esc(t.name) + " · " + hm(g.at || g.startedAt) + " " + esc(g.map || "") + " · " + esc(why) + (mis.length ? " (미등록 닉: " + esc(mis.join(", ")) + ")" : ""));
       });
+    });
+    var diffItems = B.verificationSummary && Array.isArray(B.verificationSummary.diffItems) ? B.verificationSummary.diffItems : [];
+    diffItems.forEach(function(d){
+      var dSum = d.diffSummary || d.summary || "";
+      warns.push("<div>⚠️ 팀장↔봇 검증 차이: " + esc(d.teamName || d.team || "팀") + (d.seq != null ? " " + d.seq + "판" : "") +
+        (dSum ? " (" + esc(dSum) + ")" : "") + "</div>");
     });
     var warnEl = $("hostMismatch");
     if (warnEl) {
@@ -612,6 +751,12 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     }
     if ($("discordChBox") && !$("discordChBox").contains(document.activeElement)) {
       $("discordChId").value = B.discordChannelId || "";
+    }
+    if ($("v4CfgBox") && !$("v4CfgBox").contains(document.activeElement)) {
+      if ($("v4TimeCutMode")) $("v4TimeCutMode").value = B.timeCutMode === "start_only" ? "start_only" : "hard";
+      if ($("v4PrizePool")) $("v4PrizePool").value = B.prizePoolKrw != null && Number(B.prizePoolKrw) > 0 ? String(B.prizePoolKrw) : "0";
+      if ($("v4PrizeSplitMode")) $("v4PrizeSplitMode").value = B.prizeSplitMode || "attainment";
+      if ($("v4SheetUrl")) $("v4SheetUrl").value = B.sheetUrl || "";
     }
     var all = B.bonusAll, names = B.teams.map(function(t){ return t.name; });
     if (!all) { all = {}; B.teams.forEach(function(t){ if (t.bonus) all[t.name] = t.bonus; }); }
@@ -655,6 +800,9 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     else if (e.action === "bonus") what = esc(e.team) + " 보너스 " + ptsOf(e.before) + " → " + ptsOf(e.after);
     else if (e.action === "lateRevive") what = "늦은 부활 " + reviveLogVal(e.before) + " → " + reviveLogVal(e.after);
     else if (e.action === "discordChannel") what = e.after ? "디스코드 알림 채널 설정" : "디스코드 알림 채널 해제";
+    else if (e.action === "v4Config") what = "v4 설정 변경 (" + (a.timeCutMode === "hard" ? "2시간 하드 컷" : "종료 전 시작") +
+      (a.prizePoolKrw ? ", 상금 " + comma(a.prizePoolKrw) + "원" : "") +
+      (a.prizeSplitMode ? ", " + (SPLIT_MODE_KO[a.prizeSplitMode] || esc(a.prizeSplitMode)) : "") + ")";
     else {
       var f = { start: "시작", end: "끝", boostAt: "1.5배" };
       what = Object.keys(f).filter(function(k){ return k in a; }).map(function(k){ return f[k] + " " + orNone(b[k]) + " → " + orNone(a[k]); }).join(", ");
@@ -686,6 +834,10 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     bad_revive_cut: "늦은 부활 컷은 0~3600 사이 정수로 적어 주세요",
     bad_late_revive_cut: "늦은 부활 컷은 0~3600 사이 정수로 적어 주세요",
     bad_discord_channel: "디스코드 채널 ID는 숫자 5~25자리로 적어 주세요",
+    bad_sheet_url: "동주 시트지 링크는 https://docs.google.com/spreadsheets/ 주소로 적어 주세요",
+    bad_prize_pool: "우승 상금 풀은 0 이상 정수로 적어 주세요",
+    bad_prize_split_mode: "차등 분배 방식을 다시 골라 주세요",
+    bad_time_cut_mode: "마감 시간 룰을 다시 골라 주세요",
     bad_scoring: "점수 방식을 다시 골라 주세요",
     bad_team: "팀 이름을 30자 안으로 적어 주세요", bad_points: "보너스는 −100에서 100 사이 정수로 적어 주세요",
     bad_event: "회차를 못 찾았어요", no_event: "회차를 못 찾았어요", unauthorized: "운영 키가 맞지 않아요",
@@ -774,6 +926,30 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
       if (ch && !/^\d{5,25}$/.test(ch)) { $("discordChMsg").className = "msg"; $("discordChMsg").textContent = EV_ERR.bad_discord_channel; return; }
       evAct({ action: "discordChannel", event: B.eventId, discordChannelId: ch }, "discordChMsg",
         function(j){ return j.changed === false ? "바뀐 게 없어요" : ch ? "알림 채널을 설정했어요" : "알림 채널을 껐어요"; })
+        .then(function(ok){ if (ok) render(); });
+      return;
+    }
+    if (act === "v4ConfigSave") {
+      var cutMode = $("v4TimeCutMode") ? $("v4TimeCutMode").value : "hard";
+      var poolEl = $("v4PrizePool"), poolRaw = poolEl ? poolEl.value.trim() : "";
+      if (poolEl && poolEl.validity && poolEl.validity.badInput) { $("v4CfgMsg").className = "msg"; $("v4CfgMsg").textContent = EV_ERR.bad_prize_pool; return; }
+      var poolNum = poolRaw === "" ? 0 : Number(poolRaw);
+      if (!isFinite(poolNum) || Math.floor(poolNum) !== poolNum || poolNum < 0) {
+        $("v4CfgMsg").className = "msg"; $("v4CfgMsg").textContent = EV_ERR.bad_prize_pool; return;
+      }
+      var splitMode = $("v4PrizeSplitMode") ? $("v4PrizeSplitMode").value : "attainment";
+      var sheetVal = $("v4SheetUrl") ? $("v4SheetUrl").value.trim() : "";
+      if (sheetVal && !isValidSheetUrl(sheetVal)) {
+        $("v4CfgMsg").className = "msg"; $("v4CfgMsg").textContent = EV_ERR.bad_sheet_url; return;
+      }
+      evAct({
+        action: "v4Config",
+        event: B.eventId,
+        timeCutMode: cutMode,
+        prizePoolKrw: poolNum,
+        prizeSplitMode: splitMode,
+        sheetUrl: sheetVal
+      }, "v4CfgMsg", function(j){ return j.changed === false ? "바뀐 게 없어요" : "v4 설정을 저장했어요"; })
         .then(function(ok){ if (ok) render(); });
       return;
     }
