@@ -629,11 +629,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       <p class="lb-note" id="topNote" hidden>상금은 없고 이름표만 달려요 · 배그 시즌마다 새로 시작해요</p>
       <div class="fail" id="topFail" hidden><span>순위를 불러오지 못했어요</span><button type="button" class="retry" data-retry="top">다시 시도</button></div>
     </div>
-    <!-- 상금 스폰서 줄(10/12 자문 · 지휘) — 계좌 · 금액 안내 없이 문의는 디스코드 하나 · 스폰서 이름은 서버 sponsor 글자가 있을 때만 -->
+    <!-- 무상금·자율 회차 기본 표기 — 서버에 prize 또는 sponsor가 등록된 회차일 때만 상금/스폰서 줄 노출 -->
     <div class="spon" id="spon">
       <p id="sponName" hidden></p>
-      <p id="sponFree">선수는 참가비 없이 뛰어요 · 상금은 스폰서와 운영진이 내요</p>
-      <a class="spon-chip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">스폰서 문의</a>
+      <p id="sponFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요</p>
+      <a class="spon-chip" id="sponChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener" hidden>스폰서 문의</a>
     </div>
   </main>
 </section>
@@ -1526,14 +1526,18 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     box.innerHTML = wrapCard ? '<div class="card grade-card">' + inner + "</div>" : inner;
     box.hidden = false;
   }
-  // 상금 스폰서 줄 — 신청 페이지(killnaegi.html)와 같은 규칙. 보증금이 꺼져 있으면 외부 참가는 참가비가 있어 문구를 나눈다
+  // 상금 스폰서 줄 — 서버 응답에 prize 또는 sponsor가 있을 때만 상금/스폰서 문구를 노출하고, 무상금/자율 회차에서는 옛 상금 문구를 숨긴다
   function paintSponsor(a) {
     // 스폰서 표기 = 본인 동의한 이름 글자만(10/12 세무 자문: 로고 · 링크 · 배너는 광고 대가가 되어 매출로 잡힘) — 이름 글자가 아닌 게 섞이면 아예 안 보인다
     var sp = typeof a.sponsor === "string" ? a.sponsor.trim().replace(/님$/, "").slice(0, 30) : "";
     if (!/^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]+$/.test(sp)) sp = "";   // 허용 목록 — 한글 · 영문 · 숫자 · 공백만(. / : @ 등이 하나라도 있으면 숨김)
+    var hasPrize = Boolean(sp || (typeof a.prize === "string" && a.prize.trim()));
     $("sponName").hidden = !sp; $("sponName").textContent = sp ? "이번 회차 상금 스폰서: " + sp + "님" : "";
+    if ($("sponChip")) $("sponChip").hidden = !hasPrize;
     var dep = a.deposit && Number(a.deposit.external) > 0;
-    $("sponFree").textContent = (dep ? "선수는" : "클랜원 · 레슨생은") + " 참가비 없이 뛰어요 · 상금은 스폰서와 운영진이 내요";
+    $("sponFree").textContent = hasPrize
+      ? (dep ? "선수는" : "클랜원 · 레슨생은") + " 참가비 없이 뛰어요 · 이번 회차 상금은 공지를 따라요"
+      : "참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요";
   }
   function paintNext() {
     var a = HOME.a, b = HOME.b;
@@ -2330,7 +2334,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (cur.trim()) out.push(cur.trim());
     return out;
   }
-  function ruleSummary(rules) {
+  function ruleSummary(rules, hasPrize) {
     var doc = rules && rules.doc;
     var maps = rules && rules.maps ? rules.maps.split(/\s*→\s*/) : [];
     var drops = doc ? Array.prototype.map.call(doc.querySelectorAll(".drop-list li"), function (li) {
@@ -2339,18 +2343,22 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     }).join("") : "";
     // 절 번호(§1.33.5 · §1.33.6)는 내부 계약 번호라 화면에 안 보인다 — 아래 각 줄 sec 인자는 코드 읽는 사람용(10/13 지휘)
     var row = function (no, title, sec, body) { return '<div class="sum-row"><h3><span class="no">' + no + "</span>" + title + "</h3>" + body + "</div>"; };
+    var prizeRow = hasPrize
+      ? row(5, '팀 안 상금 나누기 <span class="ex-tag">예시예요</span>', "§1.33.6",
+          "<p style=\"margin-bottom:6px;\">팀 안 1번부터 4번까지 10 : 7 : 5 : 2로 나눠요. 상금 30만 원 회차라면 이렇게 돼요</p>" +
+          '<table class="split"><thead><tr><th scope="col"></th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">3번</th><th scope="col">4번</th></tr></thead><tbody>' +
+          '<tr class="ratio"><th scope="row">비율</th><td>10</td><td>7</td><td>5</td><td>2</td></tr>' +
+          '<tr><th scope="row">1등 팀<br>24만</th><td class="num">10만</td><td class="num">7만</td><td class="num">5만</td><td class="num">2만</td></tr>' +
+          '<tr><th scope="row">2등 팀<br>6만</th><td class="num">2.5만</td><td class="num">1.75만</td><td class="num">1.25만</td><td class="num">0.5만</td></tr></tbody></table>' +
+          '<p class="note" style="margin-top:6px;">상금 총액 · 팀 몫은 그 회차 공지를 따라요</p>')
+      : row(5, "참가비 · 상금 없음", "§1.33.6",
+          "<p>참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요. 경기 기록은 공식 1~9티어 분배표에 바로 반영돼요</p>");
     return '<div class="card"><h2 class="card-h">한눈에 보기</h2><p class="card-sub">자세한 룰은 아래에 있어요</p>' +
       row(1, "1번 = 팀장", "§1.33.5", "<p>팀 안에서 티어가 가장 높은 사람이 1번(팀장)이에요. 티어가 같으면 티어표 순위가 높은 쪽이에요. 1번부터 4번까지 같은 순서로 줄 세워요</p>") +
       (maps.length ? row(2, "맵 4개 고정", "§1.33.5", '<div class="maps">' + maps.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("<i>→</i>") + "</div>") : "") +
       (drops ? row(3, "낙하지 — 맵별 지정 구역", "§1.33.5", '<p style="margin-bottom:4px;">팀은 이 중에서 골라 내려요 (에란겔 포트야드 포함)</p><div class="tscroll"><table class="dtab"><tbody>' + drops + "</tbody></table></div>") : "") +
       row(4, "블루칩 부활 기준", "§1.14", "<p>블루칩 부활은 3페이즈(5번째 비행기 14:01 탑승)까지 OK · 6번째 비행기(16:31 탑승)는 4페이즈 시작(16:01) 이후라 -10점(판단대로 감수 가능)</p>") +
-      row(5, '팀 안 상금 나누기 <span class="ex-tag">예시예요</span>', "§1.33.6",
-        "<p style=\"margin-bottom:6px;\">팀 안 1번부터 4번까지 10 : 7 : 5 : 2로 나눠요. 상금 30만 원 회차라면 이렇게 돼요</p>" +
-        '<table class="split"><thead><tr><th scope="col"></th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">3번</th><th scope="col">4번</th></tr></thead><tbody>' +
-        '<tr class="ratio"><th scope="row">비율</th><td>10</td><td>7</td><td>5</td><td>2</td></tr>' +
-        '<tr><th scope="row">1등 팀<br>24만</th><td class="num">10만</td><td class="num">7만</td><td class="num">5만</td><td class="num">2만</td></tr>' +
-        '<tr><th scope="row">2등 팀<br>6만</th><td class="num">2.5만</td><td class="num">1.75만</td><td class="num">1.25만</td><td class="num">0.5만</td></tr></tbody></table>' +
-        '<p class="note" style="margin-top:6px;">상금 총액 · 팀 몫은 그 회차 공지를 따라요</p>') +
+      prizeRow +
       "</div>";
   }
   function loadRule() {
@@ -2360,7 +2368,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       var doc = r[0] && r[0].doc;
       var parts = doc ? ["rules", "faq"].map(function (id) { return doc.getElementById(id); }).filter(Boolean) : [];
       if (!parts.length) { $("ruleBox").innerHTML = failBox; loaded.rule = false; return; }
-      $("ruleBox").innerHTML = ruleSummary(r[0]) + parts.map(function (el) {
+      var hasPrize = Boolean(r[1] && ((typeof r[1].sponsor === "string" && r[1].sponsor.trim()) || (typeof r[1].prize === "string" && r[1].prize.trim())));
+      $("ruleBox").innerHTML = ruleSummary(r[0], hasPrize) + parts.map(function (el) {
         var c = el.cloneNode(true);
         c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(function (x) { x.removeAttribute("id"); }); c.removeAttribute("aria-labelledby");
         return c.outerHTML;
