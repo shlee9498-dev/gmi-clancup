@@ -498,8 +498,6 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .atag.voice-link{text-decoration:none;cursor:pointer;box-shadow:inset 0 0 0 1px var(--ok);transition:background .15s ease,color .15s ease;}
 .atag.voice-link:hover,.atag.voice-link:focus-visible{background:var(--band);color:var(--acc);box-shadow:none;outline:none;}
 .atag.cor3{background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;}
-.rookie-tag{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#ECFDF5;color:#047857;box-shadow:inset 0 0 0 1px #A7F3D0;white-space:nowrap;vertical-align:middle;}
-.ateam-m .rookie-tag{margin-left:5px;}
 .cor3-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;vertical-align:1px;white-space:nowrap;}
 .auto-rule{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--chip);color:var(--body);white-space:nowrap;}
 .auto-rule.warn{background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;}
@@ -567,6 +565,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .ps-bar{height:6px;border-radius:999px;background:var(--chip);overflow:hidden;margin-top:4px;}
 .ps-bar i{display:block;height:100%;background:var(--ok);border-radius:999px;}
 .ps-cap{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:700;background:var(--bad-soft);color:var(--bad);}
+.ps-att-cap{display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;font-size:10px;font-weight:700;background:var(--chip);color:var(--mute);}
 .ateam-m{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px;border-top:1px solid var(--line);}
 .ateam-m:first-of-type{border-top:0;}
 .ateam-m .mn{font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere;}
@@ -1419,13 +1418,14 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var modeLabel = SPLIT_MODE_KO[ps.mode] || ps.mode || "달성률 차등";
     var rows = ps.members.map(function (m) {
       var attPct = m.attainmentPct != null ? Math.round(Number(m.attainmentPct)) : Math.round((Number(m.attainment) || 0) * 100);
+      var attCapTag = m.attainmentCapped === true ? '<span class="ps-att-cap">150% 상한</span>' : "";
       var barW = Math.max(0, Math.min(100, attPct));
       var share = m.sharePct != null ? Number(m.sharePct).toFixed(1) : "0.0";
       var tierTxt = m.tier != null ? esc(tierNum(Number(m.tier))) + "T " : "";
       var capBadge = m.overLegalCap ? '<span class="ps-cap">⚠️ 5만원 상한</span>' : "";
       var rightTxt = pool > 0 ? '<span class="ps-money">' + comma(m.prizeKrw || 0) + "원 (" + share + "%)</span>" : "<span>지분 " + share + "%</span>";
       return '<div class="ps-row"><div class="ps-top"><b>' + tierTxt + esc(m.ign || (m.slot + "번")) + capBadge + "</b>" + rightTxt + "</div>" +
-        '<div class="ps-meta"><span>할당 ' + (m.quotaPts != null ? Math.round(Number(m.quotaPts)) : "–") + " · 기여 " + (m.contrib != null ? Number(m.contrib).toFixed(1) : "0") + "</span><span>달성률 " + attPct + "%</span></div>" +
+        '<div class="ps-meta"><span>할당 ' + (m.quotaPts != null ? Math.round(Number(m.quotaPts)) : "–") + " · 기여 " + (m.contrib != null ? Number(m.contrib).toFixed(1) : "0") + "</span><span>달성률 " + attPct + "%" + attCapTag + "</span></div>" +
         '<div class="ps-bar"><i style="width:' + barW + '%"></i></div></div>';
     }).join("");
     return '<div class="ps-box"><div class="ps-h"><span>할당 달성률 &amp; 차등 상금 분배</span><small>' +
@@ -1717,9 +1717,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
           var src = String(p.source || "").toLowerCase();
           var srcTag = src === "app" ? '<span class="psrc app">앱</span>' : src === "discord" ? '<span class="psrc">디코</span>' : "";
           var tierTag = p.tier != null && isFinite(Number(p.tier)) ? '<span class="ptier">' + esc(tierNum(Number(p.tier))) + "T</span>" : "";
-          var rookieTag = p.isRookie === true ? '<span class="rookie-tag">🐣 첫 참가</span>' : "";
           var isMe = !!(p.isMe || (myLow && nm.toLowerCase() === myLow));
-          return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + tierTag + esc(nm) + (isW ? " (대타)" : "") + rookieTag + srcTag + "</span>";
+          return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + tierTag + esc(nm) + (isW ? " (대타)" : "") + srcTag + "</span>";
         }).join("") + "</div>";
     }
 
@@ -1744,8 +1743,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
               mems.map(function (m) {
                 var qt = playerQuotaText(m);
                 var tr = m.tier != null && isFinite(Number(m.tier)) ? esc(tierNum(Number(m.tier))) + "T " : "";
-                var rk = m.isRookie === true ? ' <span class="rookie-tag">🐣 첫 참가</span>' : "";
-                return '<div class="ateam-m"><span class="mn">' + tr + esc(safeName(m)) + rk + "</span>" + (qt ? '<span class="mq">' + esc(qt) + "</span>" : "") + "</div>";
+                return '<div class="ateam-m"><span class="mn">' + tr + esc(safeName(m)) + "</span>" + (qt ? '<span class="mq">' + esc(qt) + "</span>" : "") + "</div>";
               }).join("") + (bt && bt.prizeSplit ? renderPrizeSplitBox(bt.prizeSplit) : "") + "</div>";
           }).join("") + "</div>";
       }

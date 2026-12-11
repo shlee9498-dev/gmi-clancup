@@ -218,9 +218,9 @@ function makeV4Board(overrides = {}) {
           hasOverLegalCap: true,
           teamGoal: 100,
           members: [
-            { slot: 1, ign: "Alpha1", tier: 2, quotaPts: 40, kills: 12, damage: 1600, deaths: 0, chickenShare: 2, contrib: 30, attainment: 0.75, attainmentPct: 75, sharePct: 45.0, prizeKrw: 54000, overLegalCap: true },
-            { slot: 2, ign: "Alpha2", tier: 4, quotaPts: 30, kills: 5, damage: 800, deaths: 1, chickenShare: 2, contrib: 15, attainment: 0.50, attainmentPct: 50, sharePct: 30.0, prizeKrw: 36000, overLegalCap: false },
-            { slot: 3, ign: "Alpha3", tier: 6, quotaPts: 20, kills: 3, damage: 400, deaths: 1, chickenShare: 2, contrib: 9, attainment: 0.45, attainmentPct: 45, sharePct: 15.0, prizeKrw: 18000, overLegalCap: false },
+            { slot: 1, ign: "Alpha1", tier: 2, quotaPts: 40, kills: 12, damage: 1600, deaths: 0, chickenShare: 2, contrib: 60, attainment: 1.5, attainmentPct: 150, attainmentCapped: true, sharePct: 45.0, prizeKrw: 54000, overLegalCap: true },
+            { slot: 2, ign: "Alpha2", tier: 4, quotaPts: 30, kills: 5, damage: 800, deaths: 1, chickenShare: 2, contrib: 15, attainment: 0.50, attainmentPct: 50, attainmentCapped: false, sharePct: 30.0, prizeKrw: 36000, overLegalCap: false },
+            { slot: 3, ign: "Alpha3", tier: 6, quotaPts: 20, kills: 3, damage: 400, deaths: 1, chickenShare: 2, contrib: 9, attainment: 0.45, attainmentPct: 45, attainmentCapped: "true", sharePct: 15.0, prizeKrw: 18000, overLegalCap: false },
             { slot: 4, ign: "Alpha4", tier: 8, quotaPts: 10, kills: 1, damage: 200, deaths: 0, chickenShare: 2, contrib: 5, attainment: 0.50, attainmentPct: 50, sharePct: 10.0, prizeKrw: 12000, overLegalCap: false },
           ],
         },
@@ -366,7 +366,7 @@ test("all inline <script> blocks in killnaegi-app.html, killnaegi-board.html, an
 
 test("killnaegi-board.html ?obs=1 mode is 100% sacred (zero v4 chips, pending scores, DIFF warnings, prizeSplit, sheetUrl, t25-warn, or tokens)", async () => {
   // CSS check: body.obs explicitly hides all new v4/v4.1 classes and IDs
-  for (const sel of [".cap-pend", ".cap-diff", ".v4-chip", ".prize-tbl", ".cap-verify", "#t25Warn", ".t25-warn"]) {
+  for (const sel of [".cap-pend", ".cap-diff", ".v4-chip", ".prize-tbl", ".prize-att-cap", ".cap-verify", "#t25Warn", ".t25-warn"]) {
     assert.ok(
       BOARD_HTML.includes(`body.obs ${sel}`),
       `body.obs CSS rule must explicitly hide ${sel}`
@@ -407,6 +407,8 @@ test("killnaegi-board.html ?obs=1 mode is 100% sacred (zero v4 chips, pending sc
       "팀장 +14점",
       "API검증",
       "5만원 상한",
+      "150% 상한",
+      "prize-att-cap",
     ]) {
       assert.equal(combined.includes(forbidden), false, `?obs=1 (past=${past}) must NOT leak "${forbidden}"`);
     }
@@ -461,6 +463,8 @@ test("killnaegi-board.html non-OBS mode renders v4 chips, pending score, DIFF wa
   assert.match(standingsHtml, /Alpha1/);
   assert.match(standingsHtml, /54,000원/);
   assert.match(standingsHtml, /⚠️ 5만원 상한/);
+  assert.match(standingsHtml, /150%<span class="prize-att-cap">150% 상한<\/span>/);
+  assert.equal((standingsHtml.match(/prize-att-cap/g) || []).length, 1, "150% 상한 note should appear strictly for attainmentCapped === true");
   assert.match(standingsHtml, /class="cap-verify"/);
   assert.match(standingsHtml, /✅ API검증/);
   assert.match(standingsHtml, /🔄 API대기/);
@@ -702,6 +706,8 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
   assert.match(liveBody, /⚠️ 차이감지/);
   assert.match(liveBody, /할당 달성률 &amp; 차등 상금 분배/);
   assert.match(liveBody, /54,000원/);
+  assert.match(liveBody, /달성률 150%<span class="ps-att-cap">150% 상한<\/span>/);
+  assert.equal((liveBody.match(/ps-att-cap/g) || []).length, 1, "150% 상한 note in app home should appear strictly for attainmentCapped === true");
   assert.match(liveBody, /\/api\/killrace\/captain\/sheet-export\?event=20&amp;format=csv/);
   // Token MUST NOT leak into DOM HTML
   assert.equal(liveBody.includes("cap-live-header-token"), false, "myCaptainToken must never appear in DOM HTML");
@@ -758,6 +764,8 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
   harnessBoard.clickTeam("알파팀");
   assert.match(harnessBoard.getEl("standings").innerHTML, /할당 달성률 &amp; 차등 상금 분배/);
   assert.match(harnessBoard.getEl("standings").innerHTML, /⚠️ 5만원 상한/);
+  assert.match(harnessBoard.getEl("standings").innerHTML, /달성률 150%<span class="ps-att-cap">150% 상한<\/span>/);
+  assert.equal((harnessBoard.getEl("standings").innerHTML.match(/ps-att-cap/g) || []).length, 1);
 });
 
 test("killnaegi.html #rules includes canonical v4 rules while preserving parser selectors", () => {
@@ -835,10 +843,13 @@ test("killnaegi-board.html v4.1 T-25m hard cutoff warning renders only in normal
   assert.equal(obsCase.textContent, "");
 });
 
-test("killnaegi-app.html v4.1 rookie badge, strict voiceUrl deep-link, /등록계 10s guide, and T-25m warning", async () => {
+test("killnaegi-app.html v4.1 hides public rookie stigma badge, keeps strict voiceUrl deep-link, /등록계 10s guide, and T-25m warning", async () => {
   const now = Date.now();
 
-  // 1) Live session at T-18m with rookie badge + valid/invalid voiceUrl
+  // Unused .rookie-tag CSS must not exist in killnaegi-app.html
+  assert.equal(APP_HTML.includes(".rookie-tag"), false, "killnaegi-app.html must not contain .rookie-tag CSS");
+
+  // 1) Live session at T-18m with isRookie: true in entries & teams + valid/invalid voiceUrl
   const harnessLive = createAppHarness({
     hash: "#home",
     local: { kr_token: "user-jwt-token" },
@@ -905,13 +916,11 @@ test("killnaegi-app.html v4.1 rookie badge, strict voiceUrl deep-link, /등록�
     /<div class="t25-warn" role="alert">⚠️ 마감 18분 전 · 지금 큐 돌리면 치킨 시 2시간 초과로 집계 제외될 수 있어요!<\/div>/
   );
 
-  // Rookie badge appears strictly for isRookie === true (once in chips, once in teams = 2 occurrences)
-  const rookieMatches = liveHtml.match(/<span class="rookie-tag">🐣 첫 참가<\/span>/g) || [];
-  assert.equal(rookieMatches.length, 2, "🐣 첫 참가 badge should appear only for isRookie === true in chips & teams");
-  assert.match(liveHtml, /Rookie45<span class="rookie-tag">🐣 첫 참가<\/span>/);
-  assert.match(liveHtml, /7T Rookie45 <span class="rookie-tag">🐣 첫 참가<\/span>/);
-  assert.equal(liveHtml.includes('Veteran1<span class="rookie-tag">'), false);
-  assert.equal(liveHtml.includes('StringFlag<span class="rookie-tag">'), false);
+  // Public rookie stigma badge (🐣 첫 참가 / .rookie-tag) must NEVER render publicly even when isRookie: true
+  assert.equal(liveHtml.includes("rookie-tag"), false, "killnaegi-app.html must NOT render .rookie-tag publicly");
+  assert.equal(liveHtml.includes("🐣 첫 참가"), false, "killnaegi-app.html must NOT render public 🐣 첫 참가 badge in chips or teams");
+  assert.match(liveHtml, /Rookie45/);
+  assert.match(liveHtml, /7T Rookie45<\/span>/);
 
   // Valid Discord voiceUrl renders clickable 1-tap link
   assert.match(
