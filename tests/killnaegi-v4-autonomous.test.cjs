@@ -364,12 +364,12 @@ test("all inline <script> blocks in killnaegi-app.html, killnaegi-board.html, an
   }
 });
 
-test("killnaegi-board.html ?obs=1 mode is 100% sacred (zero v4 chips, pending scores, DIFF warnings, prizeSplit, sheetUrl, or tokens)", async () => {
-  // CSS check: body.obs explicitly hides all new v4 classes
-  for (const cls of [".cap-pend", ".cap-diff", ".v4-chip", ".prize-tbl", ".cap-verify"]) {
+test("killnaegi-board.html ?obs=1 mode is 100% sacred (zero v4 chips, pending scores, DIFF warnings, prizeSplit, sheetUrl, t25-warn, or tokens)", async () => {
+  // CSS check: body.obs explicitly hides all new v4/v4.1 classes and IDs
+  for (const sel of [".cap-pend", ".cap-diff", ".v4-chip", ".prize-tbl", ".cap-verify", "#t25Warn", ".t25-warn"]) {
     assert.ok(
-      BOARD_HTML.includes(`body.obs ${cls}`),
-      `body.obs CSS rule must explicitly hide ${cls}`
+      BOARD_HTML.includes(`body.obs ${sel}`),
+      `body.obs CSS rule must explicitly hide ${sel}`
     );
   }
 
@@ -767,4 +767,257 @@ test("killnaegi.html #rules includes canonical v4 rules while preserving parser 
   assert.match(RULES_HTML, /팀장 실시간 입력 ↔ 봇 자동 검증 선순환/);
   assert.match(RULES_HTML, /class="pen-row"/);
   assert.match(RULES_HTML, /class="drop-list"/);
+});
+
+test("killnaegi-board.html v4.1 T-25m hard cutoff warning renders only in normal mode when hard & <=25m & not all reached, and NEVER in ?obs=1", async () => {
+  const runCase = async ({ search = "", timeCutMode = "hard", remainMin = 18, past = false, allReached = false }) => {
+    const now = Date.now();
+    const base = makeV4Board({
+      admin: false,
+      past,
+      timeCutMode,
+      serverNow: now,
+      event: {
+        id: 20,
+        name: "GmI 킬내기 20회",
+        season: "official",
+        start: now - 102 * 60000,
+        end: now + remainMin * 60000,
+      },
+    });
+    if (allReached) {
+      base.teams = base.teams.map((t) => Object.assign({}, t, { reachedAt: now - 5 * 60000, total: t.goal }));
+    }
+    const harness = createBoardHarness({
+      search,
+      onFetch: async (url) => {
+        if (url.includes("/api/killrace/events")) {
+          return { ok: true, status: 200, json: async () => ({ currentId: 20, officialSinceEventId: 10, events: [] }) };
+        }
+        return { ok: true, status: 200, json: async () => base };
+      },
+    });
+    await flushMicrotasks();
+    return harness.getEl("t25Warn");
+  };
+
+  // 1) Normal mode + hard + T-18m -> renders warning
+  const warn18 = await runCase({ search: "", timeCutMode: "hard", remainMin: 18 });
+  assert.equal(warn18.hidden, false);
+  assert.equal(
+    warn18.textContent,
+    "⚠️ 마감 18분 전 (2시간 하드 컷) — 지금 새 판 큐를 돌리면 치킨 시 2시간 초과로 집계에서 빠질 수 있어요. 빠른 교전 위주 막판 추천!"
+  );
+
+  // 2) start_only + T-18m -> hidden
+  const startOnly = await runCase({ search: "", timeCutMode: "start_only", remainMin: 18 });
+  assert.equal(startOnly.hidden, true);
+  assert.equal(startOnly.textContent, "");
+
+  // 3) hard + T-45m -> hidden
+  const warn45 = await runCase({ search: "", timeCutMode: "hard", remainMin: 45 });
+  assert.equal(warn45.hidden, true);
+  assert.equal(warn45.textContent, "");
+
+  // 4) hard + T-18m + all teams reached goal -> hidden
+  const reached = await runCase({ search: "", timeCutMode: "hard", remainMin: 18, allReached: true });
+  assert.equal(reached.hidden, true);
+  assert.equal(reached.textContent, "");
+
+  // 5) hard + T-18m + past -> hidden
+  const pastCase = await runCase({ search: "", timeCutMode: "hard", remainMin: 18, past: true });
+  assert.equal(pastCase.hidden, true);
+  assert.equal(pastCase.textContent, "");
+
+  // 6) ?obs=1 + hard + T-18m -> NEVER renders
+  const obsCase = await runCase({ search: "?obs=1", timeCutMode: "hard", remainMin: 18 });
+  assert.equal(obsCase.hidden, true);
+  assert.equal(obsCase.textContent, "");
+});
+
+test("killnaegi-app.html v4.1 rookie badge, strict voiceUrl deep-link, /등록계 10s guide, and T-25m warning", async () => {
+  const now = Date.now();
+
+  // 1) Live session at T-18m with rookie badge + valid/invalid voiceUrl
+  const harnessLive = createAppHarness({
+    hash: "#home",
+    local: { kr_token: "user-jwt-token" },
+    onFetch: async (url) => {
+      if (url.includes("/api/killrace/auto/session")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            serverNow: now,
+            session: {
+              id: "s-41",
+              eventId: 21,
+              status: "live",
+              startAt: now - 102 * 60000,
+              endAt: now + 18 * 60000,
+              timeCutMode: "hard",
+              counts: { confirmed: 8, checkedIn: 8, waiting: 0 },
+              entries: [
+                { pubgName: "Rookie45", tier: 7, source: "app", checkedIn: true, isRookie: true },
+                { pubgName: "Veteran1", tier: 2, source: "discord", checkedIn: true, isRookie: false },
+                { pubgName: "StringFlag", tier: 5, source: "app", checkedIn: true, isRookie: "true" },
+              ],
+              teams: [
+                {
+                  name: "1팀",
+                  goal: 100,
+                  voiceChannel: "SQUAD 1",
+                  voiceUrl: "https://discord.com/channels/123456789012345678/987654321098765432",
+                  members: [
+                    { slot: 1, ign: "Veteran1", tier: 2, quotaPts: 40, quotaKills: 18, isRookie: false },
+                    { slot: 2, ign: "Rookie45", tier: 7, quotaPts: 18, quotaKills: 8, isRookie: true },
+                  ],
+                },
+                {
+                  name: "2팀",
+                  goal: 100,
+                  voiceChannel: "SQUAD 2",
+                  voiceUrl: "javascript:alert(1)",
+                  members: [{ slot: 1, ign: "SafeUser", tier: 4, quotaPts: 28, quotaKills: 12 }],
+                },
+                {
+                  name: "3팀",
+                  goal: 100,
+                  voiceChannel: "SQUAD 3",
+                  voiceUrl: "https://evil.example/channels/123456789012345678/987654321098765432",
+                  members: [{ slot: 1, ign: "OtherUser", tier: 5, quotaPts: 24, quotaKills: 10 }],
+                },
+              ],
+            },
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({}), text: async () => "{}" };
+    },
+  });
+  await flushMicrotasks();
+
+  const liveHtml = harnessLive.getEl("autoBody").innerHTML;
+
+  // T-18m warning rendered
+  assert.match(
+    liveHtml,
+    /<div class="t25-warn" role="alert">⚠️ 마감 18분 전 · 지금 큐 돌리면 치킨 시 2시간 초과로 집계 제외될 수 있어요!<\/div>/
+  );
+
+  // Rookie badge appears strictly for isRookie === true (once in chips, once in teams = 2 occurrences)
+  const rookieMatches = liveHtml.match(/<span class="rookie-tag">🐣 첫 참가<\/span>/g) || [];
+  assert.equal(rookieMatches.length, 2, "🐣 첫 참가 badge should appear only for isRookie === true in chips & teams");
+  assert.match(liveHtml, /Rookie45<span class="rookie-tag">🐣 첫 참가<\/span>/);
+  assert.match(liveHtml, /7T Rookie45 <span class="rookie-tag">🐣 첫 참가<\/span>/);
+  assert.equal(liveHtml.includes('Veteran1<span class="rookie-tag">'), false);
+  assert.equal(liveHtml.includes('StringFlag<span class="rookie-tag">'), false);
+
+  // Valid Discord voiceUrl renders clickable 1-tap link
+  assert.match(
+    liveHtml,
+    /<a class="atag voice voice-link" href="https:\/\/discord\.com\/channels\/123456789012345678\/987654321098765432" target="_blank" rel="noopener">🔊 SQUAD 1 입장 ↗<\/a>/
+  );
+
+  // Invalid / malicious voiceUrls fall back to static non-clickable pills
+  assert.match(liveHtml, /<span class="atag voice">🔊 SQUAD 2<\/span>/);
+  assert.match(liveHtml, /<span class="atag voice">🔊 SQUAD 3<\/span>/);
+  assert.equal(liveHtml.includes("javascript:"), false, "must reject javascript: voiceUrl");
+  assert.equal(liveHtml.includes("evil.example"), false, "must reject non-Discord voiceUrl");
+
+  // 2) T-18m with start_only or T-45m with hard -> NO .t25-warn
+  for (const cfg of [
+    { timeCutMode: "start_only", remainMin: 18 },
+    { timeCutMode: "hard", remainMin: 45 },
+  ]) {
+    const hNoWarn = createAppHarness({
+      hash: "#home",
+      local: { kr_token: "user-jwt-token" },
+      onFetch: async (url) => {
+        if (url.includes("/api/killrace/auto/session")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              serverNow: now,
+              session: {
+                id: "s-42",
+                status: "live",
+                startAt: now - 60 * 60000,
+                endAt: now + cfg.remainMin * 60000,
+                timeCutMode: cfg.timeCutMode,
+                counts: { confirmed: 8, checkedIn: 8, waiting: 0 },
+                teams: [],
+              },
+            }),
+          };
+        }
+        return { ok: true, status: 200, json: async () => ({}), text: async () => "{}" };
+      },
+    });
+    await flushMicrotasks();
+    assert.equal(
+      hNoWarn.getEl("autoBody").innerHTML.includes("t25-warn"),
+      false,
+      `should NOT render t25-warn for timeCutMode=${cfg.timeCutMode}, remainMin=${cfg.remainMin}`
+    );
+  }
+
+  // 3) POST /auto/signup fails with no_registered_steam -> renders 10-second onboarding guide card, cleared on success
+  let signupAttempt = 0;
+  const harnessReg = createAppHarness({
+    hash: "#home",
+    local: { kr_token: "user-jwt-token" },
+    onFetch: async (url) => {
+      if (url.includes("/api/killrace/auto/session")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            serverNow: now,
+            session: {
+              id: "s-43",
+              status: "open",
+              startAt: now + 15 * 60000,
+              endAt: now + 135 * 60000,
+              timeCutMode: "hard",
+              counts: { confirmed: 4, checkedIn: 0, waiting: 0 },
+              entries: [],
+            },
+          }),
+        };
+      }
+      if (url.includes("/api/killrace/auto/signup")) {
+        signupAttempt++;
+        if (signupAttempt === 1) {
+          return {
+            ok: false,
+            status: 400,
+            json: async () => ({ error: { code: "no_registered_steam" } }),
+          };
+        }
+        return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      }
+      return { ok: true, status: 200, json: async () => ({}), text: async () => "{}" };
+    },
+  });
+  await flushMicrotasks();
+
+  // Before signup: no guide card
+  assert.equal(harnessReg.getEl("autoBody").innerHTML.includes("autoRegGuide"), false);
+
+  // First signup fails with no_registered_steam -> renders onboarding card
+  harnessReg.clickAuto("signup", { "data-role": "confirmed" });
+  await flushMicrotasks();
+  const guideHtml = harnessReg.getEl("autoBody").innerHTML;
+  assert.match(guideHtml, /id="autoRegGuide"/);
+  assert.match(guideHtml, /🐣 첫 참가 · 스팀 닉 10초 등록 안내/);
+  assert.match(guideHtml, /\/등록계 스팀 &lt;본인스팀닉&gt;/);
+  assert.match(guideHtml, /href="https:\/\/discord\.gg\/YfZD8d22wJ"/);
+  assert.match(guideHtml, /GmI 디스코드 열기/);
+
+  // Second signup succeeds -> onboarding card is cleared
+  harnessReg.clickAuto("signup", { "data-role": "confirmed" });
+  await flushMicrotasks();
+  assert.equal(harnessReg.getEl("autoBody").innerHTML.includes("autoRegGuide"), false);
 });

@@ -47,6 +47,7 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
 .chip.csv-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .host-warn{border-radius:var(--r-md);padding:10px 12px;margin-bottom:10px;font-size:13.5px;font-weight:700;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;line-height:1.55;}
 .host-warn div + div{margin-top:4px;}
+.t25-warn{margin-top:10px;padding:11px 14px;border-radius:var(--r-md);background:#FFFBEB;border:1.5px solid #F59E0B;color:#92400E;font-size:13.5px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums;}
 .ex-pub{font-size:12.5px;color:#92400E;background:#FEF3C7;border-top:1px solid #FDE68A;padding:6px 14px;}
 .empty{text-align:center;padding:40px 8px;color:var(--ink-faint);}
 .empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:4px;}
@@ -144,7 +145,7 @@ body.obs .top h1 span{color:#FBBF24;}
 body.obs .chips{gap:4px;justify-content:flex-end;}
 body.obs .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);color:#E5E7EB;font-size:13px;font-weight:700;padding:3px 9px;}
 body.obs .chip b{color:#fff;}
-body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov,body.obs .ex-pub,body.obs .csv-btn,body.obs #hostMismatch,body.obs .cor3,body.obs .cap-pend,body.obs .cap-diff,body.obs .v4-chip,body.obs .prize-tbl,body.obs .cap-verify{display:none !important;}
+body.obs #pickRow,body.obs #hostGate,body.obs #hostCard,body.obs #evCard,body.obs .foot,body.obs .sub,body.obs .detail,body.obs .prov,body.obs .ex-pub,body.obs .csv-btn,body.obs #hostMismatch,body.obs .cor3,body.obs .cap-pend,body.obs .cap-diff,body.obs .v4-chip,body.obs .prize-tbl,body.obs .cap-verify,body.obs #t25Warn,body.obs .t25-warn{display:none !important;}
 body.obs .wrap{max-width:420px;margin:0;padding:6px 0 0;}
 body.obs .team{background:rgba(17,18,20,.88);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;margin-top:8px;box-shadow:0 6px 18px rgba(0,0,0,.38);position:relative;}
 body.obs .team:first-child{margin-top:4px;}
@@ -329,6 +330,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     <ul class="log" id="hostLog"></ul>
   </section>
 
+  <div class="t25-warn" id="t25Warn" role="alert" hidden></div>
   <div id="standings" aria-live="polite"></div>
   <p class="foot"><a href="killnaegi.html">룰 보기</a></p>
 </main>
@@ -632,11 +634,34 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     return '<div class="cap-verify"><div class="cap-verify-h"><span>팀장 입력 ↔ 봇 검증 대조</span>' + summary + "</div>" + items + "</div>";
   }
 
+  function renderT25Warn(){
+    var el = $("t25Warn");
+    if (!el) return;
+    if (obsMode || !B || B.error || B.past || B.timeCutMode !== "hard" || !B.event || !B.event.end) {
+      el.hidden = true;
+      el.textContent = "";
+      return;
+    }
+    var remainMin = Math.ceil((B.event.end - now()) / 60000);
+    var teams = Array.isArray(B.teams) ? B.teams : [];
+    var allReached = teams.length > 0 && teams.every(function(t){
+      return t.reachedAt != null || (Number(t.goal) > 0 && Number(t.total) >= Number(t.goal));
+    });
+    if (remainMin > 0 && remainMin <= 25 && !allReached) {
+      el.hidden = false;
+      el.textContent = "⚠️ 마감 " + remainMin + "분 전 (2시간 하드 컷) — 지금 새 판 큐를 돌리면 치킨 시 2시간 초과로 집계에서 빠질 수 있어요. 빠른 교전 위주 막판 추천!";
+    } else {
+      el.hidden = true;
+      el.textContent = "";
+    }
+  }
+
   function render(){
     $("hostGate").hidden = !(hostMode && !isHost) || !!(B && B.past);
     $("hostCard").hidden = !isHost;
     $("evCard").hidden = !isHost;
     renderChips();
+    renderT25Warn();
     var el = $("standings");
     if (!B || B.error) { el.innerHTML = '<div class="empty"><b>아직 열리지 않았어요</b>대회가 시작되면 여기에 순위가 보여요</div>'; return; }
     if (!B.teams.length) { el.innerHTML = '<div class="empty"><b>팀이 아직 없어요</b>팀이 정해지면 여기에 올라와요</div>'; }
@@ -1027,7 +1052,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   loadEvents();
   load();
   setInterval(load, 5000);
-  setInterval(renderChips, 15000);
+  setInterval(function(){ renderChips(); renderT25Warn(); }, 15000);
 })();
 </script>
 </body>

@@ -495,11 +495,23 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .atag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);}
 .atag.goal{background:var(--band);color:var(--acc);box-shadow:none;}
 .atag.voice{background:var(--acc-soft);color:var(--ok);box-shadow:none;}
+.atag.voice-link{text-decoration:none;cursor:pointer;box-shadow:inset 0 0 0 1px var(--ok);transition:background .15s ease,color .15s ease;}
+.atag.voice-link:hover,.atag.voice-link:focus-visible{background:var(--band);color:var(--acc);box-shadow:none;outline:none;}
 .atag.cor3{background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;}
+.rookie-tag{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#ECFDF5;color:#047857;box-shadow:inset 0 0 0 1px #A7F3D0;white-space:nowrap;vertical-align:middle;}
+.ateam-m .rookie-tag{margin-left:5px;}
 .cor3-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;vertical-align:1px;white-space:nowrap;}
 .auto-rule{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--chip);color:var(--body);white-space:nowrap;}
 .auto-rule.warn{background:#FEF3C7;color:#92400E;box-shadow:inset 0 0 0 1px #F59E0B;}
 .auto-warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:13px;font-weight:600;line-height:1.5;}
+.t25-warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1.5px solid #F59E0B;color:#92400E;font-size:13px;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums;}
+.reg-guide{margin-top:10px;padding:13px 14px;border-radius:14px;background:#F3F8E4;border:1.5px solid var(--ok);color:var(--ink);}
+.reg-guide-h{font-size:14.5px;font-weight:800;color:var(--band);margin-bottom:6px;}
+.reg-guide-steps{font-size:13px;color:var(--body);line-height:1.65;margin:0;padding-left:0;list-style:none;}
+.reg-guide-steps li + li{margin-top:3px;}
+.reg-guide-steps code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--band);}
+.reg-guide-act{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;}
+.reg-guide-act .btn{flex:1 1 160px;min-height:42px;font-size:13.5px;}
 .auto-open-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
 .auto-open-form{margin-top:10px;padding:12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:10px;}
 .auto-open-row{display:grid;gap:4px;}
@@ -1125,9 +1137,10 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 
   /* ---------- 무인 킬내기 라이브 로비 (GET /api/killrace/auto/session · 디코 양방향 동기화) ---------- */
   var AUTO = null, autoSkew = 0, autoBusy = false, autoMsg = null, autoCdTimer = null;
-  var autoWarn = null, autoOpenForm = false, autoOpenStart = "+15m", autoOpenPenalty = "none";
+  var autoWarn = null, autoRegGuide = false, autoOpenForm = false, autoOpenStart = "+15m", autoOpenPenalty = "none";
   var autoOpenPrizePool = "", autoOpenPrizeSplit = "attainment", autoOpenSheetUrl = "";
   var isValidSheetUrl = function (u) { return /^https:\/\/docs\.google\.com\/spreadsheets\//i.test(String(u || "").trim()); };
+  var isValidVoiceUrl = function (u) { return /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}$/.test(String(u || "").trim()); };
   var SPLIT_MODE_KO = { attainment: "달성률 차등", quota: "티어 할당 비중", hybrid: "할당50+달성50" };
   var CAP_MAPS = ["에란겔", "미라마", "태이고", "비켄디", "론도", "데스턴"];
   var CAP = { teamName: "", map: "에란겔", quickMode: false, busy: false, msg: null, open: false };
@@ -1142,9 +1155,13 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     bad_sheet_url: "동주 구글 시트 링크는 https://docs.google.com/spreadsheets/ 주소로 적어 주세요.",
     forbidden: "자율 킬내기 방을 열 권한이 없어요."
   };
+  function autoErrorCode(r) {
+    var b = r && r.body;
+    return (r && r.code) || (b && b.code) || (b && typeof b.error === "string" ? b.error : b && b.error && b.error.code) || null;
+  }
   function autoErrorText(r, fallback) {
     var b = r && r.body;
-    var code = (r && r.code) || (b && b.code) || (b && typeof b.error === "string" ? b.error : b && b.error && b.error.code) || null;
+    var code = autoErrorCode(r);
     if (code && AUTO_ERR[code]) return AUTO_ERR[code];
     var msg = (b && b.error && b.error.message) || (b && b.message) || "";
     return msg || fallback || "처리에 실패했어요. 잠시 뒤 다시 눌러 주세요";
@@ -1631,6 +1648,12 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var cnt = autoCountsOf(s);
     html += '<div class="auto-counts"><span>확정 <b>' + cnt.confirmed + "명</b></span><span>·</span><span>체크인 <b>" + cnt.checkedIn + "명</b></span><span>·</span><span>대기 <b>" + cnt.waiting + "명</b></span></div>";
 
+    var t25RemainMs = isLive && s.timeCutMode === "hard" && s.endAt ? (s.endAt - nowMs) : 0;
+    if (t25RemainMs > 0 && t25RemainMs <= 25 * 60000) {
+      var t25Min = Math.ceil(t25RemainMs / 60000);
+      html += '<div class="t25-warn" role="alert">⚠️ 마감 ' + t25Min + "분 전 · 지금 큐 돌리면 치킨 시 2시간 초과로 집계 제외될 수 있어요!</div>";
+    }
+
     var canJoin = isOpen || isCheckin;
     var mine = myAutoEntry(s);
 
@@ -1668,6 +1691,17 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (autoMsg) {
       html += '<p class="auto-msg ' + esc(autoMsg.kind || "") + '" role="status">' + esc(autoMsg.text) + "</p>";
     }
+    if (autoRegGuide && !mine) {
+      html += '<div class="reg-guide" id="autoRegGuide" role="region" aria-label="스팀 닉 10초 등록 안내">' +
+        '<div class="reg-guide-h">🐣 첫 참가 · 스팀 닉 10초 등록 안내</div>' +
+        '<ol class="reg-guide-steps">' +
+          '<li>① GmI 디스코드 아무 채널에서 <code>/등록계 스팀 &lt;본인스팀닉&gt;</code> 입력</li>' +
+          '<li>② 봇이 본인 계정 확인(10초)</li>' +
+          '<li>③ 여기로 돌아와 <b>[🔥 참가 신청]</b> 다시 클릭!</li>' +
+        "</ol>" +
+        '<div class="reg-guide-act"><a class="btn dark" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">GmI 디스코드 열기</a></div>' +
+      "</div>";
+    }
     var warnText = myInactiveWarning(s, mine);
     if (warnText) {
       var wPrefix = warnText.indexOf("⚠️") === 0 ? "" : "⚠️ ";
@@ -1683,8 +1717,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
           var src = String(p.source || "").toLowerCase();
           var srcTag = src === "app" ? '<span class="psrc app">앱</span>' : src === "discord" ? '<span class="psrc">디코</span>' : "";
           var tierTag = p.tier != null && isFinite(Number(p.tier)) ? '<span class="ptier">' + esc(tierNum(Number(p.tier))) + "T</span>" : "";
+          var rookieTag = p.isRookie === true ? '<span class="rookie-tag">🐣 첫 참가</span>' : "";
           var isMe = !!(p.isMe || (myLow && nm.toLowerCase() === myLow));
-          return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + tierTag + esc(nm) + (isW ? " (대타)" : "") + srcTag + "</span>";
+          return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + tierTag + esc(nm) + (isW ? " (대타)" : "") + rookieTag + srcTag + "</span>";
         }).join("") + "</div>";
     }
 
@@ -1696,16 +1731,21 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
           teams.map(function (t) {
             var goal = t.goal != null ? t.goal : t.targetGoal;
             var voice = t.voiceChannel || t.voiceRoom || t.channelName || "";
+            var voiceUrl = isValidVoiceUrl(t.voiceUrl) ? String(t.voiceUrl).trim() : "";
+            var voiceHtml = voiceUrl
+              ? '<a class="atag voice voice-link" href="' + esc(voiceUrl) + '" target="_blank" rel="noopener">🔊 ' + esc(voice || "음성방") + " 입장 ↗</a>"
+              : (voice ? '<span class="atag voice">🔊 ' + esc(voice) + "</span>" : "");
             var mems = Array.isArray(t.members) ? t.members : Array.isArray(t.players) ? t.players : [];
             var bt = bTeams.filter(function (x) { return x.name === t.name; })[0] || null;
             return '<div class="ateam"><div class="ateam-h"><span class="ateam-name">' + esc(t.name || "팀") + '</span><span class="ateam-tags">' +
               (t.fallback3Man === true ? '<span class="atag cor3">3인 보정 (×1.18)</span>' : "") +
               (goal != null ? '<span class="atag goal">목표 ' + esc(goal) + "점</span>" : "") +
-              (voice ? '<span class="atag voice">🔊 ' + esc(voice) + "</span>" : "") + "</span></div>" +
+              voiceHtml + "</span></div>" +
               mems.map(function (m) {
                 var qt = playerQuotaText(m);
                 var tr = m.tier != null && isFinite(Number(m.tier)) ? esc(tierNum(Number(m.tier))) + "T " : "";
-                return '<div class="ateam-m"><span class="mn">' + tr + esc(safeName(m)) + "</span>" + (qt ? '<span class="mq">' + esc(qt) + "</span>" : "") + "</div>";
+                var rk = m.isRookie === true ? ' <span class="rookie-tag">🐣 첫 참가</span>' : "";
+                return '<div class="ateam-m"><span class="mn">' + tr + esc(safeName(m)) + rk + "</span>" + (qt ? '<span class="mq">' + esc(qt) + "</span>" : "") + "</div>";
               }).join("") + (bt && bt.prizeSplit ? renderPrizeSplitBox(bt.prizeSplit) : "") + "</div>";
           }).join("") + "</div>";
       }
@@ -1850,14 +1890,19 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       autoBusy = false;
       if (r.status === 401) { autoMsg = { kind: "bad", text: "로그인이 만료됐어요. 다시 로그인해 주세요" }; renderAuto(); return; }
       if (!r.ok) {
+        if (act === "signup") {
+          autoRegGuide = autoErrorCode(r) === "no_registered_steam";
+        }
         autoMsg = { kind: "bad", text: autoErrorText(r, "처리에 실패했어요. 잠시 뒤 다시 눌러 주세요") };
         renderAuto();
         return;
       }
       if (act === "signup") {
+        autoRegGuide = false;
         var iw = (r.body && (r.body.inactiveWarning || (r.body.entry && r.body.entry.inactiveWarning))) || "";
         autoWarn = iw ? { sessionId: AUTO && AUTO.id, text: String(iw).trim() } : null;
       } else if (act === "cancel") {
+        autoRegGuide = false;
         autoWarn = null;
       }
       autoMsg = { kind: "ok", text: okLabel };
