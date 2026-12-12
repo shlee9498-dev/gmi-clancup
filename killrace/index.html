@@ -830,7 +830,7 @@
     var srcTierObj = stTierObj || tierRow;
     var isFirst = !!(srcTierObj && isFirstParticipationRow(srcTierObj));
     var tier = isFirst ? null : resolveTierOf(srcTierObj);
-    var isBlended = !!(srcTierObj && isRankedBlendedRow(srcTierObj));
+    var isBlended = !isFirst && tier != null && !!(srcTierObj && isRankedBlendedRow(srcTierObj));
     var tMeta = tier ? TIER_META[tier] : null;
     var quota = findMyQuota(ign);
     var cRow = CAREER_MAP[low] || null;

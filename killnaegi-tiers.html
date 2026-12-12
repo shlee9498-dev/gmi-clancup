@@ -2059,9 +2059,11 @@ a { color: inherit; }
           var promoColor = pr.isApex ? "#FDE047" : (pr.isClose ? "#F43F5E" : m.color);
           var score = playerPersonalScore(p);
           var blended = isRankedBlendedPlayer(p);
+          var rankNum = p.rank != null && p.rank !== "" ? Number(p.rank) : NaN;
+          var isTopRank = isFinite(rankNum) && rankNum >= 1 && rankNum <= 3;
           return (
             '<button type="button" class="player-row" data-player-idx="' + idx + '" style="' + tierCssVars(t) + '">' +
-              '<span class="p-rank' + (p.rank <= 3 ? " top" : "") + '">#' + esc(p.rank != null ? p.rank : idx + 1) + '</span>' +
+              '<span class="p-rank' + (isTopRank ? " top" : "") + '">#' + esc(p.rank != null ? p.rank : idx + 1) + '</span>' +
               '<span class="p-main">' +
                 '<span class="p-name-line">' +
                   '<span class="p-ign">' + esc(p.ign) + '</span>' +
@@ -2446,9 +2448,11 @@ a { color: inherit; }
       roundRect(ctx, bx, by, bw, bh, 5);
       ctx.fillStyle = "rgba(255,255,255,0.1)";
       ctx.fill();
-      roundRect(ctx, bx, by, Math.max(24, Math.round(bw * (pr.pct / 100))), bh, 5);
-      ctx.fillStyle = pr.isApex ? "#FDE047" : (pr.isClose ? "#F43F5E" : m.color);
-      ctx.fill();
+      if (!pr.isFirst && pr.pct > 0) {
+        roundRect(ctx, bx, by, Math.max(24, Math.round(bw * (pr.pct / 100))), bh, 5);
+        ctx.fillStyle = pr.isApex ? "#FDE047" : (pr.isClose ? "#F43F5E" : m.color);
+        ctx.fill();
+      }
 
       // Watermark bottom
       ctx.textAlign = "center";

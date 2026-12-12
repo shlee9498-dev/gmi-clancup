@@ -103,10 +103,48 @@ function createTiersBoardHarness({ search = "", onFetch }) {
   getEl("modalFirstEmblem").hidden = true;
 
   const docListeners = {};
+  const canvasDrawCalls = [];
+  const makeMockCanvas = () => {
+    const calls = [];
+    canvasDrawCalls.push(calls);
+    const fakeGrad = { addColorStop() {} };
+    const ctx2d = {
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      font: "",
+      textAlign: "left",
+      shadowColor: "",
+      shadowBlur: 0,
+      shadowOffsetY: 0,
+      createLinearGradient: () => fakeGrad,
+      createRadialGradient: () => fakeGrad,
+      fillRect: () => {},
+      beginPath() { calls.push({ op: "beginPath" }); },
+      moveTo(x, y) { calls.push({ op: "moveTo", x, y }); },
+      lineTo() {},
+      arcTo(x1, y1, x2, y2, r) { calls.push({ op: "arcTo", x1, y1, x2, y2, r }); },
+      closePath() {},
+      fill() { calls.push({ op: "fill", fillStyle: ctx2d.fillStyle }); },
+      stroke() {},
+      save() {},
+      restore() {},
+      drawImage() {},
+      measureText: (t) => ({ width: String(t || "").length * 14 }),
+      fillText() {},
+    };
+    return {
+      width: 0,
+      height: 0,
+      getContext: () => ctx2d,
+      toDataURL: () => "data:image/png;base64,AAAA",
+    };
+  };
   const document = {
     title: "",
     body: { style: {} },
     getElementById: getEl,
+    createElement: (tag) => (tag === "canvas" ? makeMockCanvas() : makeElement(tag)),
     querySelector: () => null,
     querySelectorAll: () => [],
     addEventListener(type, fn) {
@@ -161,6 +199,8 @@ function createTiersBoardHarness({ search = "", onFetch }) {
 
   return {
     getEl,
+    sandbox,
+    canvasDrawCalls,
     clickPlayerIdx(idx) {
       const target = {
         closest: (sel) =>
@@ -518,6 +558,51 @@ test("killnaegi-tiers.html computes strict personal score fallback (excluding ch
   assert.equal(h.getEl("modalFirstEmblem").hidden, true);
   assert.match(h.getEl("modalSub").textContent, /경쟁전 보정/);
   assert.equal(h.getEl("modalPts").textContent, "4.25");
+
+  // Regression (Nit #4): Canvas for 첫참가 (0% / isFirst) must NOT draw a 24px filled bar on top of the bar track (by=1092)
+  const firstCanvasPreview = await h.sandbox.__renderTierCardPngPreview(3);
+  assert.equal(firstCanvasPreview.isPng, true);
+  const calls = h.canvasDrawCalls[h.canvasDrawCalls.length - 1];
+  const barTrackDraws = calls.filter((c) => c.op === "moveTo" && c.y === 1092);
+  assert.equal(barTrackDraws.length, 1, "첫참가 canvas must draw only the empty bar track (no misleading 24px filled bar)");
+});
+
+test("killnaegi-tiers.html does not apply .top rank highlight when a ranked player has rank: null", async () => {
+  const now = Date.now();
+  const h = createTiersBoardHarness({
+    search: "?event=15",
+    onFetch: async (url) => {
+      if (url.includes("/api/killrace/events")) {
+        return { ok: true, status: 200, json: async () => ({ officialSinceEventId: 10, currentId: 15, events: [{ id: 15, name: "15회", season: "official", end: now - 60000 }] }) };
+      }
+      if (url.includes("/api/killrace/auto/players/15/summary")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            ok: true,
+            eventId: 15,
+            eventName: "15회",
+            finished: true,
+            players: [
+              { ign: "RankedTop", rank: 1, relativeTier: 1, personalScore: 7.5, kills: 10, avgDmg: 400, games: 4 },
+              { ign: "NullRankMid", rank: null, relativeTier: 5, personalScore: 3.1, kills: 4, avgDmg: 210, games: 4 },
+            ],
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    },
+  });
+
+  await flushMicrotasks();
+  const ladderHtml = h.getEl("tiersStack").innerHTML;
+  const t5Start = ladderHtml.indexOf('id="tier-5"');
+  const t6Start = ladderHtml.indexOf('id="tier-6"');
+  const t5Html = ladderHtml.slice(t5Start, t6Start);
+  assert.match(t5Html, /NullRankMid/);
+  assert.match(t5Html, /<span class="p-rank">#2<\/span>/);
+  assert.equal(t5Html.includes('class="p-rank top"'), false, "rank: null must NOT receive .p-rank.top highlight");
 });
 
 test("killrace/index.html renders 첫참가 & rankedBlended in My Tier and Clan Tier filters without dropping 첫참가 players", async () => {
@@ -531,7 +616,7 @@ test("killrace/index.html renders 첫참가 & rankedBlended in My Tier and Clan 
           json: async () => ({
             linked: true,
             ign: "FreshEntry",
-            tier: { tier: null, relativeTier: null, isFirstParticipation: true, tierLabel: "첫참가" },
+            tier: { tier: null, relativeTier: null, isFirstParticipation: true, tierLabel: "첫참가", rankedBlended: true },
             leaderboard: null,
           }),
         };
@@ -569,10 +654,11 @@ test("killrace/index.html renders 첫참가 & rankedBlended in My Tier and Clan 
   assert.match(HUB_HTML, /4\/11\/23\/40\/60\/77\/89\/96%/);
   assert.match(HUB_HTML, /10판 미만 경쟁전 시즌 기록 보정/);
 
-  // My Tier renders 첫참가 cleanly
+  // My Tier renders 첫참가 cleanly and NEVER shows 경쟁전 보정 when isFirst is true
   const myTierHtml = h.getEl("myTierBody").innerHTML;
   assert.match(myTierHtml, /FreshEntry/);
   assert.match(myTierHtml, /class="tier-badge first">첫참가<\/span>/);
+  assert.equal(myTierHtml.includes("경쟁전 보정"), false, "첫참가 player must NOT show 경쟁전 보정 tag even if rankedBlended flag is present");
   assert.equal(myTierHtml.includes("tnull.webp"), false);
 
   // Clan tier table includes all 3 players (첫참가 NOT dropped), plus 첫참가 filter pill & 경쟁전 보정 badge
@@ -708,6 +794,8 @@ test("killnaegi-app.html handles 첫참가 & rankedBlended across home tiers, #t
             ok: true,
             players: [
               { ign: "PureP", relativeTier: 2, tierLabel: "그랜드마스터", kills: 10, damage: 1500, games: 5, chickens: 3, rankedBlended: true },
+              { ign: "GradeOnly", grade: 3, gradeLabel: "마스터", kills: 12, avgDmg: 420, games: 4, ptsPerGame: 6.0 },
+              { ign: "TierGradeOnly", tierGrade: 5, kills: 5, damage: 1000, games: 4 },
               { ign: "FirstP", relativeTier: null, isFirstParticipation: true, tierLabel: "첫참가", kills: 0, damage: 0, games: 0 },
             ],
           }),
@@ -722,6 +810,9 @@ test("killnaegi-app.html handles 첫참가 & rankedBlended across home tiers, #t
   assert.match(gradeHtml, /개인 점수 · 1~9T 상대평가/);
   assert.match(gradeHtml, /PureP[\s\S]*?2T 그랜드마스터[\s\S]*?경쟁전 보정[\s\S]*?<b>5\.00<\/b>점\/판/);
   assert.equal(gradeHtml.includes("6.20"), false, "renderGradeSummary fallback must exclude chicken bonus");
+  // Regression (Blocking #1): grade / tierGrade-only payloads must render their tier & stats, NEVER 첫참가
+  assert.match(gradeHtml, /GradeOnly<\/b><span class="gbadge mid">3T 마스터<\/span>[\s\S]*?12킬 · 평균딜 420 · 4판[\s\S]*?<b>6\.00<\/b>점\/판/);
+  assert.match(gradeHtml, /TierGradeOnly<\/b><span class="gbadge mid">5T<\/span>[\s\S]*?5킬 · 딜 1,000 · 4판[\s\S]*?<b>3\.75<\/b>점\/판/);
   assert.match(gradeHtml, /FirstP[\s\S]*?gbadge first">첫참가<\/span>[\s\S]*?<b>첫참가<\/b>/);
 });
 

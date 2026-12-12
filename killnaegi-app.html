@@ -1150,12 +1150,19 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var r = Math.round(n);
     return r >= 1 && r <= 9 ? r : null;
   }
+  function rawTierOf(o) {
+    if (!o || typeof o !== "object") return null;
+    if (o.relativeTier != null) return o.relativeTier;
+    if (o.grade != null) return o.grade;
+    if (o.tierGrade != null) return o.tierGrade;
+    if (o.tier != null) return o.tier;
+    return null;
+  }
   function isFirstTierObj(o) {
     if (!o || typeof o !== "object") return false;
     if (o.isFirstParticipation === true || o.firstParticipation === true) return true;
-    if (o.tierLabel === "첫참가" || o.tier === "첫참가" || o.relativeTier === "첫참가") return true;
-    var raw = o.relativeTier != null ? o.relativeTier : o.tier;
-    return clampTierVal(raw) == null;
+    if (o.tierLabel === "첫참가" || o.gradeLabel === "첫참가" || o.tier === "첫참가" || o.relativeTier === "첫참가" || o.grade === "첫참가" || o.tierGrade === "첫참가") return true;
+    return clampTierVal(rawTierOf(o)) == null;
   }
   function isRankedBlendedObj(o) {
     if (!o || typeof o !== "object") return false;
@@ -1163,7 +1170,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   }
   function resolveTierVal(o) {
     if (!o || isFirstTierObj(o)) return null;
-    var raw = o.relativeTier != null ? o.relativeTier : o.tier;
+    var raw = rawTierOf(o);
     if (raw === null || raw === undefined || raw === "") return null;
     var n = Number(raw);
     return isFinite(n) && n >= 1 && n <= 9 ? n : null;
@@ -2208,9 +2215,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var box = $(targetId);
     if (!box || !list || !list.length) return;
     var rows = list.map(function (p, idx) {
+      var rawTier = rawTierOf(p);
       var isFirst = isFirstTierObj(p);
-      var rawTier = isFirst ? null : (p.relativeTier != null ? p.relativeTier : (p.grade != null ? p.grade : (p.tierGrade != null ? p.tierGrade : p.tier)));
-      var g = rawTier != null && rawTier !== "" ? Number(rawTier) : NaN;
+      var g = !isFirst && rawTier != null && rawTier !== "" ? Number(rawTier) : NaN;
       var gCls = isFirst ? "first" : (isFinite(g) && g <= 2 ? "hi" : isFinite(g) && g <= 5 ? "mid" : "lo");
       var tLabel = p.tierLabel || p.gradeLabel || "";
       var gTxt = isFirst
