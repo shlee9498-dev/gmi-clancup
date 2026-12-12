@@ -105,6 +105,7 @@ function createObsBoardHarness({ search = "?obs=1", onFetch, demoInject = null }
     addEventListener() {},
   };
   const intervals = [];
+  const timeouts = [];
   const yubiseoEvents = [];
   const winObj = {
     KillraceV5: V5,
@@ -136,14 +137,21 @@ function createObsBoardHarness({ search = "?obs=1", onFetch, demoInject = null }
     navigator: {},
     confirm: () => true,
     prompt: () => null,
-    setTimeout: (fn) => { fn(); return 0; },
-    clearTimeout() {},
+    setTimeout: (fn, ms) => {
+      const entry = { id: timeouts.length + 1, fn, ms, cleared: false, fired: false };
+      timeouts.push(entry);
+      return entry.id;
+    },
+    clearTimeout: (id) => {
+      const hit = timeouts.find((t) => t.id === id);
+      if (hit) hit.cleared = true;
+    },
     setInterval: (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; },
     clearInterval() {},
     fetch: (url, opts = {}) => onFetch(String(url), opts),
   };
   vm.runInNewContext(scriptCode, sandbox, { filename: "killnaegi-board.obs-v5.js" });
-  return { getEl, bodyClass, winObj, intervals, yubiseoEvents };
+  return { getEl, bodyClass, winObj, intervals, timeouts, yubiseoEvents };
 }
 
 test("1. Canonical TIER_DEATH_PENALTY & TIER_ALLOT tables + Part B 4 mandatory zero-contrib boundary cases", () => {
@@ -543,4 +551,128 @@ test("5. 배치(잠정) is NEVER overwritten as 첫참가 across killnaegi-app.h
   assert.match(TIERS_HTML, /1\.5T 72\(57\)·−5/);
   assert.match(HUB_HTML, /상금 0 · 벌칙만/);
   assert.equal(HUB_JS.length > 0, true);
+});
+
+test("6. PR #147 Review BLOCK fixes: XSS sanitization, client setTimeout auto-clear (0.7s/3s/5.5s), in-match phase aliases, and 1080p right-safe default layout", async () => {
+  // [보강 1] All 5 in-match phase aliases strictly block Yubiseo (matching gmi-casino-bot)
+  const start = Date.UTC(2026, 11, 13, 11, 0, 0);
+  const end = start + 120 * 60000;
+  const prevPost = V5.computeRaceSnapshot({
+    startMs: start, endMs: end, nowMs: start + 40 * 60000, phase: "post_round",
+    teams: [
+      { name: "1팀", goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 100 }] },
+      { name: "2팀", goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 20 }] },
+    ],
+  });
+  assert.ok(prevPost.activeYubiseo, "post_round goal_reached should create activeYubiseo");
+
+  for (const alias of ["in_match", "playing", "combat", "live", "in_progress"]) {
+    assert.equal(V5.isInMatchPhase(alias), true, `${alias} must be recognized as in-match phase`);
+    const during = V5.computeRaceSnapshot({
+      startMs: start, endMs: end, nowMs: start + 40 * 60000 + 1000, phase: alias,
+      teams: [
+        { name: "2팀", goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 100 }] },
+        { name: "1팀", goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 10 }] },
+      ],
+    }, prevPost, { cooldownMs: 0 });
+    assert.equal(during.yubiseoEvent, null, `phase=${alias} must NEVER fire Yubiseo`);
+    assert.equal(during.activeYubiseo, null, `phase=${alias} must NEVER retain activeYubiseo`);
+  }
+
+  // [BLOCK 1] XSS payload in raw.hotPlayer.kills / damage / nick / color -> strictly normalized & escaped
+  const xssSnap = V5.computeRaceSnapshot({
+    startMs: start, endMs: end, nowMs: start + 30 * 60000, phase: "in_match",
+    hotPlayer: {
+      nick: '<script>alert("xss")</script>',
+      kills: '<img src=x onerror=alert(1)>',
+      damage: '<svg onload=alert(2)>',
+    },
+    teams: [
+      { name: "1팀", color: 'red;background:url(javascript:alert(1))', goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 40 }] },
+      { name: "2팀", goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 30 }] },
+    ],
+  });
+  assert.equal(xssSnap.hotPlayer.kills, 0, "malicious hotPlayer.kills string must normalize to 0");
+  assert.equal(xssSnap.hotPlayer.damage, 0, "malicious hotPlayer.damage string must normalize to 0");
+  assert.equal(xssSnap.byName["1팀"].color, "#FF3352", "malicious team color must fall back to safe GmI hex");
+
+  const hXss = createObsBoardHarness({
+    search: "?obs=1",
+    demoInject: {
+      startMs: start, endMs: end, nowMs: start + 30 * 60000, phase: "in_match",
+      hotPlayer: {
+        nick: '<script>alert("xss")</script>',
+        kills: '<img src=x onerror=alert(1)>',
+        damage: '<svg onload=alert(2)>',
+      },
+      teams: [
+        { name: "1팀", color: 'red;background:url(javascript:alert(1))', goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 40 }] },
+        { name: "2팀", goal: 100, rounds: [{ seq: 1, status: "confirmed", score: 30 }] },
+      ],
+    },
+    onFetch: async () => ({ ok: true, status: 200, json: async () => ({ teams: [], event: { name: "9회", start, end } }) }),
+  });
+  await flushMicrotasks();
+
+  // [보강 2] Default ?obs=1 position is pos-right-safe (top:368px, right:16px, max-height:360px -> zero overlap with killfeed/minimap)
+  assert.match(hXss.getEl("v5RaceHud").className, /\bpos-right-safe\b/);
+  assert.match(BOARD_HTML, /\.v5-hud\.pos-right-safe\{top:368px;right:16px;left:auto;bottom:auto;max-height:360px;overflow:hidden;\}/);
+
+  const xssHtml = hXss.getEl("v5RaceHud").innerHTML;
+  assert.equal(xssHtml.includes("<img"), false, "HUD innerHTML must NEVER contain raw <img tag");
+  assert.equal(xssHtml.includes("<script"), false, "HUD innerHTML must NEVER contain raw <script tag");
+  assert.equal(xssHtml.includes("<svg"), false, "HUD innerHTML must NEVER contain raw <svg tag");
+  assert.equal(xssHtml.includes("onerror="), false, "HUD innerHTML must NEVER contain onerror=");
+  assert.equal(xssHtml.includes("javascript:"), false, "HUD innerHTML must NEVER contain javascript:");
+  assert.match(xssHtml, /&lt;script&gt;alert\(&quot;xss&quot;\)&lt;\/script&gt; · 0킬 · 0딜/);
+
+  // ?pos=top-right maps cleanly to pos-tr
+  const hTr = createObsBoardHarness({
+    search: "?obs=1&pos=top-right&demo=round9",
+    onFetch: async () => ({ ok: true, status: 200, json: async () => ({ teams: [], event: { name: "9회", start, end } }) }),
+  });
+  await flushMicrotasks();
+  assert.match(hTr.getEl("v5RaceHud").className, /\bpos-tr\b/);
+
+  // [BLOCK 2] Client setTimeout auto-clear timers for 0.7s pulse, 3s rankBanner, 5.5s Yubiseo
+  const demoStep = hTr.intervals.find((x) => x.ms === 6000);
+  demoStep.fn(); // Step 2 (🟡 provisional)
+  const beforeStep3ActiveTimers = hTr.timeouts.filter((t) => !t.cleared && !t.fired);
+  demoStep.fn(); // Step 3 (🟢 confirmed + 0.7s flash + 3s rankBanner + 5.5s Yubiseo)
+
+  // Prior timers must have been cleared before scheduling new ones
+  for (const prevT of beforeStep3ActiveTimers) {
+    assert.equal(prevT.cleared, true, "stale auto-clear timers must be cleared on new snapshot");
+  }
+
+  const activeTimers = hTr.timeouts.filter((t) => !t.cleared && !t.fired);
+  const flashTimer = activeTimers.find((t) => t.ms === 700);
+  const bannerTimer = activeTimers.find((t) => t.ms === 3000);
+  const ybTimer = activeTimers.find((t) => t.ms === 5500);
+  assert.ok(flashTimer, "must schedule exact 700ms confirmFlash auto-clear timer");
+  assert.ok(bannerTimer, "must schedule exact 3000ms rankBanner auto-clear timer");
+  assert.ok(ybTimer, "must schedule exact 5500ms activeYubiseo auto-clear timer");
+
+  // Initially all 3 are rendered
+  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-num-pulse/);
+  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-rank-banner/);
+  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-yubiseo/);
+
+  // After 700ms: pulse clears, banner & Yubiseo remain
+  flashTimer.fired = true;
+  flashTimer.fn();
+  assert.equal(hTr.getEl("v5RaceHud").innerHTML.includes("v5-num-pulse"), false, "0.7s timer must remove v5-num-pulse");
+  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-rank-banner/);
+  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-yubiseo/);
+
+  // After 3000ms: rank banner clears, Yubiseo remains
+  bannerTimer.fired = true;
+  bannerTimer.fn();
+  assert.equal(hTr.getEl("v5RaceHud").innerHTML.includes("v5-rank-banner"), false, "3s timer must remove v5-rank-banner");
+  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-yubiseo/);
+
+  // After 5500ms: Yubiseo toast clears
+  ybTimer.fired = true;
+  ybTimer.fn();
+  assert.equal(hTr.getEl("v5RaceHud").innerHTML.includes("v5-yubiseo"), false, "5.5s timer must remove v5-yubiseo");
 });

@@ -431,15 +431,21 @@
     return formatTemplate(list[idx], vars);
   }
 
+  var IN_MATCH_PHASES = Object.freeze(["in_match", "playing", "combat", "live", "in_progress"]);
+  function isInMatchPhase(phase) {
+    var p = String(phase || "in_match").trim().toLowerCase();
+    return IN_MATCH_PHASES.indexOf(p) >= 0;
+  }
+
   function evaluateYubiseoTrigger(state, prevState, opts) {
     opts = opts || {};
     var nowMs = state.nowMs;
-    var phase = String(state.phase || "in_match").toLowerCase();
+    var phase = String(state.phase || "in_match").trim().toLowerCase();
     var cooldownMs = isStrictNumber(opts.cooldownMs) ? Number(opts.cooldownMs) : YUBISEO_COOLDOWN_MS;
     var lastSpokenAt = prevState && isStrictNumber(prevState.lastYubiseoAt) ? Number(prevState.lastYubiseoAt) : -Infinity;
 
-    // HARD GATE: 교전 중(in_match)에는 절대 발화 금지!
-    if (phase === "in_match" || phase === "playing" || phase === "combat") {
+    // HARD GATE: 교전 중(in_match / playing / combat / live / in_progress)에는 절대 발화 금지!
+    if (isInMatchPhase(phase)) {
       return null;
     }
 
@@ -801,8 +807,24 @@
       rankBanner = prevState.rankBanner;
     }
 
-    // 🔥 최근 판 핫한 사람 & 💤 2판 연속 기여 0 집계
-    var hotPlayer = raw.hotPlayer || null;
+    // 🔥 최근 판 핫한 사람 & 💤 2판 연속 기여 0 집계 (외부 주입 필드도 Number.isFinite 정규화)
+    var hotPlayer = null;
+    if (raw.hotPlayer && typeof raw.hotPlayer === "object") {
+      var hpNick = String(raw.hotPlayer.nick || raw.hotPlayer.discordNick || raw.hotPlayer.ign || "").trim();
+      if (hpNick) {
+        var hpKillsRaw = Number(raw.hotPlayer.kills);
+        var hpDmgRaw = Number(raw.hotPlayer.damage);
+        var hpKills = isStrictNumber(raw.hotPlayer.kills) && Number.isFinite(hpKillsRaw) ? Math.max(0, Math.round(hpKillsRaw)) : 0;
+        var hpDmg = isStrictNumber(raw.hotPlayer.damage) && Number.isFinite(hpDmgRaw) ? Math.max(0, Math.round(hpDmgRaw)) : 0;
+        hotPlayer = {
+          nick: hpNick,
+          team: String(raw.hotPlayer.team || "").trim(),
+          kills: hpKills,
+          damage: hpDmg,
+          impact: hpKills + Math.floor(hpDmg / 100)
+        };
+      }
+    }
     if (!hotPlayer) {
       var latestSeq = 0;
       ranked.forEach(function (t) {
@@ -817,12 +839,12 @@
           if (latestSeq > 0 && r.seq !== latestSeq) return;
           (r.players || []).forEach(function (p) {
             if (!p || !p.nick) return;
-            var k = isStrictNumber(p.kills) ? Number(p.kills) : 0;
-            var d = isStrictNumber(p.damage) ? Number(p.damage) : 0;
+            var k = isStrictNumber(p.kills) && Number.isFinite(Number(p.kills)) ? Math.max(0, Math.round(Number(p.kills))) : 0;
+            var d = isStrictNumber(p.damage) && Number.isFinite(Number(p.damage)) ? Math.max(0, Math.round(Number(p.damage))) : 0;
             if (k <= 0 && d < 100) return;
             var impact = k + Math.floor(d / 100);
             if (!best || impact > best.impact || (impact === best.impact && (k > best.kills || (k === best.kills && d > best.damage)))) {
-              best = { nick: p.nick, team: t.name, kills: k, damage: Math.round(d), impact: impact };
+              best = { nick: String(p.nick).trim(), team: t.name, kills: k, damage: d, impact: impact };
             }
           });
         });
@@ -830,7 +852,20 @@
       hotPlayer = best;
     }
 
-    var coldPlayers = Array.isArray(raw.coldPlayers) ? raw.coldPlayers.slice() : null;
+    var coldPlayers = null;
+    if (Array.isArray(raw.coldPlayers)) {
+      coldPlayers = raw.coldPlayers.map(function (c) {
+        if (typeof c === "string") {
+          var sNick = c.trim();
+          return sNick ? { nick: sNick, team: "", streak: 2 } : null;
+        }
+        if (!c || typeof c !== "object") return null;
+        var cNick = String(c.nick || c.discordNick || c.ign || "").trim();
+        if (!cNick) return null;
+        var stNum = isStrictNumber(c.streak) && Number.isFinite(Number(c.streak)) ? Math.max(1, Math.round(Number(c.streak))) : 2;
+        return { nick: cNick, team: String(c.team || "").trim(), streak: stNum };
+      }).filter(Boolean);
+    }
     if (!coldPlayers) {
       var byNick = {};
       ranked.forEach(function (t) {
@@ -899,7 +934,7 @@
       nextState.yubiseoEvent = yEvt;
       nextState.activeYubiseo = yEvt;
       nextState.lastYubiseoAt = nowMs;
-    } else if (prevState && prevState.activeYubiseo && prevState.activeYubiseo.expiresAt > nowMs && phase !== "in_match") {
+    } else if (prevState && prevState.activeYubiseo && prevState.activeYubiseo.expiresAt > nowMs && !isInMatchPhase(phase)) {
       nextState.activeYubiseo = prevState.activeYubiseo;
     }
 
@@ -1320,6 +1355,8 @@
     LEAVE_OR_LATE_REVIVE_PENALTY: LEAVE_OR_LATE_REVIVE_PENALTY,
     INPUT_RULE_COPY: INPUT_RULE_COPY,
     YUBISEO_LINES: YUBISEO_LINES,
+    IN_MATCH_PHASES: IN_MATCH_PHASES,
+    isInMatchPhase: isInMatchPhase,
     isStrictNumber: isStrictNumber,
     normalizeTierKey: normalizeTierKey,
     deathPenaltyForTier: deathPenaltyForTier,

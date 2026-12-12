@@ -165,20 +165,30 @@ body.obs .obs-bar{display:block;position:absolute;left:0;right:0;bottom:0;height
 body.obs .obs-bar i{display:block;height:100%;background:#3B82F6;}
 body.obs .team.first .obs-bar i{background:#F59E0B;}
 
-/* ── v5 실시간 경주 HUD (?obs=1 · 우상단 반투명 다크 글래스 · 1080p→폰 가독성 최우선 · Part B 정본) ── */
+/* ── v5 실시간 경주 HUD (?obs=1 · 1920x1080 PUBG 킬로그(y<=360)·미니맵(y>=740) 비가림 우측 안전 구역 기본 배치 · Part B 정본) ── */
 body.obs.obs-v5-active .top,body.obs.obs-v5-active .wrap{display:none !important;}
 .v5-hud{display:none;}
 body.obs.obs-v5-active .v5-hud{
-  display:flex;flex-direction:column;gap:8px;
-  position:fixed;top:16px;right:16px;z-index:50;
-  width:468px;max-width:calc(100vw - 32px);
+  display:flex;flex-direction:column;gap:6px;
+  position:fixed;top:368px;right:16px;z-index:50;
+  width:468px;max-width:calc(100vw - 32px);max-height:360px;overflow:hidden;
   color:#F8FAFC;font-family:var(--body);
   pointer-events:none;
 }
-body.obs.obs-v5-active .v5-hud.pos-tl{top:16px;left:16px;right:auto;bottom:auto;}
-body.obs.obs-v5-active .v5-hud.pos-tr{top:16px;right:16px;left:auto;bottom:auto;}
-body.obs.obs-v5-active .v5-hud.pos-bl{bottom:16px;left:16px;top:auto;right:auto;}
-body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe{top:368px;right:16px;left:auto;bottom:auto;max-height:360px;overflow:hidden;}
+body.obs.obs-v5-active .v5-hud.pos-tl{top:16px;left:16px;right:auto;bottom:auto;max-height:none;overflow:visible;}
+body.obs.obs-v5-active .v5-hud.pos-tr{top:16px;right:16px;left:auto;bottom:auto;max-height:none;overflow:visible;}
+body.obs.obs-v5-active .v5-hud.pos-bl{bottom:16px;left:16px;top:auto;right:auto;max-height:none;overflow:visible;}
+body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;max-height:none;overflow:visible;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-panel{padding:9px 12px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-head{padding-bottom:6px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-teams{gap:5px;margin-top:6px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-row{padding:5px 9px 6px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-row-top{margin-bottom:4px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-track{height:18px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-highlights{margin-top:6px;padding-top:6px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-foot{margin-top:5px;}
+body.obs.obs-v5-active .v5-hud.pos-right-safe .v5-yubiseo{padding:7px 11px;}
 .v5-panel{
   background:rgba(14,17,24,0.88);
   border:1px solid rgba(255,255,255,0.16);
@@ -295,7 +305,7 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
 </head>
 <body>
 
-<aside id="v5RaceHud" class="v5-hud pos-tr" hidden aria-label="킬내기 v5 실시간 경주"></aside>
+<aside id="v5RaceHud" class="v5-hud pos-right-safe" hidden aria-label="킬내기 v5 실시간 경주"></aside>
 
 <header class="top">
   <div class="top-in">
@@ -1186,14 +1196,100 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
   var v5State = null;
   var v5Timer = null;
   var v5DemoTimer = null;
+  var v5RankBannerTimer = null;
+  var v5YubiseoTimer = null;
+  var v5FlashTimer = null;
   var v5SheetTab = qs.get("sheetTab") || "킬내기 v5";
   var v5SheetParam = qs.get("sheet") || "";
-  var v5Pos = (qs.get("pos") || "tr").toLowerCase();
+  var v5Pos = (qs.get("pos") || "right-safe").toLowerCase();
   var v5DemoMode = (qs.get("demo") || "").toLowerCase();
   var v5ShowYubiseo = qs.get("yubiseo") !== "0";
 
+  function resolveV5PosClass(p){
+    var k = String(p || "right-safe").trim().toLowerCase();
+    if (k === "tl" || k === "top-left") return "pos-tl";
+    if (k === "tr" || k === "top-right") return "pos-tr";
+    if (k === "bl" || k === "bottom-left") return "pos-bl";
+    if (k === "br" || k === "bottom-right") return "pos-br";
+    return "pos-right-safe";
+  }
+
+  function safeHexColor(c, fallback){
+    var s = String(c || "").trim();
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback;
+  }
+
+  function safeFiniteNum(v, fallback){
+    var n = Number(v);
+    return Number.isFinite(n) ? n : (fallback || 0);
+  }
+
+  function clearV5AutoTimers(){
+    if (v5RankBannerTimer) { clearTimeout(v5RankBannerTimer); v5RankBannerTimer = null; }
+    if (v5YubiseoTimer) { clearTimeout(v5YubiseoTimer); v5YubiseoTimer = null; }
+    if (v5FlashTimer) { clearTimeout(v5FlashTimer); v5FlashTimer = null; }
+  }
+
+  function scheduleV5AutoClearTimers(st){
+    clearV5AutoTimers();
+    if (!st || !obsMode) return;
+    var baseNow = safeFiniteNum(st.nowMs, Date.now());
+
+    // 1) 3초 순위 탈환 띠 자동 해제
+    if (st.rankBanner && safeFiniteNum(st.rankBanner.expiresAt, 0) > baseNow) {
+      var bannerRef = st.rankBanner;
+      var bannerDelay = Math.max(1, Math.round(st.rankBanner.expiresAt - baseNow));
+      v5RankBannerTimer = setTimeout(function(){
+        v5RankBannerTimer = null;
+        if (v5State && v5State.rankBanner === bannerRef) {
+          v5State.rankBanner = null;
+          renderV5Hud(v5State);
+        }
+      }, bannerDelay);
+    }
+
+    // 2) 5.5초 유비서 한마디 자동 해제
+    if (st.activeYubiseo && safeFiniteNum(st.activeYubiseo.expiresAt, 0) > baseNow) {
+      var ybRef = st.activeYubiseo;
+      var ybDelay = Math.max(1, Math.round(st.activeYubiseo.expiresAt - baseNow));
+      v5YubiseoTimer = setTimeout(function(){
+        v5YubiseoTimer = null;
+        if (v5State && v5State.activeYubiseo === ybRef) {
+          v5State.activeYubiseo = null;
+          renderV5Hud(v5State);
+        }
+      }, ybDelay);
+    }
+
+    // 3) 0.7초 확정 숫자 펄스 자동 해제
+    var maxFlashExp = 0;
+    (st.teams || []).forEach(function(t){
+      if (t && t.confirmFlash && safeFiniteNum(t.confirmFlashExpiresAt, 0) > baseNow) {
+        if (t.confirmFlashExpiresAt > maxFlashExp) maxFlashExp = t.confirmFlashExpiresAt;
+      }
+    });
+    if (maxFlashExp > baseNow) {
+      var flashStateRef = st;
+      var flashDelay = Math.max(1, Math.round(maxFlashExp - baseNow));
+      v5FlashTimer = setTimeout(function(){
+        v5FlashTimer = null;
+        if (v5State === flashStateRef && Array.isArray(v5State.teams)) {
+          var changed = false;
+          v5State.teams.forEach(function(t){
+            if (t && t.confirmFlash) {
+              t.confirmFlash = false;
+              t.confirmFlashJustTriggered = false;
+              changed = true;
+            }
+          });
+          if (changed) renderV5Hud(v5State);
+        }
+      }, flashDelay);
+    }
+  }
+
   function v5MmSs(sec){
-    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var s = Math.max(0, Math.floor(safeFiniteNum(sec, 0)));
     var m = Math.floor(s / 60);
     return m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
   }
@@ -1218,20 +1314,21 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
   function renderV5Hud(st){
     var hud = $("v5RaceHud");
     if (!hud || !obsMode || !st || !Array.isArray(st.teams) || !st.teams.length) return;
-    var posCls = (v5Pos === "tl" || v5Pos === "tr" || v5Pos === "bl" || v5Pos === "br") ? ("pos-" + v5Pos) : "pos-tr";
+    var posCls = resolveV5PosClass(v5Pos);
     hud.className = "v5-hud " + posCls;
     hud.hidden = false;
     document.body.classList.add("obs-v5-active");
 
     var ts = st.timeState || {};
     var timeCls = ts.status === "final" ? "final" : ts.status === "grace" ? "grace" : "";
+    var pacePctRounded = Math.round(safeFiniteNum(st.pacePct, 0));
     var timeTxt = ts.status === "final"
       ? "최종 결과 확정"
       : ts.status === "grace"
         ? ("입력 유예 " + v5MmSs(ts.graceRemainSec))
-        : ("페이스 " + Math.round(st.pacePct) + "%");
+        : ("페이스 " + pacePctRounded + "%");
 
-    var bannerHtml = st.rankBanner
+    var bannerHtml = st.rankBanner && st.rankBanner.text
       ? '<div class="v5-rank-banner" role="status">' + esc(st.rankBanner.text) + "</div>"
       : "";
 
@@ -1242,32 +1339,38 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
         : t.paceStatus === "behind" ? "behind" : "wait";
       var stateBadge = t.confirmFlashNote
         ? '<span class="v5-badge conf">' + esc(t.confirmFlashNote) + "</span>"
-        : t.provisionalCount > 0
+        : safeFiniteNum(t.provisionalCount, 0) > 0
           ? '<span class="v5-badge prov">🟡 잠정</span>'
-          : (t.confirmedCount > 0 ? '<span class="v5-badge conf">🟢 확정</span>' : "");
-      var toZeroBadge = t.timeoutZeroCount > 0 ? '<span class="v5-badge tozero">시간 초과 · 0점</span>' : "";
+          : (safeFiniteNum(t.confirmedCount, 0) > 0 ? '<span class="v5-badge conf">🟢 확정</span>' : "");
+      var toZeroBadge = safeFiniteNum(t.timeoutZeroCount, 0) > 0 ? '<span class="v5-badge tozero">시간 초과 · 0점</span>' : "";
       var pulseCls = t.confirmFlash ? " v5-num-pulse" : "";
-      var waitChip = t.pendingRounds > 0 ? '<span class="v5-wait-chip">⏳ ' + t.pendingRounds + "판 대기</span>" : "";
-      var pctDisplay = Math.round(t.progressPct);
-      var barW = Math.max(0, Math.min(100, t.barPct));
-      var paceLeft = Math.max(0, Math.min(100, t.effectivePacePct));
-      return '<div class="v5-row' + (t.isFirst ? " is-first" : "") + (t.isLast ? " is-last" : "") + '" style="--team-col:' + esc(t.color) + ';--bar-col:' + esc(t.barColor) + ';">' +
+      var pendingN = Math.max(0, Math.floor(safeFiniteNum(t.pendingRounds, 0)));
+      var waitChip = pendingN > 0 ? '<span class="v5-wait-chip">⏳ ' + esc(pendingN) + "판 대기</span>" : "";
+      var rankN = Math.max(1, Math.floor(safeFiniteNum(t.rank, 1)));
+      var scoreN = Math.round(safeFiniteNum(t.score, 0));
+      var goalN = Math.max(1, Math.round(safeFiniteNum(t.goal, 100)));
+      var pctDisplay = Math.round(safeFiniteNum(t.progressPct, 0));
+      var barW = Math.max(0, Math.min(100, safeFiniteNum(t.barPct, 0)));
+      var paceLeft = Math.max(0, Math.min(100, safeFiniteNum(t.effectivePacePct, 0)));
+      var safeTeamCol = safeHexColor(t.color, "#FF3352");
+      var safeBarCol = safeHexColor(t.barColor, safeTeamCol);
+      return '<div class="v5-row' + (t.isFirst ? " is-first" : "") + (t.isLast ? " is-last" : "") + '" style="--team-col:' + esc(safeTeamCol) + ';--bar-col:' + esc(safeBarCol) + ';">' +
         '<div class="v5-row-top">' +
           '<div class="v5-row-left">' +
-            '<span class="v5-rk">' + t.rank + "</span>" +
+            '<span class="v5-rk">' + esc(rankN) + "</span>" +
             '<span class="v5-tname">' + crown + esc(t.name) + "</span>" +
-            '<span class="v5-badge ' + paceCls + '">' + esc(t.paceLabel) + "</span>" +
+            '<span class="v5-badge ' + esc(paceCls) + '">' + esc(t.paceLabel) + "</span>" +
             stateBadge + toZeroBadge +
           "</div>" +
           '<div class="v5-row-right">' +
-            '<span class="v5-score-txt' + pulseCls + '">' + t.score + "/" + t.goal + "</span>" +
-            '<span class="v5-pct' + pulseCls + '">' + pctDisplay + "%</span>" +
+            '<span class="v5-score-txt' + pulseCls + '">' + esc(scoreN) + "/" + esc(goalN) + "</span>" +
+            '<span class="v5-pct' + pulseCls + '">' + esc(pctDisplay) + "%</span>" +
           "</div>" +
         "</div>" +
         '<div class="v5-track-wrap">' +
           '<div class="v5-track">' +
-            '<div class="v5-fill" style="width:' + barW + '%;"></div>' +
-            '<div class="v5-pace-line" style="left:' + paceLeft + '%;" title="지금 이 시각 페이스선"></div>' +
+            '<div class="v5-fill" style="width:' + esc(barW) + '%;"></div>' +
+            '<div class="v5-pace-line" style="left:' + esc(paceLeft) + '%;" title="지금 이 시각 페이스선"></div>' +
           "</div>" +
           waitChip +
         "</div>" +
@@ -1276,7 +1379,9 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
 
     var hlParts = [];
     if (st.hotPlayer && st.hotPlayer.nick) {
-      hlParts.push('<span class="v5-hl-chip hot">🔥 핫한 사람 ' + esc(st.hotPlayer.nick) + " · " + st.hotPlayer.kills + "킬 · " + comma(st.hotPlayer.damage) + "딜</span>");
+      var hpKills = Math.max(0, Math.round(safeFiniteNum(st.hotPlayer.kills, 0)));
+      var hpDmg = Math.max(0, Math.round(safeFiniteNum(st.hotPlayer.damage, 0)));
+      hlParts.push('<span class="v5-hl-chip hot">🔥 핫한 사람 ' + esc(st.hotPlayer.nick) + " · " + esc(hpKills) + "킬 · " + esc(comma(hpDmg)) + "딜</span>");
     }
     if (st.coldPlayers && st.coldPlayers.length) {
       hlParts.push('<span class="v5-hl-chip cold">💤 2판 연속 기여 0 · ' + esc(st.coldPlayers.map(function(c){ return c.nick; }).join(", ")) + "</span>");
@@ -1293,7 +1398,7 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
     hud.innerHTML = '<div class="v5-panel">' +
       '<div class="v5-head">' +
         '<div class="v5-brand"><span class="v5-mark">GmI</span><span class="v5-title">' + esc(st.title || "킬내기 경주") + (st.roundLabel ? " · " + esc(st.roundLabel) : "") + "</span></div>" +
-        '<span class="v5-time-pill ' + timeCls + '">' + esc(timeTxt) + "</span>" +
+        '<span class="v5-time-pill ' + esc(timeCls) + '">' + esc(timeTxt) + "</span>" +
       "</div>" +
       bannerHtml +
       '<div class="v5-teams">' + rowsHtml + "</div>" +
@@ -1306,6 +1411,7 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
     if (!V5 || !raw) return null;
     v5State = V5.computeRaceSnapshot(raw, v5State, opts);
     renderV5Hud(v5State);
+    scheduleV5AutoClearTimers(v5State);
     if (v5State.yubiseoEvent) dispatchYubiseoEvent(v5State.yubiseoEvent);
     return v5State;
   }
@@ -1341,6 +1447,7 @@ body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;
   function runV5DemoTimeline(snapshots, stepMs, loop){
     if (!V5 || !Array.isArray(snapshots) || !snapshots.length) return;
     if (v5DemoTimer) { clearInterval(v5DemoTimer); v5DemoTimer = null; }
+    clearV5AutoTimers();
     var idx = 0;
     v5State = null;
     var advance = function(){
