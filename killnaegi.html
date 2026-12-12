@@ -408,6 +408,7 @@ footer a{color:var(--ink-dim);}
       <li><b>8명 이상 매일 자율 개최</b> — 4:4 / 4:4:4 / 4×K 자동 팀 밸런싱 <span class="note">(+ 공식 식스맨 대기 자동 충원)</span></li>
       <li><b>딱 2시간 하드 컷오프 (노래방룰 폐지)</b> — 시작 후 2시간 안에 종료된 판만 집계하고, 2시간 마감 시점 최고 달성률(또는 조기 100% 달성) 팀이 우승해요 <span class="note">(버닝 없음)</span></li>
       <li><b>티어 할당제 &amp; 차등 상금 분배</b> — 팀원 1~9T 개인 할당 합이 팀 목표예요. 우승팀 보상은 할당 대비 달성률 기준으로 차등 분배해요 <span class="note">(동주 시트 정본)</span></li>
+      <li><b>1~9T 개인 티어 산정 기준</b> — 개인 점수 = <b>본인 킬 + 본인 딜 ÷ 100</b>(팀 딜 · 치킨 보너스 · 사망 감점 제외) 판당 평균 기준 상대평가 1~9T(상위 4/11/23/40/60/77/89/96% · 1T 챌린저 ~ 9T 브론즈)로 배정해요 <span class="note">(킬내기 10판 미만은 경쟁전 시즌 기록 보정 · 기록 없을 시 첫참가)</span></li>
       <li><b>팀장 실시간 입력 ↔ 봇 자동 검증 선순환</b> — 팀장이 웹앱이나 구글 시트지에 3초 입력하면 즉시 실시간 반영되고, PUBG API 봇이 자동 대조 검증해요 <span class="note">(✅ 일치 / ⚠️ 차이)</span></li>
     </ul>
     <p style="font-size:14.5px;font-weight:700;margin-top:10px;">사망 감점 <span class="note" style="font-weight:400;">팀 안에서 티어가 높은 순서대로 (사망감점 회차 적용)</span></p>
@@ -440,6 +441,7 @@ footer a{color:var(--ink-dim);}
     <h2 class="card-h" id="faqTitle" style="margin-bottom:12px;">자주 묻는 질문</h2>
     <details><summary>카카오 배그로도 되나요?</summary><p>이번에는 스팀으로만 진행해요. 스팀 닉으로 신청해 주세요.</p></details>
     <details><summary>팀으로 신청할 수 있나요?</summary><p>이번에는 솔로 신청만 받아요. 8명 이상 모이면 1~9T 자동 밸런싱으로 4:4 / 4:4:4 팀이 바로 짜여요(공식 드래프트 회차는 <span data-t="close" data-post=" "></span>4번부터 차례로 데려가요).</p></details>
+    <details><summary>티어는 어떻게 매겨지나요?</summary><p>개인 점수(본인 킬 + 본인 딜 ÷ 100) 판당 평균으로 상대평가 1~9T(상위 4/11/23/40/60/77/89/96% · 1T 챌린저 ~ 9T 브론즈)를 배정해요. 팀 딜, 치킨 보너스, 사망 감점은 개인 티어 점수에 들어가지 않아요. 킬내기 10판 미만이면 경쟁전 시즌 기록(평균 딜 · 평균 킬 · 경쟁전 티어)으로 보정하고, 킬내기와 경쟁전 기록이 모두 없으면 <b>첫참가</b>로 표시돼요.</p></details>
     <details><summary>슬롯 번호는 어떻게 정해져요?</summary><p>운영진이 티어표로 1~4번 칸을 나눠서 알려 드려요.</p></details>
     <details><summary>저티어 판 / 고티어 판이 뭐예요?</summary><p>5~8티어가 한 분이라도 오시면 저티어 판이에요. 1번은 부계정을 추천하고, 없으면 본계정도 괜찮아요. 계정 빌리기는 금지예요.</p></details>
     <details><summary>20명이 넘으면요?</summary><p>대기로 받아요. 빈자리가 나면 신청한 순서대로 디스코드로 알려 드려요.</p></details>
@@ -971,8 +973,10 @@ function renderAutoApply() {
       $("people").innerHTML = s.entries.map(function (p) {
         var nm = formatAutoEntryLabel(p);
         var isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
-        var tVal = resolveAutoEntryTier(p);
-        return '<span class="person' + (isW ? " wait" : "") + '"><b>' + esc(nm) + "</b>" + (tVal ? " · " + esc(tVal) + "T" : "") + (isW ? " · 대타" : "") + "</span>";
+        var isFirstEntry = !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
+        var tVal = isFirstEntry ? "" : resolveAutoEntryTier(p);
+        var tTxt = tVal ? " · " + esc(tVal) + "T" : (isFirstEntry ? " · 첫참가" : "");
+        return '<span class="person' + (isW ? " wait" : "") + '"><b>' + esc(nm) + "</b>" + tTxt + (isW ? " · 대타" : "") + "</span>";
       }).join("");
     } else {
       $("peopleSub").textContent = "실시간 자율 킬내기 · 아직 신청자가 없어요";
