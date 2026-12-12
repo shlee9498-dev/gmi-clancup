@@ -558,7 +558,27 @@
       if (doc.body) ensureMount("quickNickModalMount", doc.body, "append");
     }
 
+    function applyUnmannedChrome() {
+      if (doc.body && doc.body.classList && typeof doc.body.classList.add === "function") {
+        doc.body.classList.add("ud-active");
+      }
+      ["tab-prizes", "tab-gifticons", "tab-coins", "mnav-prizes"].forEach(function (id) {
+        var el = $(id);
+        if (el) el.hidden = true;
+      });
+    }
+
+    function syncLegacyHeroVisibility() {
+      var hasSessions = state.sessions && state.sessions.length > 0;
+      if (doc.body && doc.body.classList && typeof doc.body.classList.toggle === "function") {
+        doc.body.classList.toggle("ud-has-sessions", hasSessions);
+      }
+      var hero = $("heroCard");
+      if (hero) hero.hidden = hasSessions;
+    }
+
     ensureAllMounts();
+    applyUnmannedChrome();
 
     var state = {
       sessions: [],
@@ -570,6 +590,8 @@
       myTierPlatform: "steam",
       homeTierPlatform: "steam",
       fullTierPlatform: "steam",
+      steamTiers: [],
+      steamTiersLoaded: false,
       kakaoTiers: [],
       kakaoTiersLoaded: false,
       kakaoHomeFilter: "all",
@@ -618,6 +640,7 @@
     }
 
     function renderSessions() {
+      syncLegacyHeroVisibility();
       var mount = $("unmannedSessionsMount");
       if (!mount) return;
       if (!state.sessions.length) {
@@ -679,6 +702,7 @@
 
         var timeLine = fmtKstDateTime(s.startAt) + " 시작" +
           (s.queueCloseAt ? (" · 큐 마감 " + fmtKstHM(s.queueCloseAt)) : "") +
+          (s.endAt && s.endAt !== s.queueCloseAt ? (" · 종료 " + fmtKstHM(s.endAt)) : "") +
           (dl ? (" · 신청 마감 " + fmtKstHM(dl)) : "");
 
         return '<div class="ud-sess' + (mine ? " joined" : "") + (isClosed ? " closed" : "") + '" data-ud-sess="' + esc(s.id) + '">' +
@@ -811,8 +835,48 @@
       var html = renderPlatformTabsBar("my", active);
 
       if (active === "steam") {
+        var sNickOwn = state.accounts.steamNick;
+        var sLow = (sNickOwn || "").toLowerCase();
+        var sRow = sLow ? state.steamTiers.filter(function (r) {
+          var sn = cleanNick(r.steamNick || r.ign).toLowerCase();
+          return sn && sn === sLow;
+        })[0] || null : null;
+
+        if (!sRow) {
+          mount.innerHTML = html;
+          if (steamBody) steamBody.hidden = false;
+          return;
+        }
+
+        if (steamBody) steamBody.hidden = true;
+        var sTi = resolvePlatformTier(sRow, "steam");
+        var sGames = sRow.games != null ? Number(sRow.games) : 0;
+        var sKpg = sRow.killsPerGame != null ? Number(sRow.killsPerGame).toFixed(2) : "—";
+        var sDmg = sRow.avgDmg != null ? Math.round(Number(sRow.avgDmg)) : (sRow.damagePerGame != null ? Math.round(Number(sRow.damagePerGame)) : "—");
+        var sTierTitle = sTi.isUnplaced ? sTi.label : (sTi.tierKey + "T" + (TIER_KO[sTi.tierKey] ? (" " + TIER_KO[sTi.tierKey]) : ""));
+        var sNote = sTi.isUnplaced
+          ? "스팀 공식 기록이 없어 배치전(임시 7T)으로 배정돼요 · 첫 완주 후 1~9T 산정"
+          : ("스팀 공식 시즌 기록 " + sGames + "판 기준 독립 티어" + (sRow.rank ? (" · 클랜 내 " + sRow.rank + "위") : "") + " (카배 기록 미혼합)");
+
+        html +=
+          '<div class="my-tier-wrap">' +
+            '<div class="emblem-box' + (sTi.isUnplaced ? " ghost" : "") + '"><span class="emblem-fb">' + esc(sTi.isUnplaced ? "배치" : (sTi.tierKey + "T")) + "</span></div>" +
+            '<div class="my-tier-info">' +
+              '<div class="my-tier-title">' +
+                '<b>' + esc(sanitizeDisplayNick(sRow)) + "</b>" +
+                '<span class="tier-badge' + (!sTi.isUnplaced ? (" t" + Math.round(sTi.tierNum)) : " first") + '">' + esc(sTierTitle) + "</span>" +
+              "</div>" +
+              '<p class="muted" style="margin-top:3px;">' + esc(sNote) + "</p>" +
+              '<div class="quota-pill" style="font-size:12px;">🎯 할당 ' + sTi.allot + "점 · 목표 " + sTi.goal + "점 · 기여0 사망 " + sTi.deathPenalty + "점</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="my-stats">' +
+            '<div class="mstat"><small>공식 시즌 판</small><b>' + esc(sGames + "판") + "</b></div>" +
+            '<div class="mstat"><small>평균 킬</small><b>' + esc(sKpg) + "</b></div>" +
+            '<div class="mstat"><small>평균 딜</small><b>' + esc(String(sDmg)) + "</b></div>" +
+            '<div class="mstat"><small>기여0 사망</small><b>' + esc(sTi.deathPenalty + "점") + "</b></div>" +
+          "</div>";
         mount.innerHTML = html;
-        if (steamBody) steamBody.hidden = false;
         return;
       }
 
@@ -1206,6 +1270,18 @@
       }).catch(function () {});
     }
 
+    function loadSteamTiers() {
+      return pubGet("/api/killrace/tiers?season=current").then(function (body) {
+        if (!body || typeof body !== "object") return;
+        var list = Array.isArray(body.list) ? body.list
+          : (Array.isArray(body.players) ? body.players : null);
+        if (!list) return;
+        state.steamTiers = list;
+        state.steamTiersLoaded = true;
+        renderMyPlatformTier();
+      }).catch(function () {});
+    }
+
     function loadKakaoTiers() {
       return pubGet("/api/killrace/tiers?platform=kakao&season=current").then(function (body) {
         if (!body || typeof body !== "object") return;
@@ -1490,6 +1566,7 @@
     renderClanPlatformTiers("full");
     loadAccounts();
     loadSessions();
+    loadSteamTiers();
     loadKakaoTiers();
 
     if (typeof win.setInterval === "function") {

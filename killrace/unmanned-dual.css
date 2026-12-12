@@ -1,6 +1,17 @@
 /* GmI 무인 킬내기 · 1버튼 오늘/내일 참가 · 스팀/카배 듀얼 계정 · 플랫폼 분리 티어 · 편성/결과 미리보기
  * 킬내기 정글 토큰(app.css :root) 그대로 사용 — G드컵 다크+골드·카지노 토큰 혼합 금지 */
 
+/* ── 무인 킬내기 활성 시 금전/상금/코인/기프티콘 탭 비노출 & 구버전 중복 모집카드 숨김 (PR #147 충돌 0) ── */
+body.ud-active #tab-prizes,
+body.ud-active #tab-gifticons,
+body.ud-active #tab-coins,
+body.ud-active #mnav-prizes,
+body.ud-active a[href="prize.html"],
+body.ud-active a[href="gifts.html"],
+body.ud-active a[href="coin.html"]{display:none !important;}
+body.ud-active .mobile-nav-in{grid-template-columns:repeat(3,1fr);}
+body.ud-has-sessions #heroCard{display:none !important;}
+
 /* ── 플랫폼 배지 (STEAM / KAKAO) ── */
 .ud-plat{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-family:var(--display);font-size:12px;font-weight:800;letter-spacing:.04em;line-height:1.1;white-space:nowrap;}
 .ud-plat.steam{background:#1B2838;color:#C7D5E0;border:1px solid #3C5A78;}

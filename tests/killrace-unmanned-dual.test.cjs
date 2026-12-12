@@ -36,6 +36,11 @@ function makeEl(id) {
 function createControllerHarness({ token = "test-jwt", onFetch, cdElements = [] }) {
   const els = new Map();
   [
+    "tab-prizes",
+    "tab-gifticons",
+    "tab-coins",
+    "mnav-prizes",
+    "heroCard",
     "unmannedSessionsMount",
     "dualAccountMount",
     "accountDualMount",
@@ -61,10 +66,18 @@ function createControllerHarness({ token = "test-jwt", onFetch, cdElements = [] 
     return els.get(id);
   };
 
+  const bodyClasses = new Set();
   const docListeners = {};
   const doc = {
     hidden: false,
     visibilityState: "visible",
+    body: {
+      classList: {
+        add: (c) => bodyClasses.add(c),
+        toggle: (c, force) => (force ? bodyClasses.add(c) : bodyClasses.delete(c)),
+        contains: (c) => bodyClasses.has(c),
+      },
+    },
     getElementById: (id) => (els.has(id) ? els.get(id) : null),
     querySelector: () => null,
     querySelectorAll: (sel) => (sel === "[data-ud-cd]" ? cdElements : []),
@@ -123,7 +136,7 @@ function createControllerHarness({ token = "test-jwt", onFetch, cdElements = [] 
     (docListeners.input || []).forEach((fn) => fn({ target }));
   }
 
-  return { ctrl, getEl, ensureEl: (id) => getEl(id), clickAttr, inputAttr };
+  return { ctrl, getEl, ensureEl: (id) => getEl(id), bodyClasses, clickAttr, inputAttr };
 }
 
 test("unmanned-dual.js passes node --check and killrace/index.html links dedicated self-contained CSS/JS modules", () => {
@@ -357,6 +370,17 @@ test("1-button join/cancel, inline 1-line Kakao nick modal -> auto-join, dual ac
           }),
         };
       }
+      if (url.includes("/api/killrace/tiers?season=current")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            list: [
+              { discordName: "무리", ign: "GmI_Muri", steamNick: "GmI_Muri", tier: 1.5, relativeTier: 1.5, rank: 1, games: 18, killsPerGame: 5.1, avgDmg: 690 },
+            ],
+          }),
+        };
+      }
       if (url.includes("/api/killrace/tiers?platform=kakao")) {
         return {
           ok: true,
@@ -375,6 +399,21 @@ test("1-button join/cancel, inline 1-line Kakao nick modal -> auto-join, dual ac
   });
 
   await flushMicrotasks();
+
+  // 0. Prize/gifticon/coin tabs & legacy heroCard are hidden in unmanned mode (ZERO money/prize chrome & zero duplicate legacy card)
+  assert.equal(h.bodyClasses.has("ud-active"), true);
+  assert.equal(h.bodyClasses.has("ud-has-sessions"), true);
+  assert.equal(h.getEl("tab-prizes").hidden, true);
+  assert.equal(h.getEl("tab-gifticons").hidden, true);
+  assert.equal(h.getEl("tab-coins").hidden, true);
+  assert.equal(h.getEl("mnav-prizes").hidden, true);
+  assert.equal(h.getEl("heroCard").hidden, true);
+
+  // My Tier Steam tab preserves exact 1.5T -> 할당 72점 · 목표 57점 · 기여0 사망 -5점 (no 1T/72 mismatch)
+  const mySteamHtml = h.getEl("myTierPlatformMount").innerHTML;
+  assert.match(mySteamHtml, /1\.5T/);
+  assert.match(mySteamHtml, /할당 72점 · 목표 57점 · 기여0 사망 -5점/);
+  assert.equal(h.getEl("myTierBody").hidden, true);
 
   // 1. Sessions rendered with unified Korean buttons & platform labels (ZERO raw English STEAM/KAKAO, ZERO 상금/돈/₩)
   const sessHtml = h.getEl("unmannedSessionsMount").innerHTML;
