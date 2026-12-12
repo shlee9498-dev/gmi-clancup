@@ -1236,7 +1236,16 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     document.querySelectorAll("[data-tab]").forEach(function (a) { if (a.getAttribute("data-tab") === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     clearInterval(timer); timer = null;
     clearInterval(autoCdTimer); autoCdTimer = null;
-    if (v === "home") { loadHome(); timer = setInterval(loadHome, 30000); autoCdTimer = setInterval(tickAutoCd, 1000); }
+    if (typeof clearInterval === "function") { clearInterval(autoPollTimer); }
+    autoPollTimer = null;
+    if (v === "home") {
+      loadHome();
+      if (typeof setInterval === "function") {
+        timer = setInterval(loadHome, 30000);
+        autoCdTimer = setInterval(tickAutoCd, 1000);
+        autoPollTimer = setInterval(pollAutoSession, 15000);
+      }
+    }
     if (v === "board") { loadBoard(); timer = setInterval(loadBoard, 15000); }
     if (v === "me" && !loaded.me) { loaded.me = true; initMe(); }
     else if (v === "me" && !$("meBand").hidden) playMe();
@@ -1363,6 +1372,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     renderHomeMyTier();
     job("homeTiers", function () {
       return Promise.all([tierList().catch(function () { return null; }), loadCareer("official").catch(function () { return null; })]).then(function () {
+        renderAuto();
         renderHomeMyTier();
         renderHomeClanTiers();
       });
@@ -1410,11 +1420,57 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   });
 
   /* ---------- 무인 킬내기 라이브 로비 (GET /api/killrace/auto/session · 디코 양방향 동기화) ---------- */
-  var AUTO = null, autoSkew = 0, autoBusy = false, autoMsg = null, autoCdTimer = null;
+  var AUTO = null, autoSkew = 0, autoBusy = false, autoMsg = null, autoCdTimer = null, autoPollTimer = null, autoInFlight = null;
   var autoWarn = null, autoRegGuide = false, autoOpenForm = false, autoOpenStart = "+15m", autoOpenPenalty = "none";
   var autoOpenPrizePool = "", autoOpenPrizeSplit = "attainment", autoOpenSheetUrl = "";
   var isValidSheetUrl = function (u) { return /^https:\/\/docs\.google\.com\/spreadsheets\//i.test(String(u || "").trim()); };
   var isValidVoiceUrl = function (u) { return /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}$/.test(String(u || "").trim()); };
+  var DISCORD_THREAD_URL_RE = /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}$/;
+  function validDiscordThreadUrl(u) {
+    var s = String(u == null ? "" : u).trim();
+    return DISCORD_THREAD_URL_RE.test(s) ? s : "";
+  }
+  function cleanNick(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s || /^\d{15,25}$/.test(s)) return "";
+    return s;
+  }
+  function formatEntryLabel(p) {
+    var dc = cleanNick(p && (p.discordName || p.discordNick || p.discord));
+    var steam = cleanNick(p && (p.pubgName || p.ign));
+    if (dc && steam) {
+      return dc.toLowerCase() === steam.toLowerCase() ? steam : (dc + " (" + steam + ")");
+    }
+    if (dc) return dc;
+    if (steam) return steam;
+    return cleanNick(p && (p.displayName || p.nick || p.name)) || "참가자";
+  }
+  function fmtEntryTier(t) {
+    var n = Number(t);
+    if (t == null || t === "" || !isFinite(n) || n <= 0 || n > 9) return "";
+    return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
+  }
+  function resolveEntryTier(p) {
+    var direct = fmtEntryTier(p && p.tier);
+    if (direct) return direct;
+    var steam = cleanNick(p && (p.pubgName || p.ign));
+    if (!steam || !Array.isArray(TIERS)) return "";
+    var low = steam.toLowerCase();
+    for (var i = 0; i < TIERS.length; i++) {
+      var r = TIERS[i];
+      if (r && r.ign && String(r.ign).trim().toLowerCase() === low) {
+        return fmtEntryTier(r.tier);
+      }
+    }
+    return "";
+  }
+  function isAutoRecruiting(s) {
+    var st = s && s.status ? String(s.status).toLowerCase() : "";
+    return st === "open" || st === "recruiting" || st === "checkin" || st === "replenishing" || st === "checking_in";
+  }
+  function isPageHidden() {
+    return typeof document !== "undefined" && (document.hidden === true || document.visibilityState === "hidden");
+  }
   var SPLIT_MODE_KO = { attainment: "달성률 차등", quota: "티어 할당 비중", hybrid: "할당50+달성50" };
   var CAP_MAPS = ["에란겔", "미라마", "태이고", "비켄디", "론도", "데스턴"];
   var CAP = { teamName: "", map: "에란겔", quickMode: false, busy: false, msg: null, open: false };
@@ -1472,6 +1528,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       checkinEndAt: toMs(s.checkinEndAt != null ? s.checkinEndAt : s.checkinDeadline),
       nextOpenAt: toMs(s.nextOpenAt != null ? s.nextOpenAt : raw.nextOpenAt != null ? raw.nextOpenAt : s.nextStartAt),
       boardUrl: s.boardUrl || raw.boardUrl || "",
+      discordThreadUrl: validDiscordThreadUrl(s.discordThreadUrl || raw.discordThreadUrl),
       scoring: s.scoring || (s.rules && s.rules.scoring) || raw.scoring || null,
       racePenalty: s.racePenalty || (s.rules && s.rules.racePenalty) || raw.racePenalty || null,
       timeCutMode: s.timeCutMode || (s.rules && s.rules.timeCutMode) || raw.timeCutMode || "hard",
@@ -1489,7 +1546,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     };
   }
   function loadAutoSession() {
-    return api("/api/killrace/auto/session").then(function (r) {
+    if (autoInFlight) return autoInFlight;
+    var done = function () { autoInFlight = null; };
+    autoInFlight = api("/api/killrace/auto/session").then(function (r) {
       if (r && r.ok && r.body) {
         if (r.body.serverNow) autoSkew = Number(r.body.serverNow) - Date.now();
         var s = normAuto(r.body);
@@ -1507,7 +1566,12 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     }, function () {
       if (!AUTO) AUTO = { fallback: true, status: "scheduled", canOpen: false };
       renderAuto();
-    });
+    }).then(done, done);
+    return autoInFlight;
+  }
+  function pollAutoSession() {
+    if (autoBusy || isPageHidden() || !isAutoRecruiting(AUTO)) return;
+    loadAutoSession();
   }
   function autoStatusMeta(st) {
     if (st === "open" || st === "recruiting") return { cls: "open", label: "🟢 모집 중" };
@@ -1985,19 +2049,26 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       html += '<div class="auto-warn" role="alert">' + wPrefix + esc(warnText) + "</div>";
     }
 
+    var threadUrl = validDiscordThreadUrl(s.discordThreadUrl);
+    if (threadUrl) {
+      html += '<div class="auto-quick" style="margin-top:8px;"><a class="btn line" href="' + esc(threadUrl) + '" target="_blank" rel="noopener noreferrer">💬 디코 모집글 보기 ↗</a></div>';
+    }
+
     if (parts.length) {
       var myLow = ME_IGN ? ME_IGN.toLowerCase() : "";
       html += '<p class="auto-sec">실시간 참가자 (' + parts.length + '명 · 디코/앱 동기화)</p><div class="auto-chips">' +
         parts.map(function (p) {
-          var nm = safeName(p), isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
+          var nm = formatEntryLabel(p), isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
+          var steamLow = cleanNick(p && (p.pubgName || p.ign)).toLowerCase();
           var chk = !!(p.checkedIn || p.checked_in || p.status === "checked_in");
           var src = String(p.source || "").toLowerCase();
           var srcTag = src === "app" ? '<span class="psrc app">앱</span>' : src === "discord" ? '<span class="psrc">디코</span>' : "";
-          var tVal = resolveTierVal(p);
-          var tierTag = tVal != null ? '<span class="ptier">' + esc(tierNum(tVal)) + "T</span>"
-            : (p.isFirstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가") ? '<span class="ptier">첫참가</span>' : "";
-          var isMe = !!(p.isMe || (myLow && nm.toLowerCase() === myLow));
-          return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + tierTag + esc(nm) + (isW ? " (대타)" : "") + srcTag + "</span>";
+          var isFirstEntry = !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
+          var tVal = isFirstEntry ? "" : resolveEntryTier(p);
+          var tierTag = tVal ? ' · <span class="ptier">' + esc(tVal) + "T</span>"
+            : isFirstEntry ? ' · <span class="ptier">첫참가</span>' : "";
+          var isMe = !!(p.isMe || (myLow && steamLow && steamLow === myLow));
+          return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + esc(nm) + tierTag + (isW ? " (대타)" : "") + srcTag + "</span>";
         }).join("") + "</div>";
     }
 
@@ -3272,6 +3343,13 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     }).catch(function () { $("ver").textContent = "개발 판"; });
   }
 
+  if (document && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", function () {
+      if (!isPageHidden() && isAutoRecruiting(AUTO) && !autoBusy && $("v-home") && !$("v-home").hidden) {
+        loadAutoSession();
+      }
+    });
+  }
   loadWho();
   loadVer();
   show();

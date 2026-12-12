@@ -66,6 +66,7 @@
             </div>
             <div class="hero-chips" id="heroChips" hidden></div>
             <div class="quick-links">
+              <a class="qlink" href="#" id="heroDiscordLink" target="_blank" rel="noopener noreferrer" hidden>💬 디코 모집글 보기 ↗</a>
               <a class="qlink" href="../killnaegi-app.html">⚡ 상세 신청 · 체크인</a>
               <a class="qlink" href="../killnaegi-board.html" id="heroBoardLink">📊 실시간 점수판</a>
             </div>
@@ -281,15 +282,18 @@
   var AUTO = null;
   var AUTO_SKEW = 0;
   var AUTO_BUSY = false;
+  var AUTO_IN_FLIGHT = null;
   var BOARD = null;
   var APPLY = null;
   var EVENTS = null;
   var RECENT_BOARD = null;
   var TIERS = [];
+  var TIERS_MAP = {};
   var TIERS_LOADED = false;
   var LB = null;
   var CAREER = null;
   var CAREER_MAP = {};
+  var DISCORD_THREAD_URL_RE = /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}$/;
 
   var state = {
     tab: "home",
@@ -297,7 +301,8 @@
     homeQuery: "",
     fullTier: "all",
     fullQuery: "",
-    cdTimer: null
+    cdTimer: null,
+    pollTimer: null
   };
 
   /* ── 이미지 폴백 (인라인 onerror 없이 안전 처리) ── */
@@ -364,11 +369,48 @@
     if (r.ptsPerGame != null && r.ptsPerGame !== "" && isFinite(Number(r.ptsPerGame))) return Number(r.ptsPerGame);
     return null;
   }
+  function cleanNick(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s || /^\d{15,25}$/.test(s)) return "";
+    return s;
+  }
   function safeName(p) {
-    var v = p && (p.pubgName || p.ign || p.displayName || p.nick || p.name || "");
-    v = String(v).trim();
-    if (!v || /^\d{15,22}$/.test(v)) return "참가자";
-    return v;
+    var v = cleanNick(p && (p.pubgName || p.ign || p.displayName || p.nick || p.name));
+    return v || "참가자";
+  }
+  function validDiscordThreadUrl(u) {
+    var s = String(u == null ? "" : u).trim();
+    return DISCORD_THREAD_URL_RE.test(s) ? s : "";
+  }
+  function fmtTierVal(t) {
+    var n = Number(t);
+    if (t == null || t === "" || !isFinite(n) || n <= 0 || n > 9) return "";
+    return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
+  }
+  function resolveEntryTier(p) {
+    var direct = fmtTierVal(p && p.tier);
+    if (direct) return direct;
+    var steam = cleanNick(p && (p.pubgName || p.ign));
+    if (!steam) return "";
+    var hit = TIERS_MAP[steam.toLowerCase()];
+    return hit != null ? fmtTierVal(hit) : "";
+  }
+  function formatEntryLabel(p) {
+    var dc = cleanNick(p && (p.discordName || p.discordNick || p.discord));
+    var steam = cleanNick(p && (p.pubgName || p.ign));
+    if (dc && steam) {
+      return dc.toLowerCase() === steam.toLowerCase() ? steam : (dc + " (" + steam + ")");
+    }
+    if (dc) return dc;
+    if (steam) return steam;
+    return cleanNick(p && (p.displayName || p.nick || p.name)) || "참가자";
+  }
+  function isAutoRecruiting(s) {
+    var st = s && s.status ? String(s.status).toLowerCase() : "";
+    return st === "open" || st === "recruiting" || st === "checkin" || st === "replenishing" || st === "checking_in";
+  }
+  function isPageHidden() {
+    return typeof document !== "undefined" && (document.hidden === true || document.visibilityState === "hidden");
   }
   function myIgn() {
     if (ME && ME.member && ME.member.ign) return String(ME.member.ign);
@@ -491,6 +533,7 @@
       nextOpenAt: toMs(s.nextOpenAt != null ? s.nextOpenAt : raw.nextOpenAt != null ? raw.nextOpenAt : s.nextStartAt),
       timeCutMode: s.timeCutMode || (s.rules && s.rules.timeCutMode) || raw.timeCutMode || "hard",
       prizePoolKrw: Number(s.prizePoolKrw != null ? s.prizePoolKrw : raw.prizePoolKrw != null ? raw.prizePoolKrw : 0) || 0,
+      discordThreadUrl: validDiscordThreadUrl(s.discordThreadUrl || raw.discordThreadUrl),
       entries: parts,
       teams: teams,
       me: raw.me || s.me || raw.mySignup || s.mySignup || null,
@@ -653,19 +696,33 @@
     var myLow = myIgn().toLowerCase();
     if (parts.length) {
       $("heroChips").hidden = false;
-      $("heroChips").innerHTML = parts.slice(0, 16).map(function (p) {
-        var nm = safeName(p);
+      $("heroChips").innerHTML = parts.slice(0, 24).map(function (p) {
+        var nm = formatEntryLabel(p);
+        var steamLow = cleanNick(p && (p.pubgName || p.ign)).toLowerCase();
         var isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
         var chk = !!(p.checkedIn || p.checked_in || p.status === "checked_in");
-        var isMe = !!(p.isMe || (myLow && nm.toLowerCase() === myLow));
-        var tNum = resolveTierOf(p);
-        var tTag = tNum ? '<span class="pt">' + tNum + "T</span>"
-          : (p.isFirstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가") ? '<span class="pt">첫참가</span>' : "";
-        return '<span class="pchip' + (isMe ? " me" : "") + (isW ? " wait" : "") + '">' + (chk ? "✅ " : "") + tTag + esc(nm) + (isW ? " (대타)" : "") + "</span>";
-      }).join("") + (parts.length > 16 ? '<span class="pchip">+' + (parts.length - 16) + "명</span>" : "");
+        var isMe = !!(p.isMe || (myLow && steamLow && steamLow === myLow));
+        var isFirstEntry = !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
+        var tVal = isFirstEntry ? "" : resolveEntryTier(p);
+        var tTag = tVal ? ' · <span class="pt">' + esc(tVal) + "T</span>"
+          : isFirstEntry ? ' · <span class="pt">첫참가</span>' : "";
+        return '<span class="pchip' + (isMe ? " me" : "") + (isW ? " wait" : "") + '">' + (chk ? "✅ " : "") + esc(nm) + tTag + (isW ? " (대타)" : "") + "</span>";
+      }).join("") + (parts.length > 24 ? '<span class="pchip">+' + (parts.length - 24) + "명</span>" : "");
     } else {
       $("heroChips").hidden = true;
       $("heroChips").innerHTML = "";
+    }
+
+    var threadLink = $("heroDiscordLink");
+    if (threadLink) {
+      var tUrl = validDiscordThreadUrl(s && s.discordThreadUrl);
+      if (tUrl) {
+        threadLink.href = tUrl;
+        threadLink.hidden = false;
+      } else {
+        threadLink.hidden = true;
+        threadLink.href = "#";
+      }
     }
 
     if (b && b.eventId != null) {
@@ -1120,14 +1177,21 @@
   }
 
   function loadAutoSession() {
-    return KR.api("/api/killrace/auto/session").then(function (r) {
+    if (AUTO_IN_FLIGHT) return AUTO_IN_FLIGHT;
+    var done = function () { AUTO_IN_FLIGHT = null; };
+    AUTO_IN_FLIGHT = KR.api("/api/killrace/auto/session").then(function (r) {
       if (r && r.ok && r.body) {
         if (r.body.serverNow) AUTO_SKEW = Number(r.body.serverNow) - Date.now();
         AUTO = normAuto(r.body);
       }
       renderHero();
       renderMyTier();
-    });
+    }).then(done, done);
+    return AUTO_IN_FLIGHT;
+  }
+  function pollAutoSession() {
+    if (AUTO_BUSY || isPageHidden() || !isAutoRecruiting(AUTO)) return;
+    loadAutoSession();
   }
 
   function loadBoardAndRecent() {
@@ -1172,6 +1236,15 @@
     }).catch(function () { return []; });
   }
 
+  function rebuildTiersMap() {
+    TIERS_MAP = {};
+    (TIERS || []).forEach(function (r) {
+      if (r && r.ign && isFinite(Number(r.tier))) {
+        TIERS_MAP[String(r.ign).trim().toLowerCase()] = Number(r.tier);
+      }
+    });
+  }
+
   function loadTiersAndCareer() {
     return Promise.all([
       pubGet("/api/killrace/tiers"),
@@ -1194,7 +1267,9 @@
       }) : [];
       if (list.length) {
         TIERS = list;
+        rebuildTiersMap();
         TIERS_LOADED = true;
+        renderHero();
         renderMyTier();
         renderHomeTiers();
         renderHomeLeaderboard();
@@ -1203,7 +1278,9 @@
       }
       return loadFallbackDraftTiers().then(function (fb) {
         TIERS = fb;
+        rebuildTiersMap();
         TIERS_LOADED = true;
+        renderHero();
         renderMyTier();
         renderHomeTiers();
         renderHomeLeaderboard();
@@ -1313,7 +1390,15 @@
   loadAutoSession();
   loadBoardAndRecent();
   loadTiersAndCareer();
-  state.cdTimer = setInterval(tickCd, 1000);
+  if (typeof setInterval === "function") {
+    state.cdTimer = setInterval(tickCd, 1000);
+    state.pollTimer = setInterval(pollAutoSession, 15000);
+  }
+  if (document && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", function () {
+      if (!isPageHidden() && isAutoRecruiting(AUTO) && !AUTO_BUSY) loadAutoSession();
+    });
+  }
 })();
 </script>
 </body>

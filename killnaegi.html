@@ -284,6 +284,9 @@ footer a{color:var(--ink-dim);}
     <div class="auto-hero-acts" id="autoApplyActs">
       <button type="button" class="btn btn-lime" data-auto="login">디스코드로 로그인하고 1클릭 신청</button>
     </div>
+    <div id="autoThreadWrap" style="margin-top:8px;" hidden>
+      <a class="btn btn-ghost" id="autoThreadLink" href="#" target="_blank" rel="noopener noreferrer">💬 디코 모집글 보기 ↗</a>
+    </div>
     <p class="auto-hero-msg" id="autoApplyMsg" role="status" aria-live="polite"></p>
     <div class="auto-hero-guide" id="autoRegGuide" hidden>
       🐣 스팀 본계 등록이 필요해요 · 디스코드에서 <b>/등록계 스팀 &lt;본인스팀닉&gt;</b> 입력 또는 <a href="killrace/#account">내 계정에서 스팀 닉 연결</a> 후 다시 눌러 주세요.
@@ -729,7 +732,9 @@ function loadRun() {
 }
 
 /* ── 실시간 자율 킬내기 1클릭 신청 (/api/killrace/auto/session · 재입력 제로 · 구 8회 마감 오표시 차단) ── */
-var AUTO_SESSION = null, AUTO_ME_IGN = "", AUTO_BUSY = false, LEGACY_APPLY = null;
+var AUTO_SESSION = null, AUTO_ME_IGN = "", AUTO_BUSY = false, AUTO_IN_FLIGHT = null, AUTO_POLL_TIMER = null, LEGACY_APPLY = null;
+var AUTO_TIERS_MAP = {}, AUTO_TIERS_LOADED = false;
+var DISCORD_THREAD_URL_RE = /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}$/;
 var AUTO_ERR_KO = {
   not_clan_member: "GmI 클랜원만 참가 신청할 수 있어요.",
   hold_member_blocked: "보류 상태에서는 킬내기 참가가 제한돼요. 운영진에게 문의해 주세요.",
@@ -775,10 +780,48 @@ function autoApi(path, body) {
   }, function () { return { ok: false, status: 0, body: {}, code: "network" }; });
 }
 function toMsAuto(v) { if (typeof v === "number" && isFinite(v)) return v; var t = Date.parse(v); return isFinite(t) ? t : null; }
+function cleanAutoNick(v) {
+  var s = String(v == null ? "" : v).trim();
+  if (!s || /^\d{15,25}$/.test(s)) return "";
+  return s;
+}
 function safeAutoName(p) {
-  var v = p && (p.pubgName || p.ign || p.displayName || p.nick || p.name || "");
-  v = String(v).trim();
-  return (!v || /^\d{15,22}$/.test(v)) ? "참가자" : v;
+  var v = cleanAutoNick(p && (p.pubgName || p.ign || p.displayName || p.nick || p.name));
+  return v || "참가자";
+}
+function validDiscordThreadUrl(u) {
+  var s = String(u == null ? "" : u).trim();
+  return DISCORD_THREAD_URL_RE.test(s) ? s : "";
+}
+function fmtAutoTierVal(t) {
+  var n = Number(t);
+  if (t == null || t === "" || !isFinite(n) || n <= 0 || n > 9) return "";
+  return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
+}
+function resolveAutoEntryTier(p) {
+  var direct = fmtAutoTierVal(p && p.tier);
+  if (direct) return direct;
+  var steam = cleanAutoNick(p && (p.pubgName || p.ign));
+  if (!steam) return "";
+  var hit = AUTO_TIERS_MAP[steam.toLowerCase()];
+  return hit != null ? fmtAutoTierVal(hit) : "";
+}
+function formatAutoEntryLabel(p) {
+  var dc = cleanAutoNick(p && (p.discordName || p.discordNick || p.discord));
+  var steam = cleanAutoNick(p && (p.pubgName || p.ign));
+  if (dc && steam) {
+    return dc.toLowerCase() === steam.toLowerCase() ? steam : (dc + " (" + steam + ")");
+  }
+  if (dc) return dc;
+  if (steam) return steam;
+  return cleanAutoNick(p && (p.displayName || p.nick || p.name)) || "참가자";
+}
+function isAutoRecruiting(s) {
+  var st = s && s.status ? String(s.status).toLowerCase() : "";
+  return st === "open" || st === "recruiting" || st === "checkin" || st === "replenishing" || st === "checking_in";
+}
+function isPageHidden() {
+  return typeof document !== "undefined" && (document.hidden === true || document.visibilityState === "hidden");
 }
 function normAutoSession(raw) {
   if (!raw || typeof raw !== "object") return null;
@@ -792,6 +835,7 @@ function normAutoSession(raw) {
     startAt: toMsAuto(s.startAt != null ? s.startAt : s.start),
     endAt: toMsAuto(s.endAt != null ? s.endAt : s.end),
     nextOpenAt: toMsAuto(s.nextOpenAt != null ? s.nextOpenAt : raw.nextOpenAt != null ? raw.nextOpenAt : s.nextStartAt),
+    discordThreadUrl: validDiscordThreadUrl(s.discordThreadUrl || raw.discordThreadUrl),
     counts: s.counts || raw.counts || null,
     entries: parts,
     me: raw.me || s.me || raw.mySignup || s.mySignup || null
@@ -910,19 +954,34 @@ function renderAutoApply() {
   }
   if ($("autoApplyActs")) $("autoApplyActs").innerHTML = actsHtml;
 
-  // 실시간 자율 참가자가 있으면 명단 카드에 바로 표시
-  if (s && Array.isArray(s.entries) && s.entries.length) {
-    $("peopleSub").textContent = "실시간 자율 킬내기 · 확정 " + cnt.confirmed + "명" + (cnt.waiting ? " · 대타 " + cnt.waiting + "명" : "");
-    $("people").innerHTML = s.entries.map(function (p) {
-      var nm = safeAutoName(p);
-      var isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
-      var rawT = p.relativeTier != null ? p.relativeTier : p.tier;
-      var tNum = rawT != null && rawT !== "" && isFinite(Number(rawT)) ? Math.round(Number(rawT)) : null;
-      var tTxt = (p.isFirstParticipation === true || p.tierLabel === "첫참가" || rawT === "첫참가")
-        ? "첫참가"
-        : (tNum != null && tNum >= 1 && tNum <= 9 ? tNum + "T" : "");
-      return '<span class="person' + (isW ? " wait" : "") + '"><b>' + esc(nm) + "</b>" + (tTxt ? " " + esc(tTxt) : "") + (isW ? " · 대타" : "") + "</span>";
-    }).join("");
+  var threadWrap = $("autoThreadWrap"), threadLink = $("autoThreadLink");
+  if (threadWrap && threadLink) {
+    var tUrl = validDiscordThreadUrl(s && s.discordThreadUrl);
+    if (tUrl) {
+      threadLink.href = tUrl;
+      threadWrap.hidden = false;
+    } else {
+      threadWrap.hidden = true;
+      threadLink.href = "#";
+    }
+  }
+
+  // 실시간 자율 참가자 명단 카드 실시간 동기화 (취소로 0명이 된 경우도 즉시 비움)
+  if (s && Array.isArray(s.entries) && (s.entries.length || isOpen || isCheckin)) {
+    if (s.entries.length) {
+      $("peopleSub").textContent = "실시간 자율 킬내기 · 확정 " + cnt.confirmed + "명" + (cnt.waiting ? " · 대타 " + cnt.waiting + "명" : "");
+      $("people").innerHTML = s.entries.map(function (p) {
+        var nm = formatAutoEntryLabel(p);
+        var isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
+        var isFirstEntry = !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
+        var tVal = isFirstEntry ? "" : resolveAutoEntryTier(p);
+        var tTxt = tVal ? " · " + esc(tVal) + "T" : (isFirstEntry ? " · 첫참가" : "");
+        return '<span class="person' + (isW ? " wait" : "") + '"><b>' + esc(nm) + "</b>" + tTxt + (isW ? " · 대타" : "") + "</span>";
+      }).join("");
+    } else {
+      $("peopleSub").textContent = "실시간 자율 킬내기 · 아직 신청자가 없어요";
+      $("people").innerHTML = "";
+    }
   }
 }
 function handleAutoApplyClick(btn) {
@@ -969,17 +1028,40 @@ function handleAutoApplyClick(btn) {
     loadAutoSession();
   });
 }
+function loadAutoTiersOnce() {
+  if (AUTO_TIERS_LOADED) return Promise.resolve();
+  AUTO_TIERS_LOADED = true;
+  return fetch(GAPI + "/api/killrace/tiers", { cache: "no-store" })
+    .then(function (r) { return r && r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (j && Array.isArray(j.list)) {
+        j.list.forEach(function (r) {
+          if (r && r.ign && isFinite(Number(r.tier))) {
+            AUTO_TIERS_MAP[String(r.ign).trim().toLowerCase()] = Number(r.tier);
+          }
+        });
+        if (AUTO_SESSION) renderAutoApply();
+      }
+    }).catch(function () {});
+}
 function loadAutoSession() {
+  if (AUTO_IN_FLIGHT) return AUTO_IN_FLIGHT;
+  var done = function () { AUTO_IN_FLIGHT = null; };
   var jobs = [autoApi("/api/killrace/auto/session")];
   if (krToken()) jobs.push(autoApi("/api/killrace/me"));
-  return Promise.all(jobs).then(function (res) {
+  AUTO_IN_FLIGHT = Promise.all(jobs).then(function (res) {
     var sr = res[0], mr = res[1];
     if (sr && sr.ok && sr.body) AUTO_SESSION = normAutoSession(sr.body);
     if (mr && mr.ok && mr.body && mr.body.member && mr.body.member.ign) {
       AUTO_ME_IGN = String(mr.body.member.ign);
     }
     renderAutoApply();
-  });
+  }).then(done, done);
+  return AUTO_IN_FLIGHT;
+}
+function pollAutoSession() {
+  if (AUTO_BUSY || isPageHidden() || !isAutoRecruiting(AUTO_SESSION)) return;
+  loadAutoSession();
 }
 
 function load() {
@@ -1312,6 +1394,15 @@ function hostLoad() {
     if (b) handleAutoApplyClick(b);
   });
   loadAutoSession();
+  loadAutoTiersOnce();
+  if (typeof setInterval === "function") {
+    AUTO_POLL_TIMER = setInterval(pollAutoSession, 15000);
+  }
+  if (document && typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", function () {
+      if (!isPageHidden() && isAutoRecruiting(AUTO_SESSION) && !AUTO_BUSY) loadAutoSession();
+    });
+  }
   load(); loadRun();
 })();
 </script>
