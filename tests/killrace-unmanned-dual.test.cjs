@@ -33,7 +33,7 @@ function makeEl(id) {
   };
 }
 
-function createControllerHarness({ token = "test-jwt", onFetch }) {
+function createControllerHarness({ token = "test-jwt", onFetch, cdElements = [] }) {
   const els = new Map();
   [
     "unmannedSessionsMount",
@@ -65,8 +65,9 @@ function createControllerHarness({ token = "test-jwt", onFetch }) {
   const doc = {
     hidden: false,
     visibilityState: "visible",
-    getElementById: getEl,
+    getElementById: (id) => (els.has(id) ? els.get(id) : null),
     querySelector: () => null,
+    querySelectorAll: (sel) => (sel === "[data-ud-cd]" ? cdElements : []),
     addEventListener(type, fn) {
       if (!docListeners[type]) docListeners[type] = [];
       docListeners[type].push(fn);
@@ -122,23 +123,28 @@ function createControllerHarness({ token = "test-jwt", onFetch }) {
     (docListeners.input || []).forEach((fn) => fn({ target }));
   }
 
-  return { ctrl, getEl, clickAttr, inputAttr };
+  return { ctrl, getEl, ensureEl: (id) => getEl(id), clickAttr, inputAttr };
 }
 
-test("unmanned-dual.js passes node --check and killrace/index.html links dedicated CSS/JS with minimal diff", () => {
+test("unmanned-dual.js passes node --check and killrace/index.html links dedicated self-contained CSS/JS modules", () => {
   execFileSync(process.execPath, ["--check", DUAL_JS_PATH], { stdio: "pipe" });
   assert.ok(fs.existsSync(DUAL_CSS_PATH), "killrace/unmanned-dual.css should exist");
   const hubHtml = fs.readFileSync(HUB_HTML_PATH, "utf8");
-  assert.match(hubHtml, /href="unmanned-dual\.css"/);
-  assert.match(hubHtml, /src="unmanned-dual\.js"/);
+  assert.match(hubHtml, /<link\s+rel="stylesheet"\s+href="unmanned-dual\.css">/);
+  assert.match(hubHtml, /<script\s+src="unmanned-dual\.js"><\/script>/);
 
-  // Conflict-avoidance gate against Item #206 PR #147
-  const diffFiles = execFileSync("git", ["diff", "--name-only", "origin/main"], { cwd: ROOT, encoding: "utf8" })
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  for (const forbidden of ["killnaegi-app.html", "killnaegi-board.html", "killnaegi-tiers.html", "killnaegi.html", "killrace/prize.html"]) {
-    assert.equal(diffFiles.includes(forbidden), false, `${forbidden} must remain untouched to avoid conflicts`);
+  // Verify self-contained module exports (no git-diff dependency against origin/main)
+  for (const fn of [
+    "platformLabel",
+    "resolvePlatformTier",
+    "computeFormatPlan",
+    "pickCaptain",
+    "buildTeamPreviewModel",
+    "normalizeSessionsPayload",
+    "normalizeAccountsPayload",
+    "createController",
+  ]) {
+    assert.equal(typeof dual[fn], "function", `unmanned-dual.js must export ${fn}()`);
   }
 });
 
@@ -389,6 +395,8 @@ test("1-button join/cancel, inline 1-line Kakao nick modal -> auto-join, dual ac
   assert.match(prevHtml, /대기 식스맨 \(1명\)/);
   assert.match(prevHtml, /🟢 봇 확정/);
   assert.match(prevHtml, /🎭 벌칙 대상 팀: 사자팀/);
+  assert.match(prevHtml, /href="\.\.\/killnaegi-board\.html\?obs=1"/);
+  assert.equal(prevHtml.includes("killnaegi-app.html?obs=1"), false, "OBS link must point to killnaegi-board.html?obs=1");
   assert.equal(/상금|₩|\d+원/.test(prevHtml), false, "Preview card must never show prize/money/won copy");
 
   // 3. Click [오늘 참가] (Steam already registered) -> immediate POST /api/killrace/auto/join
@@ -415,7 +423,7 @@ test("1-button join/cancel, inline 1-line Kakao nick modal -> auto-join, dual ac
   assert.match(modalHtml, /GmI_academyMRI/);
 
   // Submit 1-line modal -> saves Kakao nick via POST /api/killrace/player-accounts AND auto-joins!
-  h.getEl("udQuickNickInput").value = "GmI_academyMRI";
+  h.ensureEl("udQuickNickInput").value = "GmI_academyMRI";
   h.clickAttr("data-ud-modal-submit", "1");
   await flushMicrotasks();
   assert.equal(posts.length, 4);
@@ -447,9 +455,122 @@ test("1-button join/cancel, inline 1-line Kakao nick modal -> auto-join, dual ac
   assert.match(homeKakaoHtml, /배치전\(임시 7T\)/);
   assert.match(homeKakaoHtml, /카배고수/);
 
-  // Search filter inside Kakao tab works
+  // Duplicate unplaced badge check: 신규클랜원 row should show 배치전(임시 7T) ONCE, not twice
+  const unplacedRowMatch = homeKakaoHtml.match(/<tr[^>]*>[\s\S]*?신규클랜원[\s\S]*?<\/tr>/);
+  assert.ok(unplacedRowMatch, "unplaced row should render");
+  assert.equal((unplacedRowMatch[0].match(/배치전/g) || []).length, 1, "unplaced row must not duplicate 배치전 badge");
+
+  // Search filter inside Kakao tab updates ONLY #udKakaoTbody-home & #udKakaoCount-home without rewriting mount.innerHTML
+  const tbodyEl = h.ensureEl("udKakaoTbody-home");
+  const countEl = h.ensureEl("udKakaoCount-home");
+  const snapshotBeforeSearch = h.getEl("homePlatformTabsMount").innerHTML;
   h.inputAttr("data-ud-ksearch", "home", "academyMRI");
-  const filteredKakaoHtml = h.getEl("homePlatformTabsMount").innerHTML;
-  assert.match(filteredKakaoHtml, /GmI_academyMRI/);
-  assert.equal(filteredKakaoHtml.includes("카배고수"), false);
+  assert.equal(h.getEl("homePlatformTabsMount").innerHTML, snapshotBeforeSearch, "search input must NOT rewrite mount.innerHTML (preserves focus & IME)");
+  assert.match(tbodyEl.innerHTML, /GmI_academyMRI/);
+  assert.equal(tbodyEl.innerHTML.includes("카배고수"), false);
+  assert.equal(countEl.textContent, "1명");
+});
+
+test("resilience: polling failure preserves sessions, account fetch failure avoids false nick modal, nested error.message surfaces, and safe countdown selector handles special IDs", async () => {
+  const now = Date.now();
+  let failSessions = false;
+  let failAccounts = true;
+  const specialSid = 'sess-"special"]';
+  const posts = [];
+
+  const cdEl = {
+    className: "",
+    innerHTML: "",
+    getAttribute: (k) => (k === "data-ud-cd" ? specialSid : null),
+  };
+
+  const h = createControllerHarness({
+    cdElements: [cdEl],
+    onFetch: async (url, opts = {}) => {
+      if (opts.method === "POST") {
+        const body = JSON.parse(opts.body || "{}");
+        posts.push({ url, body });
+        if (url.endsWith("/api/killrace/auto/join")) {
+          return {
+            ok: false,
+            status: 400,
+            json: async () => ({ error: { code: "hold_member", message: "보류 회원은 참가할 수 없어요." } }),
+          };
+        }
+        return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      }
+      if (url.includes("/api/killrace/player-accounts")) {
+        if (failAccounts) {
+          return { ok: false, status: 503, json: async () => ({ error: { message: "일시 오류" } }) };
+        }
+        return { ok: true, status: 200, json: async () => ({ steamNick: "GmI_Muri", kakaoNick: "" }) };
+      }
+      if (url.includes("/api/killrace/auto/sessions")) {
+        if (failSessions) {
+          return { ok: false, status: 500, json: async () => ({ error: { message: "server error" } }) };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            serverNow: now,
+            sessions: [
+              {
+                id: specialSid,
+                slot: "today",
+                title: "스팀 무인 회차",
+                platform: "steam",
+                status: "open",
+                startAt: now + 90 * 60000,
+                entries: [{ discordName: "신규유저", role: "confirmed" }],
+                teams: [
+                  {
+                    members: [
+                      { discordName: "신규유저" },
+                      { discordName: "팀원2", steamTier: 3 },
+                      { discordName: "팀원3", steamTier: 5 },
+                      { discordName: "팀원4", steamTier: 7 },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ list: [] }) };
+    },
+  });
+
+  await flushMicrotasks();
+
+  // 1. Account fetch failure keeps accountsLoaded=false -> clicking join calls /auto/join (does NOT falsely open nick modal)
+  assert.equal(h.ctrl.state.accountsLoaded, false);
+  h.clickAttr("data-ud-act", "join", { "data-ud-sid": specialSid, "data-ud-slot": "today", "data-ud-plat": "steam" });
+  await flushMicrotasks();
+  assert.equal(h.getEl("quickNickModalMount").innerHTML, "", "must not open nick modal when player-accounts failed");
+  assert.equal(posts.length, 1);
+  assert.match(posts[0].url, /\/api\/killrace\/auto\/join$/);
+  // Nested error.message surfaces in toast
+  assert.match(h.getEl("unmannedSessionsMount").innerHTML, /보류 회원은 참가할 수 없어요\./);
+
+  // 2. Duplicate unplaced badge check on roster chip and team preview member row
+  const sessHtml = h.getEl("unmannedSessionsMount").innerHTML;
+  const chipMatch = sessHtml.match(/<span class="ud-chip[^"]*">신규유저[\s\S]*?<\/span><\/span>/);
+  assert.ok(chipMatch, "roster chip should render");
+  assert.equal((chipMatch[0].match(/배치전/g) || []).length, 1, "roster chip must not duplicate 배치전");
+  const prevHtml = h.getEl("teamPreviewMount").innerHTML;
+  const memberMatch = prevHtml.match(/<li>[\s\S]*?신규유저[\s\S]*?<\/li>/);
+  assert.ok(memberMatch, "team preview member row should render");
+  assert.equal((memberMatch[0].match(/배치전/g) || []).length, 1, "team member row must not duplicate 배치전");
+
+  // 3. Background polling error preserves existing state.sessions and team preview
+  failSessions = true;
+  await h.ctrl.loadSessions();
+  assert.equal(h.ctrl.state.sessions.length, 1, "existing sessions must be preserved on poll failure");
+  assert.match(h.getEl("teamPreviewMount").innerHTML, /팀원2/, "team preview must not be wiped on poll failure");
+
+  // 4. Countdown ticker safely updates element with special-character session ID (no raw CSS selector crash)
+  assert.doesNotThrow(() => h.ctrl.tickSessionCountdowns());
+  assert.match(cdEl.innerHTML, /30분 전 마감/);
 });

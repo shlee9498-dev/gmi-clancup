@@ -665,7 +665,7 @@
           var meCls = p.isMe ? " me" : "";
           var provTag = ti.isProvisionalSteam
             ? '<span class="ud-prov-steam">임시·스팀</span>'
-            : (ti.isUnplaced ? '<span class="ud-prov-steam">배치전</span>' : "");
+            : "";
           return '<span class="ud-chip' + meCls + (isWait ? " wait" : "") + '">' +
             esc(nm) + ' · <span class="ut">' + esc(ti.shortLabel) + "</span>" + provTag + "</span>";
         };
@@ -720,8 +720,14 @@
     function tickSessionCountdowns() {
       if (!state.sessions.length) return;
       var nowMs = Date.now() + state.serverSkew;
+      var cdEls = doc.querySelectorAll ? doc.querySelectorAll("[data-ud-cd]") : [];
+      var byId = {};
+      for (var i = 0; i < cdEls.length; i++) {
+        var sidAttr = cdEls[i] && typeof cdEls[i].getAttribute === "function" ? cdEls[i].getAttribute("data-ud-cd") : null;
+        if (sidAttr != null) byId[String(sidAttr)] = cdEls[i];
+      }
       state.sessions.forEach(function (s) {
-        var el = doc.querySelector ? doc.querySelector('[data-ud-cd="' + s.id + '"]') : null;
+        var el = byId[String(s.id)] || null;
         if (!el || s.signupCloseAt == null) return;
         var remain = s.signupCloseAt - nowMs;
         var isClosed = (s.status === "closed" || s.status === "cancelled" || s.status === "finished" || s.status === "ended") || remain <= 0;
@@ -845,7 +851,7 @@
       mount.innerHTML = html;
     }
 
-    function buildKakaoTierTable(scope, activeFilter, query) {
+    function buildKakaoTierRows(scope, activeFilter, query) {
       var q = String(query || "").trim().toLowerCase();
       var rows = state.kakaoTiers.filter(function (r) {
         var ti = resolvePlatformTier(r, "kakao");
@@ -857,6 +863,35 @@
         return true;
       });
 
+      var myKLow = (state.accounts.kakaoNick || "").toLowerCase();
+      var mySLow = (state.accounts.steamNick || "").toLowerCase();
+      var isFull = scope === "full";
+      var bodyRows = rows.length ? rows.map(function (r) {
+        var ti = resolvePlatformTier(r, "kakao");
+        var nm = sanitizeDisplayNick(r);
+        var kNick = cleanNick(r.kakaoNick || r.ign);
+        var sNick = cleanNick(r.steamNick);
+        var isMe = !!(
+          (myKLow && kNick && kNick.toLowerCase() === myKLow) ||
+          (mySLow && sNick && sNick.toLowerCase() === mySLow)
+        );
+        var kGames = r.kakaoGames != null ? Number(r.kakaoGames) : (ti.isProvisionalSteam ? 0 : (r.games != null ? Number(r.games) : 0));
+        var subNick = kNick && kNick.toLowerCase() !== nm.toLowerCase() ? ('<span class="ud-subnick">' + esc(kNick) + "</span>") : "";
+        var badge = ti.isProvisionalSteam
+          ? '<span class="ud-prov-steam">임시 배치(스팀 티어)</span>'
+          : "";
+        return '<tr' + (isMe ? ' class="is-me"' : "") + '>' +
+          '<td><span class="tcell"><span class="tier-badge' + (!ti.isUnplaced ? (" t" + Math.round(ti.tierNum)) : " first") + '">' + esc(ti.label) + "</span></span></td>" +
+          '<td><b>' + esc(nm) + "</b>" + subNick + (isMe ? '<span class="me-tag">나</span>' : "") + badge + "</td>" +
+          '<td class="num-col">' + (kGames > 0 ? (kGames + "판") : "0판") + "</td>" +
+          (isFull ? '<td class="num-col">' + (r.killsPerGame != null && kGames > 0 ? Number(r.killsPerGame).toFixed(2) : "—") + '</td><td class="num-col">' + (r.avgDmg != null && kGames > 0 ? Math.round(Number(r.avgDmg)) : "—") + "</td>" : "") +
+        "</tr>";
+      }).join("") : '<tr><td colspan="' + (isFull ? 5 : 3) + '" class="muted" style="text-align:center;padding:18px;">조건에 맞는 카배 티어 데이터가 없어요</td></tr>';
+
+      return { bodyRows: bodyRows, count: rows.length };
+    }
+
+    function buildKakaoTierTable(scope, activeFilter, query) {
       var counts = { all: state.kakaoTiers.length, prov: 0, unplaced: 0 };
       state.kakaoTiers.forEach(function (r) {
         var ti = resolvePlatformTier(r, "kakao");
@@ -878,47 +913,42 @@
         pills.push('<button type="button" class="tier-pill" data-ud-kfilter="' + scope + '" data-ud-kval="unplaced" aria-pressed="' + String(activeFilter === "unplaced") + '">배치전 ' + counts.unplaced + "</button>");
       }
 
-      var myKLow = (state.accounts.kakaoNick || "").toLowerCase();
-      var mySLow = (state.accounts.steamNick || "").toLowerCase();
       var isFull = scope === "full";
-      var bodyRows = rows.length ? rows.map(function (r) {
-        var ti = resolvePlatformTier(r, "kakao");
-        var nm = sanitizeDisplayNick(r);
-        var kNick = cleanNick(r.kakaoNick || r.ign);
-        var sNick = cleanNick(r.steamNick);
-        var isMe = !!(
-          (myKLow && kNick && kNick.toLowerCase() === myKLow) ||
-          (mySLow && sNick && sNick.toLowerCase() === mySLow)
-        );
-        var kGames = r.kakaoGames != null ? Number(r.kakaoGames) : (ti.isProvisionalSteam ? 0 : (r.games != null ? Number(r.games) : 0));
-        var subNick = kNick && kNick.toLowerCase() !== nm.toLowerCase() ? ('<span class="ud-subnick">' + esc(kNick) + "</span>") : "";
-        var badge = ti.isProvisionalSteam
-          ? '<span class="ud-prov-steam">임시 배치(스팀 티어)</span>'
-          : (ti.isUnplaced ? '<span class="prov-tag">배치전(임시 7T)</span>' : "");
-        return '<tr' + (isMe ? ' class="is-me"' : "") + '>' +
-          '<td><span class="tcell"><span class="tier-badge' + (!ti.isUnplaced ? (" t" + Math.round(ti.tierNum)) : " first") + '">' + esc(ti.label) + "</span></span></td>" +
-          '<td><b>' + esc(nm) + "</b>" + subNick + (isMe ? '<span class="me-tag">나</span>' : "") + badge + "</td>" +
-          '<td class="num-col">' + (kGames > 0 ? (kGames + "판") : "0판") + "</td>" +
-          (isFull ? '<td class="num-col">' + (r.killsPerGame != null && kGames > 0 ? Number(r.killsPerGame).toFixed(2) : "—") + '</td><td class="num-col">' + (r.avgDmg != null && kGames > 0 ? Math.round(Number(r.avgDmg)) : "—") + "</td>" : "") +
-        "</tr>";
-      }).join("") : '<tr><td colspan="' + (isFull ? 5 : 3) + '" class="muted" style="text-align:center;padding:18px;">조건에 맞는 카배 티어 데이터가 없어요</td></tr>';
+      var res = buildKakaoTierRows(scope, activeFilter, query);
 
       return '<div class="ud-kakao-panel" id="udKakaoPanel-' + scope + '">' +
         '<div class="ud-kakao-note"><b>카배 전용 티어 (스팀 기록 미혼합)</b> · 카배 공식 기록이 없는 클랜원은 스팀 티어 기준 <b>임시 배치(스팀 티어)</b>로 표시되며, 카배 1회 🟢확정 완주 시 카배 전용 티어로 자동 전환돼요.</div>' +
-        '<div class="tier-pills" role="group" aria-label="카배 티어 필터">' + pills.join("") + "</div>" +
+        '<div class="tier-pills" id="udKakaoPills-' + scope + '" role="group" aria-label="카배 티어 필터">' + pills.join("") + "</div>" +
         '<div class="search-row">' +
-          '<input type="search" class="input" data-ud-ksearch="' + scope + '" maxlength="40" autocomplete="off" spellcheck="false" value="' + esc(query) + '" placeholder="카배 클랜원 닉네임 검색" aria-label="카배 클랜원 닉네임 검색">' +
-          '<span class="search-cnt">' + rows.length + "명</span>" +
+          '<input type="search" class="input" id="udKakaoSearch-' + scope + '" data-ud-ksearch="' + scope + '" maxlength="40" autocomplete="off" spellcheck="false" value="' + esc(query) + '" placeholder="카배 클랜원 닉네임 검색" aria-label="카배 클랜원 닉네임 검색">' +
+          '<span class="search-cnt" id="udKakaoCount-' + scope + '">' + res.count + "명</span>" +
         "</div>" +
         '<div class="tbl-wrap' + (isFull ? " tall" : "") + '">' +
           '<table class="roster-tbl">' +
             '<thead><tr><th scope="col">카배 티어</th><th scope="col">닉네임</th><th scope="col" class="num-col">카배 판</th>' +
               (isFull ? '<th scope="col" class="num-col">평킬</th><th scope="col" class="num-col">평딜</th>' : "") +
             "</tr></thead>" +
-            "<tbody>" + bodyRows + "</tbody>" +
+            '<tbody id="udKakaoTbody-' + scope + '">' + res.bodyRows + "</tbody>" +
           "</table>" +
         "</div>" +
       "</div>";
+    }
+
+    function updateKakaoTierResults(scope) {
+      var isHome = scope === "home";
+      var tbody = $("udKakaoTbody-" + scope);
+      var cntEl = $("udKakaoCount-" + scope);
+      if (!tbody) {
+        renderClanPlatformTiers(scope);
+        return;
+      }
+      var res = buildKakaoTierRows(
+        scope,
+        isHome ? state.kakaoHomeFilter : state.kakaoFullFilter,
+        isHome ? state.kakaoHomeQuery : state.kakaoFullQuery
+      );
+      tbody.innerHTML = res.bodyRows;
+      if (cntEl) cntEl.textContent = res.count + "명";
     }
 
     function toggleSteamTierEls(scope, hideSteam) {
@@ -995,7 +1025,7 @@
         var membersHtml = t.members.map(function (m) {
           var provBadge = m.tierInfo.isProvisionalSteam
             ? '<span class="ud-prov-steam">임시·스팀</span>'
-            : (m.tierInfo.isUnplaced ? '<span class="ud-prov-steam">배치전</span>' : "");
+            : "";
           var penBadge = m.zeroContribDeaths > 0
             ? '<span class="ud-pen-chip">기여0 사망 ' + m.deathPenaltyPts + "점</span>"
             : "";
@@ -1058,7 +1088,7 @@
         '<section class="card ud-preview-card" id="unmannedTeamPreviewCard" aria-labelledby="udPreviewHeading">' +
           '<div class="ud-preview-head">' +
             '<h2 class="card-h" id="udPreviewHeading">편성 결과 · 봇 확정 결과 &amp; 벌칙</h2>' +
-            '<a class="link-btn" href="../killnaegi-app.html?obs=1">📺 방송 경주화면 (?obs=1) →</a>' +
+            '<a class="link-btn" href="../killnaegi-board.html?obs=1">📺 방송 경주화면 (?obs=1) →</a>' +
           "</div>" +
           segHtml +
           '<div class="ud-preview-meta">' +
@@ -1135,16 +1165,26 @@
     }
 
     /* ── API 호출 ── */
+    function extractApiError(r, fallback) {
+      var msg = r && r.body && (
+        r.body.message ||
+        (r.body.error && (typeof r.body.error === "string" ? r.body.error : r.body.error.message))
+      );
+      return msg ? String(msg) : fallback;
+    }
+
     function loadSessions() {
-      var p = KR.token() ? KR.api("/api/killrace/auto/sessions").then(function (r) { return r && r.ok ? r.body : null; })
+      var p = KR.token()
+        ? KR.api("/api/killrace/auto/sessions").then(function (r) { return r && r.ok && r.body ? r.body : null; })
         : pubGet("/api/killrace/auto/sessions");
       return p.then(function (body) {
+        if (!body || typeof body !== "object") return;
         var norm = normalizeSessionsPayload(body);
         if (norm.serverNow) state.serverSkew = norm.serverNow - Date.now();
         state.sessions = norm.list;
         renderSessions();
         renderTeamPreview();
-      });
+      }).catch(function () {});
     }
 
     function loadAccounts() {
@@ -1158,24 +1198,26 @@
       return KR.api("/api/killrace/player-accounts").then(function (r) {
         if (r && r.ok && r.body) {
           state.accounts = normalizeAccountsPayload(r.body);
+          state.accountsLoaded = true;
+          renderDualAccounts();
+          renderSessions();
+          renderMyPlatformTier();
         }
-        state.accountsLoaded = true;
-        renderDualAccounts();
-        renderSessions();
-        renderMyPlatformTier();
-      });
+      }).catch(function () {});
     }
 
     function loadKakaoTiers() {
       return pubGet("/api/killrace/tiers?platform=kakao&season=current").then(function (body) {
-        var list = body && Array.isArray(body.list) ? body.list
-          : (body && Array.isArray(body.players) ? body.players : []);
+        if (!body || typeof body !== "object") return;
+        var list = Array.isArray(body.list) ? body.list
+          : (Array.isArray(body.players) ? body.players : null);
+        if (!list) return;
         state.kakaoTiers = list;
         state.kakaoTiersLoaded = true;
         renderMyPlatformTier();
         renderClanPlatformTiers("home");
         renderClanPlatformTiers("full");
-      });
+      }).catch(function () {});
     }
 
     function savePlayerAccount(platform, nick) {
@@ -1193,8 +1235,11 @@
           }
           if (plat === "kakao") state.accounts.kakaoNick = cleaned;
           else state.accounts.steamNick = cleaned;
+          state.accountsLoaded = true;
         }
         return r;
+      }).catch(function () {
+        return { ok: false, status: 0, body: {} };
       });
     }
 
@@ -1230,7 +1275,14 @@
           return;
         }
         state.toast = {
-          text: (r && r.body && r.body.message) || "참가 신청을 처리하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+          text: extractApiError(r, "참가 신청을 처리하지 못했어요. 잠시 뒤 다시 눌러 주세요."),
+          ok: false
+        };
+        renderSessions();
+      }).catch(function () {
+        state.busySessionId = null;
+        state.toast = {
+          text: "참가 신청을 처리하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
           ok: false
         };
         renderSessions();
@@ -1260,7 +1312,14 @@
           return loadSessions();
         }
         state.toast = {
-          text: (r && r.body && r.body.message) || "취소하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+          text: extractApiError(r, "취소하지 못했어요. 잠시 뒤 다시 시도해 주세요."),
+          ok: false
+        };
+        renderSessions();
+      }).catch(function () {
+        state.busySessionId = null;
+        state.toast = {
+          text: "취소하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
           ok: false
         };
         renderSessions();
@@ -1315,12 +1374,16 @@
             state.acctMsg[pKey] = "✅ " + platformLabel(pKey) + " 배그 닉네임이 저장됐어요.";
             state.acctMsg[pKey + "Ok"] = true;
           } else {
-            state.acctMsg[pKey] = (r && r.body && r.body.message) || "저장에 실패했어요. 닉네임을 다시 확인해 주세요.";
+            state.acctMsg[pKey] = extractApiError(r, "저장에 실패했어요. 닉네임을 다시 확인해 주세요.");
             state.acctMsg[pKey + "Ok"] = false;
           }
           renderDualAccounts();
           renderMyPlatformTier();
           renderSessions();
+        }).catch(function () {
+          state.acctMsg[pKey] = "저장에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
+          state.acctMsg[pKey + "Ok"] = false;
+          renderDualAccounts();
         });
         return;
       }
@@ -1382,7 +1445,7 @@
         savePlayerAccount(mPlat, nickVal).then(function (r) {
           if (!r || !r.ok) {
             state.modal.busy = false;
-            state.modal.err = (r && r.body && r.body.message) || "닉네임 등록에 실패했어요. 대소문자·언더바를 확인해 주세요.";
+            state.modal.err = extractApiError(r, "닉네임 등록에 실패했어요. 대소문자·언더바를 확인해 주세요.");
             renderQuickNickModal();
             return;
           }
@@ -1390,6 +1453,10 @@
           renderDualAccounts();
           renderMyPlatformTier();
           performJoin(mSid, mSlot, mPlat);
+        }).catch(function () {
+          state.modal.busy = false;
+          state.modal.err = "닉네임 등록에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
+          renderQuickNickModal();
         });
       }
     });
@@ -1400,10 +1467,10 @@
       var kSearch = t.getAttribute("data-ud-ksearch");
       if (kSearch === "home") {
         state.kakaoHomeQuery = t.value;
-        renderClanPlatformTiers("home");
+        updateKakaoTierResults("home");
       } else if (kSearch === "full") {
         state.kakaoFullQuery = t.value;
-        renderClanPlatformTiers("full");
+        updateKakaoTierResults("full");
       }
     });
 
@@ -1447,6 +1514,8 @@
       loadKakaoTiers: loadKakaoTiers,
       openQuickNickModal: openQuickNickModal,
       closeQuickNickModal: closeQuickNickModal,
+      tickSessionCountdowns: tickSessionCountdowns,
+      updateKakaoTierResults: updateKakaoTierResults,
       renderSessions: renderSessions,
       renderDualAccounts: renderDualAccounts,
       renderMyPlatformTier: renderMyPlatformTier,
