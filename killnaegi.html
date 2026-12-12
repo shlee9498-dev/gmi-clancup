@@ -185,28 +185,120 @@ footer a{color:var(--ink-dim);}
 .h-fee b{color:#8A6200;}
 .h-ok{color:var(--green);font-weight:600;margin-top:2px;}
 .h-line .h-meta,.h-none .h-meta{font-weight:400;}
+
+/* ── 자율 킬내기 1클릭 신청 + PC(>=960px) 와이드 2컬럼 / 모바일(<960px) 하단 고정바 ── */
+.top-hub-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.top-hub-links a{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #E5D4AE;color:#16211A;font-size:12.5px;font-weight:700;text-decoration:none;}
+.top-hub-links a:hover{background:#0F2B1C;border-color:#0F2B1C;color:#C6E266;}
+.auto-hero{background:#0F2B1C;color:#fff;border:1.5px solid #2F6342;border-radius:var(--r-lg);padding:18px;margin-bottom:14px;box-shadow:0 8px 22px rgba(15,43,28,.14);}
+.auto-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.auto-st-pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;}
+.auto-st-pill.open{background:#C6E266;color:#0F2B1C;}
+.auto-st-pill.checkin{background:#FEF3C7;color:#92400E;}
+.auto-st-pill.live{background:#D93829;color:#fff;}
+.auto-st-pill.idle{background:#17402A;border:1px solid #2F6342;color:#B3CBAF;}
+.auto-hero h2{font-size:20px;font-weight:800;margin-top:10px;color:#fff;}
+.auto-hero-sub{font-size:13.5px;color:#B3CBAF;margin-top:4px;}
+.auto-hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.auto-hero-pills span{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;background:#17402A;border:1px solid #2F6342;color:#EBF4E4;font-size:12px;font-weight:700;}
+.auto-hero-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.auto-hero-counts div{background:#17402A;border:1px solid #2F6342;border-radius:12px;padding:8px 10px;text-align:center;}
+.auto-hero-counts small{display:block;font-size:11.5px;color:#B3CBAF;}
+.auto-hero-counts b{display:block;font-family:var(--display);font-size:24px;color:#C6E266;line-height:1.15;}
+.auto-hero-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.auto-hero-acts .btn{flex:1 1 140px;min-height:46px;font-size:15px;}
+.btn-lime{background:#C6E266;color:#0F2B1C;}
+.btn-ghost{background:#17402A;color:#fff;border:1px solid #2F6342;}
+.btn-danger-soft{background:#FDECEA;color:#D93A2B;}
+.auto-hero-msg{font-size:13.5px;margin-top:10px;color:#EBF4E4;}
+.auto-hero-msg.ok{color:#C6E266;font-weight:700;}
+.auto-hero-msg.bad{color:#FCA5A5;font-weight:700;}
+.auto-hero-linked{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:3px 10px;border-radius:999px;background:rgba(198,226,102,.16);color:#C6E266;font-size:12.5px;font-weight:700;}
+.auto-hero-guide{margin-top:10px;padding:10px 12px;border-radius:12px;background:#17402A;border:1px solid #C6E266;font-size:13px;color:#EBF4E4;line-height:1.6;}
+.auto-hero-guide a{color:#C6E266;font-weight:700;}
+
+.kn-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;}
+.kn-col-left,.kn-col-right{min-width:0;}
+.mobile-nav{display:none;}
+@media(max-width:959px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom));}
+  .mobile-nav{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(22,33,26,.08);}
+  .mobile-nav-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);}
+  .mnav-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 4px;text-decoration:none;color:var(--ink-faint);font-size:11.5px;font-weight:700;}
+  .mnav-item .mi{font-size:18px;line-height:1.1;}
+  .mnav-item.on{color:#0F2B1C;}
+  .mnav-item.on::after{content:"";position:absolute;top:0;left:22%;right:22%;border-top:3px solid #0F2B1C;border-radius:0 0 4px 4px;}
+}
+@media(min-width:960px){
+  body{padding-bottom:0;}
+  .mobile-nav{display:none !important;}
+  .wrap{max-width:1280px;padding:0 24px;}
+  .kn-grid{grid-template-columns:minmax(420px,500px) minmax(0,1fr);gap:20px;}
+  .kn-col-left{position:sticky;top:16px;}
+}
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <div class="hero-top"><span class="kicker" id="kicker">솔로 신청</span><a href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">디스코드 ↗</a></div>
+    <div class="hero-top"><span class="kicker" id="kicker">자율 킬내기 · 1클릭 신청</span><a href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">디스코드 ↗</a></div>
     <h1>GmI 킬내기 <span class="sun" id="roundLabel"></span></h1>
     <div class="chips">
       <span class="chip" id="whenChip" hidden></span>
       <span class="chip" id="prizeChip" hidden></span>
       <span class="chip" id="deadlineChip" hidden></span>
     </div>
-    <div class="count" id="countLine">20명 선착순이에요</div>
+    <div class="count" id="countLine">일정을 불러오는 중이에요</div>
+    <nav class="top-hub-links" aria-label="킬내기 바로가기">
+      <a href="killrace/">🏠 킬내기 허브 (티어·상금·코인)</a>
+      <a href="killnaegi-app.html">⚡ 킬내기 앱</a>
+      <a href="killnaegi-board.html">📊 실시간 점수판</a>
+      <a href="killnaegi-tiers.html">🏆 1~9T 티어표</a>
+    </nav>
   </div>
 </header>
 
 <main class="wrap">
+<div class="kn-grid">
+<div class="kn-col-left">
+  <!-- ★ 실시간 자율 킬내기 1클릭 참가 신청 (/api/killrace/auto/session · 재입력 제로) -->
+  <section class="auto-hero" id="autoApplyCard" aria-labelledby="autoApplyTitle">
+    <div class="auto-hero-top">
+      <span class="auto-st-pill idle" id="autoApplySt">📅 일정 확인 중</span>
+      <span class="auto-st-pill idle" id="autoApplyCd" hidden></span>
+    </div>
+    <h2 id="autoApplyTitle">⚡ 자율 킬내기 1클릭 참가 신청</h2>
+    <p class="auto-hero-sub" id="autoApplyTime">실시간 모집 상태를 불러오는 중이에요</p>
+    <div class="auto-hero-pills">
+      <span>⏱ 2시간 하드 컷오프</span>
+      <span>4:4 / 4:4:4 자동 밸런스</span>
+      <span>닉네임 재입력 없음</span>
+    </div>
+    <div class="auto-hero-counts">
+      <div><small>확정 신청</small><b id="autoConf">0</b></div>
+      <div><small>체크인</small><b id="autoChk">0</b></div>
+      <div><small>대타 대기</small><b id="autoWait">0</b></div>
+    </div>
+    <div class="auto-hero-linked" id="autoLinkedBadge" hidden></div>
+    <div class="auto-hero-acts" id="autoApplyActs">
+      <button type="button" class="btn btn-lime" data-auto="login">디스코드로 로그인하고 1클릭 신청</button>
+    </div>
+    <p class="auto-hero-msg" id="autoApplyMsg" role="status" aria-live="polite"></p>
+    <div class="auto-hero-guide" id="autoRegGuide" hidden>
+      🐣 스팀 본계 등록이 필요해요 · 디스코드에서 <b>/등록계 스팀 &lt;본인스팀닉&gt;</b> 입력 또는 <a href="killrace/#account">내 계정에서 스팀 닉 연결</a> 후 다시 눌러 주세요.
+    </div>
+  </section>
 
-  <section class="card" id="apply" aria-labelledby="applyTitle">
-    <h2 class="card-h" id="applyTitle">솔로 신청</h2>
-    <p class="card-sub">혼자 신청해요. 스팀으로만 진행하고 팀은 마감 직후 <span data-t="close" data-post=" "></span>드래프트로 정해져요</p>
+  <section class="card" id="peopleCard" aria-labelledby="peopleTitle">
+    <h2 class="card-h" id="peopleTitle">신청한 사람</h2>
+    <p class="card-sub" id="peopleSub">불러오는 중이에요</p>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section class="card" id="apply" aria-labelledby="applyTitle" hidden>
+    <h2 class="card-h" id="applyTitle">드래프트 회차 솔로 신청</h2>
+    <p class="card-sub">공식 드래프트 회차가 열려 있을 때 사용하는 폼이에요. 한 번 적은 닉과 소개는 브라우저에 자동 저장돼요</p>
     <p class="lead-note">이미 신청했다면 아래 <a href="#mine">내 신청</a>에서 참가 구분과 선수 소개만 채우면 돼요</p>
 
     <form id="form" novalidate>
@@ -243,8 +335,8 @@ footer a{color:var(--ink-dim);}
     <div class="sponsor" id="sponsor"><div id="sponsorLine" hidden></div><div id="sponsorFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요</div><a class="sp-chip" id="sponsorChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener" hidden>스폰서 문의</a></div>
   </section>
 
-  <section class="card" id="mine" aria-labelledby="mineTitle">
-    <h2 class="card-h" id="mineTitle">내 신청</h2>
+  <section class="card" id="mine" aria-labelledby="mineTitle" hidden>
+    <h2 class="card-h" id="mineTitle">내 신청 (드래프트 회차)</h2>
     <p class="card-sub">이미 신청했다면 여기서 참가 구분과 선수 소개를 채워요</p>
     <form id="mineForm" novalidate>
       <div class="row2">
@@ -285,13 +377,8 @@ footer a{color:var(--ink-dim);}
     <div id="hostRows"></div>
     <button type="button" class="btn btn-soft" id="hostReload" style="margin-top:10px;">새로고침</button>
   </section>
-
-  <section class="card" aria-labelledby="peopleTitle">
-    <h2 class="card-h" id="peopleTitle">신청한 사람</h2>
-    <p class="card-sub" id="peopleSub">불러오는 중이에요</p>
-    <div class="people" id="people"></div>
-  </section>
-
+</div>
+<div class="kn-col-right">
   <section class="card" aria-labelledby="dayTitle">
     <h2 class="card-h" id="dayTitle">진행 순서</h2>
     <p class="card-sub">4인 스쿼드예요. 8명 이상 모이면 매일 자율로 4:4 · 4:4:4 · 4×K 팀 밸런싱으로 바로 열려요 (+ 공식 식스맨)</p>
@@ -369,12 +456,23 @@ footer a{color:var(--ink-dim);}
     <h2 class="card-h" id="resultTitle">지난 결과</h2>
     <p class="card-sub" style="margin-bottom:0;"><a href="killnaegi-board.html">점수판에서 회차를 골라 볼 수 있어요</a></p>
   </section>
+</div>
+</div>
 </main>
 
 <footer>
   <div>GmI 클랜 · 킬내기 <span id="footLabel"></span> · 2026 · 비영리 친목 대회</div>
-  <div style="margin-top:6px;"><a href="https://shlee9498-dev.github.io/gmi-clancup/">메인</a> · <a href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">디스코드</a></div>
+  <div style="margin-top:6px;"><a href="killrace/">킬내기 허브</a> · <a href="killnaegi-app.html">킬내기 앱</a> · <a href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">디스코드</a></div>
 </footer>
+
+<nav class="mobile-nav" aria-label="모바일 하단 메뉴">
+  <div class="mobile-nav-in">
+    <a class="mnav-item on" href="killrace/#home" aria-current="page"><span class="mi" aria-hidden="true">🏠</span><span>홈/신청</span></a>
+    <a class="mnav-item" href="killrace/#tiers"><span class="mi" aria-hidden="true">🏆</span><span>티어/리더보드</span></a>
+    <a class="mnav-item" href="killrace/prize.html"><span class="mi" aria-hidden="true">💰</span><span>상금/코인</span></a>
+    <a class="mnav-item" href="killrace/#account"><span class="mi" aria-hidden="true">⚙️</span><span>계정</span></a>
+  </div>
+</nav>
 
 <script>
 /* 킬내기 2회 솔로 신청 — mri-academy `killrace-apply.cjs`(/api/killrace/apply)로 보낸다.
@@ -540,6 +638,9 @@ function submit(e) {
   var miss = !body.kind ? "no_kind" : !body.discord ? "no_discord" : !body.ign || /\s/.test(body.ign) ? "no_ign" : introMiss(body.intro)
     || (NEED_ACCOUNT && !body.bank ? "no_bank" : NEED_ACCOUNT && body.accountNo.length < 8 ? "bad_account" : NEED_ACCOUNT && !body.holder ? "no_holder" : !body.agree ? "no_agree" : "");
   if (miss) { setMsg(ERR[miss], true); return; }
+  try {
+    localStorage.setItem("kn_profile_v1", JSON.stringify({ discord: body.discord, ign: body.ign, kind: body.kind, intro: body.intro }));
+  } catch (err) {}
   var btn = $("submitBtn");
   btn.disabled = true; btn.textContent = "보내는 중"; setMsg("");
   var retry = function (text) { btn.disabled = false; btn.textContent = "신청하기"; setMsg(text, true); };
@@ -625,8 +726,259 @@ function loadRun() {
   }).catch(function () {});
 }
 
+/* ── 실시간 자율 킬내기 1클릭 신청 (/api/killrace/auto/session · 재입력 제로 · 구 8회 마감 오표시 차단) ── */
+var AUTO_SESSION = null, AUTO_ME_IGN = "", AUTO_BUSY = false, LEGACY_APPLY = null;
+var AUTO_ERR_KO = {
+  not_clan_member: "GmI 클랜원만 참가 신청할 수 있어요.",
+  hold_member_blocked: "보류 상태에서는 킬내기 참가가 제한돼요. 운영진에게 문의해 주세요.",
+  no_registered_steam: "스팀 본계 등록이 필요해요. 디스코드 /등록계 또는 내 계정에서 스팀 닉을 연결해 주세요.",
+  duplicate_pubg_name: "이미 다른 계정으로 신청된 스팀 닉이에요.",
+  not_enough_players: "최소 8명 이상 모여야 시작할 수 있어요."
+};
+function krToken() { try { return localStorage.getItem("kr_token") || ""; } catch (e) { return ""; } }
+function krClearToken() { try { localStorage.removeItem("kr_token"); } catch (e) {} }
+(function takeOAuthToken() {
+  var h = location.hash || "";
+  if (h.indexOf("token=") < 0) return;
+  var q = new URLSearchParams(h.replace(/^#/, ""));
+  var tk = q.get("token"), nc = q.get("nonce");
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  var savedNonce = "";
+  try { savedNonce = sessionStorage.getItem("kr_nonce") || ""; } catch (e) {}
+  if (tk && nc && nc === savedNonce) {
+    try { localStorage.setItem("kr_token", tk); sessionStorage.removeItem("kr_nonce"); } catch (e) {}
+  }
+})();
+function startAutoLogin() {
+  var nonce = "", abc = "abcdefghijklmnopqrstuvwxyz0123456789", buf = new Uint8Array(24);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+  else for (var i = 0; i < 24; i++) buf[i] = Math.floor(Math.random() * 256);
+  for (var j = 0; j < 24; j++) nonce += abc[buf[j] % abc.length];
+  try { sessionStorage.setItem("kr_nonce", nonce); } catch (e) {}
+  var back = location.origin + location.pathname;
+  location.href = GAPI + "/api/auth/login?intent=killrace&nonce=" + nonce + "&return=" + encodeURIComponent(back);
+}
+function autoApi(path, body) {
+  var h = { "Content-Type": "application/json" };
+  var tk = krToken();
+  if (tk) h.Authorization = "Bearer " + tk;
+  var opt = { method: body != null ? "POST" : "GET", headers: h, cache: "no-store" };
+  if (body != null) opt.body = JSON.stringify(body);
+  return fetch(GAPI + path, opt).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (r.status === 401) krClearToken();
+      var code = j && (j.code || (typeof j.error === "string" ? j.error : j.error && j.error.code)) || null;
+      return { ok: r.ok, status: r.status, body: j || {}, code: code };
+    });
+  }, function () { return { ok: false, status: 0, body: {}, code: "network" }; });
+}
+function toMsAuto(v) { if (typeof v === "number" && isFinite(v)) return v; var t = Date.parse(v); return isFinite(t) ? t : null; }
+function safeAutoName(p) {
+  var v = p && (p.pubgName || p.ign || p.displayName || p.nick || p.name || "");
+  v = String(v).trim();
+  return (!v || /^\d{15,22}$/.test(v)) ? "참가자" : v;
+}
+function normAutoSession(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  var s = raw.session && typeof raw.session === "object" ? raw.session : raw;
+  if (!s || (!s.status && !s.id && !s.nextOpenAt && !raw.nextOpenAt && !s.startAt && !s.entries && !s.participants && !raw.entries)) return null;
+  var parts = Array.isArray(s.entries) ? s.entries : Array.isArray(raw.entries) ? raw.entries : Array.isArray(s.participants) ? s.participants : Array.isArray(raw.participants) ? raw.participants : [];
+  return {
+    id: s.id || s.sessionId || null,
+    title: s.title || s.name || s.label || "",
+    status: String(s.status || "scheduled").toLowerCase(),
+    startAt: toMsAuto(s.startAt != null ? s.startAt : s.start),
+    endAt: toMsAuto(s.endAt != null ? s.endAt : s.end),
+    nextOpenAt: toMsAuto(s.nextOpenAt != null ? s.nextOpenAt : raw.nextOpenAt != null ? raw.nextOpenAt : s.nextStartAt),
+    counts: s.counts || raw.counts || null,
+    entries: parts,
+    me: raw.me || s.me || raw.mySignup || s.mySignup || null
+  };
+}
+function autoCounts(s) {
+  if (!s) return { confirmed: 0, checkedIn: 0, waiting: 0 };
+  var c = s.counts;
+  if (c && (c.confirmed != null || c.checkedIn != null || c.waiting != null || c.waitlist != null || c.sixmanWait != null)) {
+    return {
+      confirmed: Number(c.confirmed) || 0,
+      checkedIn: Number(c.checkedIn != null ? c.checkedIn : c.checked_in) || 0,
+      waiting: Number(c.waitlist != null ? c.waitlist : c.sixmanWait != null ? c.sixmanWait : c.waiting != null ? c.waiting : c.sixman_wait != null ? c.sixman_wait : c.wait) || 0
+    };
+  }
+  var conf = 0, chk = 0, wait = 0;
+  (s.entries || []).forEach(function (p) {
+    var r = String(p.role || p.status || "confirmed").toLowerCase();
+    if (/^(sixman_wait|wait|waiting|sub)$/.test(r)) wait++; else conf++;
+    if (p.checkedIn || p.checked_in || p.status === "checked_in") chk++;
+  });
+  return { confirmed: conf, checkedIn: chk, waiting: wait };
+}
+function findMyAutoEntry(s) {
+  if (!s) return null;
+  if (s.me && typeof s.me === "object") {
+    if (s.me.signedUp === false) return null;
+    if (s.me.signedUp || s.me.role || s.me.status || s.me.checkedIn || s.me.checked_in) return s.me;
+  }
+  var low = AUTO_ME_IGN.toLowerCase();
+  var list = s.entries || [];
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    if (!p) continue;
+    if (p.isMe) return p;
+    if (low && safeAutoName(p).toLowerCase() === low) return p;
+  }
+  return null;
+}
+function fmtAutoKst(ms) {
+  var d = kst(ms);
+  return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "(" + WD[d.getUTCDay()] + ") " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+}
+function renderAutoApply() {
+  var s = AUTO_SESSION;
+  var st = s ? s.status : "scheduled";
+  var isOpen = st === "open" || st === "recruiting";
+  var isCheckin = st === "checkin" || st === "replenishing" || st === "checking_in";
+  var isLive = st === "live" || st === "running" || st === "active";
+  var canJoin = isOpen || isCheckin;
+  var stEl = $("autoApplySt");
+  if (stEl) {
+    stEl.className = "auto-st-pill " + (isOpen ? "open" : isCheckin ? "checkin" : isLive ? "live" : "idle");
+    stEl.textContent = isOpen ? "🟢 참가 모집 중" : isCheckin ? "⏰ 출석 체크인 중" : isLive ? "🔴 LIVE 진행 중" : "📅 다음 자율 킬내기 예정";
+  }
+  if ($("autoApplyTitle")) {
+    $("autoApplyTitle").textContent = (s && s.title) ? "⚡ " + s.title : "⚡ 자율 킬내기 1클릭 참가 신청";
+  }
+  var timeTxt = s && s.startAt && s.endAt ? fmtAutoKst(s.startAt) + " ~ " + pad(kst(s.endAt).getUTCHours()) + ":" + pad(kst(s.endAt).getUTCMinutes()) + " KST"
+    : s && s.startAt ? fmtAutoKst(s.startAt) + " KST 시작"
+    : s && s.nextOpenAt ? "다음 오픈 " + fmtAutoKst(s.nextOpenAt) + " KST"
+    : "8명 이상 모이면 매일 자율 오픈 (4:4 · 4:4:4 자동 밸런스)";
+  if ($("autoApplyTime")) $("autoApplyTime").textContent = timeTxt;
+
+  var cnt = autoCounts(s);
+  if ($("autoConf")) $("autoConf").textContent = String(cnt.confirmed);
+  if ($("autoChk")) $("autoChk").textContent = String(cnt.checkedIn);
+  if ($("autoWait")) $("autoWait").textContent = String(cnt.waiting);
+
+  // 상단 히어로 배너도 구 8회 마감(closed)으로 덮어쓰지 않고 실시간 자율 세션 기준으로 표시
+  var totalAuto = cnt.confirmed + cnt.waiting;
+  if ($("countLine")) {
+    if (isOpen || isCheckin) {
+      $("countLine").innerHTML = "실시간 <b>" + totalAuto + "명 신청 중</b> · 4:4 / 4:4:4 자동 밸런스 · 재입력 없이 1클릭 신청";
+    } else if (isLive) {
+      $("countLine").innerHTML = "지금 <b>킬내기 진행 중</b> · 실시간 점수판에서 확인해 주세요";
+    } else if (!LEGACY_APPLY || LEGACY_APPLY.closed) {
+      $("countLine").innerHTML = "8명 이상 모이면 매일 자율 오픈 · <b>2시간 하드 컷오프</b>";
+    }
+  }
+  if ($("deadlineChip") && (isOpen || isCheckin || isLive || !LEGACY_APPLY || LEGACY_APPLY.closed)) {
+    $("deadlineChip").hidden = false;
+    $("deadlineChip").innerHTML = isOpen ? "<b>🟢 모집 중</b>" : isCheckin ? "<b>⏰ 체크인 중</b>" : isLive ? "<b>🔴 진행 중</b>" : "<b>📅 자율 오픈 대기</b>";
+  }
+
+  var badgeEl = $("autoLinkedBadge");
+  if (badgeEl) {
+    if (krToken() && AUTO_ME_IGN) {
+      badgeEl.hidden = false;
+      badgeEl.textContent = "⚡ " + AUTO_ME_IGN + " 연동됨 · 재입력 없이 바로 신청/취소";
+    } else {
+      badgeEl.hidden = true;
+    }
+  }
+
+  var mine = findMyAutoEntry(s);
+  var actsHtml = "";
+  if (!krToken()) {
+    actsHtml = '<button type="button" class="btn btn-lime" data-auto="login">디스코드로 로그인하고 1클릭 신청</button>';
+  } else if (canJoin) {
+    if (!mine) {
+      actsHtml = '<button type="button" class="btn btn-lime" data-auto="signup" data-role="confirmed"' + (AUTO_BUSY ? " disabled" : "") + '>⚡ 1클릭 참가 신청</button>' +
+        '<button type="button" class="btn btn-ghost" data-auto="signup" data-role="sixman_wait"' + (AUTO_BUSY ? " disabled" : "") + '>🟡 대타 대기</button>';
+    } else {
+      var checked = !!(mine.checkedIn || mine.checked_in || mine.status === "checked_in");
+      actsHtml = checked
+        ? '<span class="btn btn-ghost" style="cursor:default;">✅ 출석 체크인 완료</span>'
+        : '<button type="button" class="btn btn-lime" data-auto="checkin"' + (AUTO_BUSY ? " disabled" : "") + '>✅ 출석 체크인</button>';
+      actsHtml += '<button type="button" class="btn btn-danger-soft" data-auto="cancel"' + (AUTO_BUSY ? " disabled" : "") + '>❌ 신청 취소</button>';
+    }
+  } else if (isLive) {
+    actsHtml = '<a class="btn btn-lime" href="killnaegi-board.html">📊 실시간 점수판 보기 →</a>';
+  } else {
+    actsHtml = '<a class="btn btn-lime" href="killnaegi-app.html">⚡ 자율 킬내기 방 열기 · 일정 보기 →</a>' +
+      '<a class="btn btn-ghost" href="killrace/">🏠 킬내기 허브</a>';
+  }
+  if ($("autoApplyActs")) $("autoApplyActs").innerHTML = actsHtml;
+
+  // 실시간 자율 참가자가 있으면 명단 카드에 바로 표시
+  if (s && Array.isArray(s.entries) && s.entries.length) {
+    $("peopleSub").textContent = "실시간 자율 킬내기 · 확정 " + cnt.confirmed + "명" + (cnt.waiting ? " · 대타 " + cnt.waiting + "명" : "");
+    $("people").innerHTML = s.entries.map(function (p) {
+      var nm = safeAutoName(p);
+      var isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
+      var tTxt = p.tier != null && isFinite(Number(p.tier)) ? Math.round(Number(p.tier)) + "T" : "";
+      return '<span class="person' + (isW ? " wait" : "") + '"><b>' + esc(nm) + "</b>" + (tTxt ? " " + esc(tTxt) : "") + (isW ? " · 대타" : "") + "</span>";
+    }).join("");
+  }
+}
+function handleAutoApplyClick(btn) {
+  var act = btn.getAttribute("data-auto");
+  if (act === "login") { startAutoLogin(); return; }
+  if (AUTO_BUSY) return;
+  if (!krToken()) { startAutoLogin(); return; }
+  var path = null, payload = { source: "app" }, okText = "완료됐어요";
+  if (AUTO_SESSION && AUTO_SESSION.id) payload.sessionId = AUTO_SESSION.id;
+  if (act === "signup") {
+    path = "/api/killrace/auto/signup";
+    payload.role = btn.getAttribute("data-role") || "confirmed";
+    okText = payload.role === "sixman_wait" ? "대타 대기 신청됐어요! (디스코드 동기화)" : "⚡ 1클릭 참가 신청됐어요! (디스코드 동기화)";
+  } else if (act === "checkin") {
+    path = "/api/killrace/auto/checkin";
+    okText = "✅ 출석 체크인 완료됐어요!";
+  } else if (act === "cancel") {
+    path = "/api/killrace/auto/cancel";
+    okText = "신청이 취소됐어요.";
+  }
+  if (!path) return;
+  AUTO_BUSY = true;
+  if ($("autoApplyMsg")) { $("autoApplyMsg").className = "auto-hero-msg"; $("autoApplyMsg").textContent = "디스코드와 동기화하는 중이에요..."; }
+  renderAutoApply();
+  autoApi(path, payload).then(function (r) {
+    AUTO_BUSY = false;
+    if (r.status === 401) {
+      AUTO_ME_IGN = "";
+      if ($("autoApplyMsg")) { $("autoApplyMsg").className = "auto-hero-msg bad"; $("autoApplyMsg").textContent = "로그인이 만료됐어요. 다시 로그인해 주세요."; }
+      renderAutoApply();
+      return;
+    }
+    if (!r.ok) {
+      if ($("autoRegGuide")) $("autoRegGuide").hidden = !(act === "signup" && r.code === "no_registered_steam");
+      if ($("autoApplyMsg")) {
+        $("autoApplyMsg").className = "auto-hero-msg bad";
+        $("autoApplyMsg").textContent = AUTO_ERR_KO[r.code] || (r.body && r.body.message) || "처리에 실패했어요. 잠시 뒤 다시 눌러 주세요.";
+      }
+      renderAutoApply();
+      return;
+    }
+    if ($("autoRegGuide")) $("autoRegGuide").hidden = true;
+    if ($("autoApplyMsg")) { $("autoApplyMsg").className = "auto-hero-msg ok"; $("autoApplyMsg").textContent = okText; }
+    loadAutoSession();
+  });
+}
+function loadAutoSession() {
+  var jobs = [autoApi("/api/killrace/auto/session")];
+  if (krToken()) jobs.push(autoApi("/api/killrace/me"));
+  return Promise.all(jobs).then(function (res) {
+    var sr = res[0], mr = res[1];
+    if (sr && sr.ok && sr.body) AUTO_SESSION = normAutoSession(sr.body);
+    if (mr && mr.ok && mr.body && mr.body.member && mr.body.member.ign) {
+      AUTO_ME_IGN = String(mr.body.member.ign);
+    }
+    renderAutoApply();
+  });
+}
+
 function load() {
   fetch(GAPI + "/api/killrace/apply").then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    LEGACY_APPLY = d;
     closed = !!d.closed;
     applyRound(d);
     if (NEED_ACCOUNT !== (d.needAccount !== false)) { NEED_ACCOUNT = d.needAccount !== false; applyAcct(); }
@@ -634,20 +986,29 @@ function load() {
     deposit = d.deposit && Number(d.deposit.external) > 0 ? Number(d.deposit.external) : null;
     payAccount = d.payInfo && d.payInfo.account ? d.payInfo.account : null;
     syncPayInfo();
-    $("countLine").innerHTML = closed ? "신청이 마감됐어요"
-      : d.count >= d.cap ? "정원 " + d.cap + "명이 찼어요 · 지금 신청하면 <b>대기 " + (d.waiting + 1) + "번</b>"
-      : "지금 <b>" + d.count + "</b> / " + d.cap + "명";
-    if (closed) {
-      $("deadlineChip").innerHTML = "<b>신청 마감</b>";
-      $("submitBtn").disabled = true; $("submitBtn").textContent = "신청 마감";
-    } else if (!$("submitBtn").disabled) {
+    // 구 드래프트 신청 폼은 실제로 열려 있을 때만 표시 — 닫힌 8회 때문에 거짓 "신청 마감"이 뜨지 않도록 차단!
+    var showLegacy = !closed;
+    if ($("apply")) $("apply").hidden = !showLegacy;
+    if ($("mine")) $("mine").hidden = !showLegacy;
+    if (showLegacy) {
+      $("countLine").innerHTML = d.count >= d.cap ? "정원 " + d.cap + "명이 찼어요 · 지금 신청하면 <b>대기 " + (d.waiting + 1) + "번</b>"
+        : "지금 <b>" + d.count + "</b> / " + d.cap + "명";
+      $("submitBtn").disabled = false;
       $("submitBtn").textContent = d.count >= d.cap ? "대기로 신청하기" : "신청하기";
     }
-    $("peopleSub").textContent = d.list.length ? "참가 " + d.count + "명" + (d.waiting ? " · 대기 " + d.waiting + "명" : "") : "아직 없어요. 첫 번째로 신청해 보세요";
-    $("people").innerHTML = d.list.map(function (x) {
-      return '<span class="person' + (x.waiting ? " wait" : "") + '"><b>' + esc(x.ign) + "</b> " + esc(x.tier) + (x.waiting ? " · 대기" : "") + "</span>";
-    }).join("");
-  }).catch(function () { $("peopleSub").textContent = "명단을 못 불러왔어요. 신청은 그대로 할 수 있어요"; });
+    if (!(AUTO_SESSION && Array.isArray(AUTO_SESSION.entries) && AUTO_SESSION.entries.length)) {
+      $("peopleSub").textContent = (d.list && d.list.length) ? "참가 " + d.count + "명" + (d.waiting ? " · 대기 " + d.waiting + "명" : "") : "아직 신청자가 없어요. 첫 번째로 1클릭 신청해 보세요";
+      $("people").innerHTML = (d.list || []).map(function (x) {
+        return '<span class="person' + (x.waiting ? " wait" : "") + '"><b>' + esc(x.ign) + "</b> " + esc(x.tier) + (x.waiting ? " · 대기" : "") + "</span>";
+      }).join("");
+    }
+    renderAutoApply();
+  }).catch(function () {
+    if (!(AUTO_SESSION && Array.isArray(AUTO_SESSION.entries) && AUTO_SESSION.entries.length)) {
+      $("peopleSub").textContent = "실시간 신청자 목록을 불러오는 중이에요";
+    }
+    renderAutoApply();
+  });
 }
 
 /* ── 내 신청 — 디스코드 닉 + 스팀 닉으로 불러와 소개만 저장한다(계좌는 다시 묻지도 그리지도 않는다) ── */
@@ -930,6 +1291,21 @@ function hostLoad() {
   $("lookupBtn").addEventListener("click", function () { lookup(true); });
   $("ign").addEventListener("input", function () { clearTimeout(lookupTimer); lookupTimer = setTimeout(function () { lookup(false); }, 900); });
   $("ign").addEventListener("change", function () { clearTimeout(lookupTimer); lookup(false); });
+  // 저장된 선택 프로필이 있으면 자동 복원 (매번 재입력 방지)
+  try {
+    var savedProf = JSON.parse(localStorage.getItem("kn_profile_v1") || "null");
+    if (savedProf && typeof savedProf === "object") {
+      if (savedProf.discord && !$("discord").value) $("discord").value = savedProf.discord;
+      if (savedProf.ign && !$("ign").value) $("ign").value = savedProf.ign;
+      if (savedProf.kind) { pick("n", "Kind", savedProf.kind); syncFee("n"); }
+      if (savedProf.intro) fillIntro("n", savedProf.intro);
+    }
+  } catch (e) {}
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-auto]") : null;
+    if (b) handleAutoApplyClick(b);
+  });
+  loadAutoSession();
   load(); loadRun();
 })();
 </script>

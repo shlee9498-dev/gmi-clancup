@@ -604,7 +604,64 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 .tier-strip-item b{font-size:12.5px;font-weight:800;line-height:1.2;color:#F4F7FB;}
 .tier-strip-item small{font-size:11px;font-weight:600;color:#94A3B8;line-height:1.1;}
 .tier-strip-cta{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:12px;border-radius:var(--r-btn);background:var(--band);color:var(--acc);font-size:14px;font-weight:700;text-decoration:none;}
-@media (min-width:900px){ .wrap{max-width:640px;} .tabbar .in{max-width:640px;} }
+
+/* ── 허브 네비게이션 · 홈 내 티어 · 클랜원 티어표 · PC(>=960px) 와이드 대시보드 / 모바일(<960px) 하단 고정바 ── */
+.hub-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:7px 12px;border-radius:12px;background:var(--band-cell);border:1px solid var(--band-line);}
+.hub-nav-bar a{display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-size:13px;font-weight:700;text-decoration:none;}
+.hub-nav-bar a:hover{text-decoration:underline;}
+.hub-nav-bar .hub-sub{font-size:12px;color:var(--band-label);white-space:nowrap;}
+.pc-topnav{display:none;align-items:center;gap:4px;}
+.pc-topnav a{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:999px;color:var(--band-label);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap;}
+.pc-topnav a:hover{color:#fff;background:var(--band-cell);}
+.pc-topnav a[aria-current="page"]{background:var(--acc);color:var(--band);}
+.pc-topnav a.hub-pill{background:var(--band-cell);border:1px solid var(--band-line);color:var(--acc);}
+
+.home-pc-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;}
+.home-col-left,.home-col-right{min-width:0;}
+.home-right-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;}
+.home-right-grid > .card{margin-bottom:0;min-width:0;}
+
+.hmt-row{display:flex;align-items:center;gap:12px;margin-top:8px;}
+.hmt-emb{flex:0 0 auto;width:54px;height:54px;border-radius:14px;background:var(--band);border:1px solid var(--band-line);display:flex;align-items:center;justify-content:center;color:var(--acc);font-family:var(--display);font-weight:800;font-size:22px;}
+.hmt-emb img{width:44px;height:44px;object-fit:contain;display:block;}
+.hmt-info{flex:1 1 auto;min-width:0;}
+.hmt-info b{display:block;font-size:16.5px;font-weight:800;color:var(--ink);}
+.hmt-info span{display:block;font-size:13px;color:var(--mute);margin-top:2px;}
+.hmt-quota{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--acc-soft);color:var(--band);font-size:12.5px;font-weight:700;}
+
+.htier-pills{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin:8px 0;scrollbar-width:none;}
+.htier-pills::-webkit-scrollbar{display:none;}
+.htier-pill{flex:0 0 auto;min-height:34px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--body);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.htier-pill[aria-pressed="true"]{background:var(--band);border-color:var(--band);color:var(--acc);}
+.htier-search-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.htier-search{flex:1 1 auto;min-width:0;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--ink);}
+.htier-cnt{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--mute);}
+.htier-wrap{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;}
+.htier-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;}
+.htier-tbl thead th{position:sticky;top:0;z-index:1;background:var(--bg);color:var(--mute);font-size:11.5px;font-weight:700;text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);}
+.htier-tbl tbody td{padding:7px 10px;border-top:1px solid #E8F1DF;}
+.htier-tbl tbody tr:first-child td{border-top:0;}
+.htier-tbl tbody tr.is-me{background:var(--acc-soft);}
+.htier-tbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:var(--band);color:var(--acc);font-family:var(--display);font-weight:800;font-size:12px;}
+
+@media (max-width:959px){
+  .tabbar{display:block;}
+  body{padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom) + 12px);}
+}
+@media (min-width:960px){
+  body{padding-bottom:28px;}
+  .tabbar{display:none !important;}
+  .wrap{max-width:1320px;padding-left:24px;padding-right:24px;}
+  .pc-topnav{display:inline-flex;}
+  .hub-nav-bar{display:none;}
+  .home-pc-grid{grid-template-columns:minmax(400px,460px) minmax(0,1fr);gap:18px;}
+  .home-col-left{position:sticky;top:14px;}
+  .home-right-grid{gap:16px;}
+  .htier-wrap{max-height:420px;}
+}
+@media (min-width:1240px){
+  .home-right-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,0.9fr);}
+}
 </style>
 </head>
 <body>
@@ -614,12 +671,24 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   <div class="band"><div class="wrap">
     <div class="b-top">
       <a class="logo" href="#home" aria-label="GmI 킬내기"><span aria-hidden="true">Gm<b class="ii">I</b></span> <span>킬내기</span></a>
+      <nav class="pc-topnav" aria-label="데스크톱 메뉴">
+        <a href="#home" data-tab="home">홈·신청</a>
+        <a href="#board" data-tab="board">점수판</a>
+        <a href="#me" data-tab="me">내 기록</a>
+        <a href="#gift" data-tab="gift">선물함</a>
+        <a href="#rule" data-tab="rule">룰·티어</a>
+        <a class="hub-pill" href="killrace/">💰 내 상금 · 기프티콘 · 코인 허브</a>
+      </nav>
       <span class="b-right">
         <button type="button" class="bgm" id="bgm" aria-pressed="false" aria-label="배경음악 켜기" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
         </button>
-        <a class="who plain" id="who" href="killrace/">연결하기</a>
+        <a class="who plain" id="who" href="killrace/#account">연결하기</a>
       </span>
+    </div>
+    <div class="hub-nav-bar" id="hubNavBar">
+      <a href="killrace/">💰 내 상금 · 기프티콘 · 코인 허브 →</a>
+      <span class="hub-sub">티어·1클릭 신청</span>
     </div>
     <!-- 내 티어 · 순위 한 줄 — 로그인했을 때만 · 누르면 내 기록 -->
     <a class="rankchip" id="rankChip" href="#me" hidden></a>
@@ -647,62 +716,96 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         <div class="cell"><small>드래프트</small><b class="txt">마감 직후</b></div>
       </div>
       <a class="cta" id="applyBtn" href="killnaegi.html">솔로로 신청하기 →</a>
-      <div class="idle" id="nextIdle" hidden><b>다음 회차 준비 중이에요</b><span>공지 채널에서 알려 드릴게요</span></div>
+      <div class="idle" id="nextIdle" hidden><b>다음 회차 준비 중이에요</b><span>아래 자율 킬내기에서 1클릭 신청할 수 있어요</span></div>
     </div>
     <div class="fail" id="nextFail" hidden><span>다음 회차를 불러오지 못했어요 · <a href="killnaegi.html">신청 페이지</a></span><button type="button" class="retry" data-retry="next">다시 시도</button></div>
   </div></div>
 
   <main class="wrap">
-    <section class="card auto-card" id="autoCard" aria-labelledby="autoTitle">
-      <div class="auto-top">
-        <h2 class="card-h" id="autoTitle">⚡ 무인 킬내기</h2>
-        <span class="auto-st idle" id="autoSt">확인 중</span>
+    <div class="home-pc-grid">
+      <!-- ① 일정·참가 신청 → ② 내 티어 (PC 좌측 고정 · 모바일 최상단) -->
+      <div class="home-col-left">
+        <section class="card auto-card" id="autoCard" aria-labelledby="autoTitle">
+          <div class="auto-top">
+            <h2 class="card-h" id="autoTitle">⚡ 무인 킬내기 · 일정 &amp; 1클릭 신청</h2>
+            <span class="auto-st idle" id="autoSt">확인 중</span>
+          </div>
+          <div id="autoBody"><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
+        </section>
+
+        <section class="card" id="homeMyTierCard" aria-labelledby="homeMyTierTitle">
+          <div class="card-h"><span id="homeMyTierTitle">내 티어 &amp; 할당 점수</span><a class="more" href="#me" style="min-height:32px;font-size:13px;">내 기록 →</a></div>
+          <div id="homeMyTierBody"><p class="note" style="margin-top:6px;">내 티어를 불러오는 중이에요</p></div>
+        </section>
+
+        <div class="card" id="liveCard" hidden>
+          <h2 class="card-h"><span id="liveTitle">지금 점수판</span><span class="tag-live" id="liveTag">LIVE</span></h2>
+          <p class="card-sub" id="liveSub"></p>
+          <ol class="list" id="liveList"></ol>
+          <a class="more" href="#board">점수판 전체 보기 →</a>
+        </div>
       </div>
-      <div id="autoBody"><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
-    </section>
-    <a class="card tier-showcase" id="tierShowcase" href="killnaegi-tiers.html">
-      <span class="tier-embs" aria-hidden="true">
-        <img class="side" src="assets/tiers/t2.webp" alt="" width="28" height="28">
-        <img class="center" src="assets/tiers/t1.webp" alt="" width="38" height="38">
-        <img class="side" src="assets/tiers/t3.webp" alt="" width="28" height="28">
-      </span>
-      <span class="tier-sc-txt">
-        <b>🏆 공식 1~9티어 분배표 &amp; 내 티어 카드</b>
-        <span>챌린저~브론즈 승급 컷라인 · 내 티어 카드 PNG 저장</span>
-      </span>
-      <svg class="tier-sc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
-    <a class="card banner" id="voteBanner" href="#vote" hidden>
-      <span><b>매점 투표 중이에요</b><span id="voteBannerSub">매점에 뭐가 들어오면 좋을지 골라 주세요</span></span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
-    <div class="card" id="liveCard" hidden>
-      <h2 class="card-h"><span id="liveTitle">지금 점수판</span><span class="tag-live" id="liveTag">LIVE</span></h2>
-      <p class="card-sub" id="liveSub"></p>
-      <ol class="list" id="liveList"></ol>
-      <a class="more" href="#board">점수판 전체 보기 →</a>
-    </div>
-    <div class="card" id="lastCard">
-      <h2 class="card-h" id="lastTitle">지난 회차 결과</h2>
-      <div id="lastLoad" aria-busy="true"><span class="sk sk-l"></span><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
-      <ol class="list" id="lastList" hidden></ol>
-      <a class="more" id="lastMore" href="#board" hidden>판별 점수 보기 →</a>
-      <div class="fail" id="lastFail" hidden><span>지난 회차를 불러오지 못했어요</span><button type="button" class="retry" data-retry="last">다시 시도</button></div>
-    </div>
-    <div class="card" id="topCard">
-      <h2 class="card-h">개인 순위 TOP 10</h2>
-      <p class="card-sub" id="topSub">판당 킬 · 판당 딜을 반씩 섞어 매겨요</p>
-      <div id="topLoad" aria-busy="true"><span class="sk sk-l"></span><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
-      <ol class="list" id="topList" hidden></ol>
-      <button type="button" class="lb-more" id="topMore" hidden aria-expanded="false">6~10위 보기</button>
-      <p class="lb-note" id="topNote" hidden>상금은 없고 이름표만 달려요 · 배그 시즌마다 새로 시작해요</p>
-      <div class="fail" id="topFail" hidden><span>순위를 불러오지 못했어요</span><button type="button" class="retry" data-retry="top">다시 시도</button></div>
-    </div>
-    <!-- 무상금·자율 회차 기본 표기 — 서버에 prize 또는 sponsor가 등록된 회차일 때만 상금/스폰서 줄 노출 -->
-    <div class="spon" id="spon">
-      <p id="sponName" hidden></p>
-      <p id="sponFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요</p>
-      <a class="spon-chip" id="sponChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener" hidden>스폰서 문의</a>
+
+      <!-- ③ 우리 클랜원 티어표 & 요즘 리더보드 (PC 우측 와이드 · 모바일 바로 이어짐) -->
+      <div class="home-col-right">
+        <div class="home-right-grid">
+          <section class="card" id="homeClanTiersCard" aria-labelledby="homeClanTiersTitle">
+            <div class="card-h"><span id="homeClanTiersTitle">우리 클랜원 티어표</span><a class="more" href="#tier" style="min-height:32px;font-size:13px;">전체 보기 →</a></div>
+            <p class="card-sub">1~9티어 필터 · 클랜원 닉네임 검색</p>
+            <div class="htier-pills" id="homeTierPills" role="group" aria-label="클랜원 티어 필터"></div>
+            <div class="htier-search-row">
+              <input type="search" class="htier-search" id="homeTierSearch" maxlength="40" autocomplete="off" spellcheck="false" placeholder="클랜원 닉네임 검색" aria-label="클랜원 닉네임 검색">
+              <span class="htier-cnt" id="homeTierCnt"></span>
+            </div>
+            <div class="htier-wrap" tabindex="0" role="region" aria-labelledby="homeClanTiersTitle">
+              <table class="htier-tbl">
+                <thead><tr><th scope="col">티어</th><th scope="col">닉네임</th><th scope="col" style="text-align:right;">공식 판</th></tr></thead>
+                <tbody id="homeTierBody"><tr><td colspan="3" class="note" style="text-align:center;padding:14px;">티어표를 불러오는 중이에요</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="card" id="topCard">
+            <h2 class="card-h">개인 순위 TOP 10</h2>
+            <p class="card-sub" id="topSub">판당 킬 · 판당 딜을 반씩 섞어 매겨요</p>
+            <div id="topLoad" aria-busy="true"><span class="sk sk-l"></span><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
+            <ol class="list" id="topList" hidden></ol>
+            <button type="button" class="lb-more" id="topMore" hidden aria-expanded="false">6~10위 보기</button>
+            <p class="lb-note" id="topNote" hidden>상금은 없고 이름표만 달려요 · 배그 시즌마다 새로 시작해요</p>
+            <div class="fail" id="topFail" hidden><span>순위를 불러오지 못했어요</span><button type="button" class="retry" data-retry="top">다시 시도</button></div>
+          </div>
+        </div>
+
+        <div class="card" id="lastCard" style="margin-top:12px;">
+          <h2 class="card-h" id="lastTitle">지난 회차 결과</h2>
+          <div id="lastLoad" aria-busy="true"><span class="sk sk-l"></span><span class="sk sk-l"></span><span class="sk sk-l s"></span></div>
+          <ol class="list" id="lastList" hidden></ol>
+          <a class="more" id="lastMore" href="#board" hidden>판별 점수 보기 →</a>
+          <div class="fail" id="lastFail" hidden><span>지난 회차를 불러오지 못했어요</span><button type="button" class="retry" data-retry="last">다시 시도</button></div>
+        </div>
+        <a class="card tier-showcase" id="tierShowcase" href="killnaegi-tiers.html">
+          <span class="tier-embs" aria-hidden="true">
+            <img class="side" src="assets/tiers/t2.webp" alt="" width="28" height="28">
+            <img class="center" src="assets/tiers/t1.webp" alt="" width="38" height="38">
+            <img class="side" src="assets/tiers/t3.webp" alt="" width="28" height="28">
+          </span>
+          <span class="tier-sc-txt">
+            <b>🏆 공식 1~9티어 분배표 &amp; 내 티어 카드</b>
+            <span>챌린저~브론즈 승급 컷라인 · 내 티어 카드 PNG 저장</span>
+          </span>
+          <svg class="tier-sc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <a class="card banner" id="voteBanner" href="#vote" hidden>
+          <span><b>매점 투표 중이에요</b><span id="voteBannerSub">매점에 뭐가 들어오면 좋을지 골라 주세요</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+        <!-- 무상금·자율 회차 기본 표기 — 서버에 prize 또는 sponsor가 등록된 회차일 때만 상금/스폰서 줄 노출 -->
+        <div class="spon" id="spon">
+          <p id="sponName" hidden></p>
+          <p id="sponFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요</p>
+          <a class="spon-chip" id="sponChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener" hidden>스폰서 문의</a>
+        </div>
+      </div>
     </div>
   </main>
 </section>
@@ -1093,8 +1196,85 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     try { p = fn(); } catch (e) { p = Promise.reject(e); }
     Promise.resolve(p).then(function () { busy[k] = false; }, function (e) { busy[k] = false; bug(e); });
   }
+  var HOME_TIER_FILTER = "all", HOME_TIER_QUERY = "", HOME_STANDING = null;
+  var TIER_NAME_KO = { 1: "챌린저", 2: "그랜드마스터", 3: "마스터", 4: "다이아몬드", 5: "에메랄드", 6: "플래티넘", 7: "골드", 8: "실버", 9: "브론즈" };
+  function renderHomeMyTier() {
+    var box = $("homeMyTierBody");
+    if (!box) return;
+    if (!token()) {
+      box.innerHTML = '<div class="hmt-row"><div class="hmt-emb">?</div><div class="hmt-info"><b>디스코드 로그인하고 내 티어 확인</b><span>로그인하면 내 1~9티어와 할당 점수, 1클릭 신청이 연동돼요</span><div style="margin-top:8px;"><button type="button" class="btn dark" style="min-height:38px;font-size:13.5px;" data-auto="login">디스코드로 로그인</button></div></div></div>';
+      return;
+    }
+    var ign = ME_IGN || (HOME_STANDING && HOME_STANDING.ign) || (AUTO && AUTO.me && (AUTO.me.pubgName || AUTO.me.ign)) || "";
+    if (!ign) {
+      box.innerHTML = '<div class="hmt-row"><div class="hmt-emb">T</div><div class="hmt-info"><b>스팀 닉을 연결해 주세요</b><span>닉을 연결하면 내 1~9티어와 할당 점수가 바로 표시돼요</span><div style="margin-top:8px;"><a class="btn dark" style="min-height:38px;font-size:13.5px;" href="killrace/#account">⚙️ 스팀 닉 연결 →</a></div></div></div>';
+      return;
+    }
+    var low = String(ign).toLowerCase();
+    var tr = (TIERS || []).filter(function (x) { return String(x.ign || "").toLowerCase() === low; })[0] || null;
+    var rawT = HOME_STANDING && HOME_STANDING.tier && HOME_STANDING.tier.tier != null ? HOME_STANDING.tier.tier : (tr ? tr.tier : null);
+    var tNum = rawT != null && isFinite(Number(rawT)) ? Math.min(9, Math.max(1, Math.round(Number(rawT)))) : null;
+    var quotaTxt = "";
+    if (AUTO && Array.isArray(AUTO.teams)) {
+      AUTO.teams.forEach(function (tm) {
+        (tm.members || tm.players || []).forEach(function (m) {
+          if (!quotaTxt && safeName(m).toLowerCase() === low) quotaTxt = playerQuotaText(m);
+        });
+      });
+    }
+    var lbInfo = HOME_STANDING && HOME_STANDING.leaderboard;
+    var rkTxt = lbInfo && lbInfo.rank ? " · 리더보드 " + lbInfo.rank + "위" : "";
+    var embHtml = tNum ? '<img src="assets/tiers/t' + tNum + '.webp" alt="' + tNum + '티어" width="44" height="44">' : "?";
+    box.innerHTML = '<div class="hmt-row"><div class="hmt-emb">' + embHtml + '</div><div class="hmt-info">' +
+      '<b>' + esc(ign) + (tNum ? " · " + tNum + "T " + esc(TIER_NAME_KO[tNum] || "") : " · 티어 측정 중") + '</b>' +
+      '<span>' + esc((tr && tr.rank ? "클랜 내 " + tr.rank + "위" : "공식 1~9티어 기준") + rkTxt) + '</span>' +
+      '<span class="hmt-quota">🎯 ' + esc(quotaTxt || "할당 점수 · 팀 배정 시 자동 산출") + '</span></div></div>';
+  }
+  function renderHomeClanTiers() {
+    var pillsEl = $("homeTierPills"), bodyEl = $("homeTierBody"), cntEl = $("homeTierCnt");
+    if (!pillsEl || !bodyEl) return;
+    var list = TIERS || [];
+    var counts = { all: list.length };
+    list.forEach(function (r) { var t = Math.round(Number(r.tier)); if (t >= 1 && t <= 9) counts[t] = (counts[t] || 0) + 1; });
+    var pills = ['<button type="button" class="htier-pill" data-htier="all" aria-pressed="' + String(HOME_TIER_FILTER === "all") + '">전체 ' + counts.all + "</button>"];
+    for (var t = 1; t <= 9; t++) {
+      pills.push('<button type="button" class="htier-pill" data-htier="' + t + '" aria-pressed="' + String(String(HOME_TIER_FILTER) === String(t)) + '">' + t + "T " + (counts[t] || 0) + "</button>");
+    }
+    pillsEl.innerHTML = pills.join("");
+    var q = String(HOME_TIER_QUERY || "").trim().toLowerCase();
+    var filtered = list.filter(function (r) {
+      var tn = Math.round(Number(r.tier));
+      if (HOME_TIER_FILTER !== "all" && String(tn) !== String(HOME_TIER_FILTER)) return false;
+      if (q && String(r.ign || "").toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) { return (Number(a.tier) || 99) - (Number(b.tier) || 99) || (Number(a.rank) || 999) - (Number(b.rank) || 999); });
+    if (cntEl) cntEl.textContent = filtered.length + "명";
+    if (!filtered.length) {
+      bodyEl.innerHTML = '<tr><td colspan="3" class="note" style="text-align:center;padding:14px;">' + (list.length ? "검색 조건에 맞는 클랜원이 없어요" : "클랜원 티어표를 불러오는 중이에요") + "</td></tr>";
+      return;
+    }
+    var gamesMap = {};
+    var cOff = CAREER_CACHE.official;
+    if (cOff && Array.isArray(cOff.players)) {
+      cOff.players.forEach(function (p) { [p.ign].concat(p.aka || []).forEach(function (n) { gamesMap[String(n).toLowerCase()] = p.games; }); });
+    }
+    var myLow = (ME_IGN || "").toLowerCase();
+    bodyEl.innerHTML = filtered.slice(0, 40).map(function (r) {
+      var low = String(r.ign || "").toLowerCase();
+      var isMe = !!(myLow && low === myLow);
+      var g = gamesMap[low];
+      return '<tr' + (isMe ? ' class="is-me"' : "") + '><td><span class="htier-tbadge">' + esc(tierNum(r.tier)) + 'T</span></td><td><b>' + esc(r.ign) + "</b>" + (isMe ? " (나)" : "") + '</td><td class="num" style="text-align:right;font-size:14px;">' + (g != null ? comma(g) + "판" : "—") + "</td></tr>";
+    }).join("");
+  }
   function loadHome() {
     job("auto", loadAutoSession);
+    renderHomeMyTier();
+    job("homeTiers", function () {
+      return Promise.all([tierList().catch(function () { return null; }), loadCareer("official").catch(function () { return null; })]).then(function () {
+        renderHomeMyTier();
+        renderHomeClanTiers();
+      });
+    });
     job("next", function () {
       if (!HOME.a) { cardState("next", "load"); $("nextBody").hidden = true; $("nextWait").textContent = "불러오는 중이에요"; }
       return getJSON("/api/killrace/apply", function () { $("nextWait").textContent = "서버가 깨어나는 중이에요. 조금만 기다려 주세요"; })
@@ -1113,6 +1293,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     });
   }
   $("v-home").addEventListener("click", function (e) {
+    var htierBtn = e.target.closest("[data-htier]");
+    if (htierBtn) { HOME_TIER_FILTER = htierBtn.getAttribute("data-htier") || "all"; renderHomeClanTiers(); return; }
     var autoBtn = e.target.closest("[data-auto]");
     if (autoBtn) { handleAutoClick(autoBtn); return; }
     var b = e.target.closest("[data-retry]"); if (!b) return;
@@ -1130,6 +1312,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (e.target.id === "autoOpenSheetUrl") autoOpenSheetUrl = e.target.value;
   });
   $("v-home").addEventListener("input", function (e) {
+    if (e.target.id === "homeTierSearch") { HOME_TIER_QUERY = e.target.value; renderHomeClanTiers(); return; }
     if (e.target.id === "autoOpenPrizePool") autoOpenPrizePool = e.target.value;
     if (e.target.id === "autoOpenSheetUrl") autoOpenSheetUrl = e.target.value;
   });
@@ -1224,6 +1407,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         if (!AUTO) AUTO = { fallback: true, status: "scheduled", canOpen: false };
       }
       renderAuto();
+      renderHomeMyTier();
+      if (HOME.a) paintNext();
       if (AUTO && !AUTO.fallback && (AUTO.status === "finished" || AUTO.status === "ended" || AUTO.status === "completed") && AUTO.eventId) {
         loadGradeSummary(AUTO.eventId, "autoGrade");
       }
@@ -1665,7 +1850,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         var role = mine ? String(mine.role || "confirmed").toLowerCase() : "";
         html += '<div class="auto-acts">';
         if (!mine) {
-          html += '<button type="button" class="btn acc" data-auto="signup" data-role="confirmed"' + (autoBusy ? " disabled" : "") + ">🔥 참가 신청</button>" +
+          html += '<button type="button" class="btn acc" data-auto="signup" data-role="confirmed"' + (autoBusy ? " disabled" : "") + ">⚡ 1클릭 참가 신청</button>" +
             '<button type="button" class="btn line" data-auto="signup" data-role="sixman_wait"' + (autoBusy ? " disabled" : "") + ">🟡 대타 대기</button>";
         } else {
           if (checked) {
@@ -1996,6 +2181,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     // 신청 회차가 이미 끝났고 다음 회차 신청이 아직 안 열렸으면(신청 설정이 옛 회차 그대로) 빈 상태 — 「다음 회차」로 끝난 회차를 보여 주지 않는다(10/17 오너)
     //   끝남 = 마감됐고 · 점수판의 그 회차 끝 시각이 지났거나, 점수판이 없을 때 마감 뒤 12시간이 지났을 때
     var over = !!a.closed && close != null && (mine ? now >= ev.end + 60000 : now - close > 12 * 3600000);
+    // 구 드래프트 신청(예: 8회)이 마감된 상태면 거짓 마감 띠로 첫 화면을 차지하지 않고 숨겨 자율 킬내기·내 티어·클랜 티어가 바로 보이게 한다
+    if (a.closed && (over || (AUTO && !AUTO.fallback))) {
+      $("nextBody").hidden = true;
+      return;
+    }
     $("nextCells").hidden = over; $("applyBtn").hidden = over; $("nextIdle").hidden = !over;
     if (over) {
       document.title = "GmI 킬내기";
@@ -2111,6 +2301,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (!token()) { chip.hidden = true; return; }
     api("/api/killrace/me/standing").then(function (r) {
       var d = r.ok ? r.body : null;
+      HOME_STANDING = d;
+      renderHomeMyTier();
       if (!d || !d.linked) { chip.hidden = true; return; }
       var t = d.tier, lb = d.leaderboard, parts = [];
       parts.push(t && t.tier != null ? "나는 <b>" + esc(tierNum(t.tier)) + "티어</b>" : "나는 <b>티어 미정</b>");
@@ -2502,6 +2694,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       $("who").className = "who";
       $("who").innerHTML = '<span class="tdot" id="whoTier">·</span>' + esc(ign);
       if (AUTO) renderAuto();
+      renderHomeMyTier();
+      renderHomeClanTiers();
       tierOfIgn(ign).then(function (t) { if (t) $("whoTier").textContent = tierNum(t.tier); else $("who").className = "who plain", $("whoTier").remove(); });
     });
   }

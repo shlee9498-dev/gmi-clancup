@@ -15,7 +15,7 @@
 </head>
 <body>
 <header class="top"><div class="top-in"><a class="brand" href="./">킬내기 <span>앱</span></a><div class="who" id="who"></div></div></header>
-<nav class="tabs four"><a class="tab" href="./">내 계정</a><a class="tab" href="prize.html">내 상금</a><a class="tab on" href="gifts.html">기프티콘함</a><a class="tab" href="coin.html">코인</a></nav>
+<nav class="tabs six" aria-label="킬내기 허브 메뉴"><a class="tab" href="./#home">🏠 킬내기 홈</a><a class="tab" href="./#tiers">🏆 티어·리더보드</a><a class="tab" href="prize.html">💰 내 상금</a><a class="tab on" href="gifts.html" aria-current="page">🎁 기프티콘함</a><a class="tab" href="coin.html">🪙 코인</a><a class="tab" href="./#account">⚙️ 내 계정</a></nav>
 
 <main aria-live="polite">
   <section class="card" id="gate"><div class="empty" id="gateBody"><b>불러오는 중이에요</b>잠깐만 기다려 주세요</div></section>
@@ -47,6 +47,7 @@
 </main>
 <p class="foot"><a href="../killnaegi-app.html">킬내기 홈</a> · <a href="../killnaegi-board.html">점수판</a></p>
 <p class="ver" id="ver">판 확인 중</p>
+<nav class="mobile-nav" aria-label="모바일 하단 메뉴"><div class="mobile-nav-in"><a class="mnav-item" href="./#home"><span class="mi" aria-hidden="true">🏠</span><span>홈/신청</span></a><a class="mnav-item" href="./#tiers"><span class="mi" aria-hidden="true">🏆</span><span>티어/리더보드</span></a><a class="mnav-item on" href="gifts.html" aria-current="page"><span class="mi" aria-hidden="true">🎁</span><span>상금/코인</span></a><a class="mnav-item" href="./#account"><span class="mi" aria-hidden="true">⚙️</span><span>계정</span></a></div></nav>
 
 <script src="app.js"></script>
 <script>
@@ -154,8 +155,8 @@
   function load() {
     return KR.api("/api/killrace/me/gifts").then(function (r) {
       if (r.status === 401) { gate("로그인이 필요해요", '<button type="button" class="btn main" data-act="login" style="margin-top:10px;">디스코드로 로그인</button>'); return; }
-      if (r.code === "not_member") { gate("먼저 동의가 필요해요", '<a class="btn main" href="./" style="margin-top:10px;">내 계정으로</a>'); return; }
-      if (r.code === "not_linked") { gate("스팀 닉을 연결해 주세요", '<a class="btn main" href="./" style="margin-top:10px;">내 계정으로</a>'); return; }
+      if (r.code === "not_member") { gate("먼저 동의가 필요해요", '<a class="btn main" href="./#account" style="margin-top:10px;">내 계정으로</a>'); return; }
+      if (r.code === "not_linked") { gate("스팀 닉을 연결해 주세요", '<a class="btn main" href="./#account" style="margin-top:10px;">내 계정으로</a>'); return; }
       if (!r.ok) { gate(r.status === 404 || r.code === "table_missing" ? "준비 중이에요" : "불러오지 못했어요", r.status === 404 || r.code === "table_missing" ? "기프티콘함이 열리면 여기서 받아요" : KR.RETRY); return; }
       $("gate").hidden = true; $("box").hidden = false; G = r.body; render();
     });
