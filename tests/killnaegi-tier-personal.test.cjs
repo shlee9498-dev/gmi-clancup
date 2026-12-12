@@ -504,11 +504,12 @@ test("killnaegi-tiers.html computes strict personal score fallback (excluding ch
 
   await flushMicrotasks();
 
-  // Formula explanation copy present in page HTML
-  assert.match(TIERS_HTML, /개인 점수 = 본인 킬 \+ 본인 딜 ÷ 100/);
-  assert.match(TIERS_HTML, /팀 딜 · 치킨 보너스 · 사망 감점은 개인 티어 점수에서 제외/);
+  // Formula explanation copy present in page HTML (1:9 canonical + switches)
+  assert.match(TIERS_HTML, /팀 점수\(팀 딜 · 치킨 · 연승\) 1 : 개인\(본인 킬 · 딜\) 9/);
+  assert.match(TIERS_HTML, /본인 킬 \+ 본인 딜 ÷ 100/);
+  assert.match(TIERS_HTML, /봇 킬 · 봇 딜 제외/);
   assert.match(TIERS_HTML, /4 \/ 11 \/ 23 \/ 40 \/ 60 \/ 77 \/ 89 \/ 96%/);
-  assert.match(TIERS_HTML, /킬내기 10판 미만은 경쟁전 시즌 기록/);
+  assert.match(TIERS_HTML, /한 번에 한 칸 승급 제한 \(기본 ON\)/);
   assert.match(TIERS_HTML, /첫참가/);
 
   // Strict personal score fallback for PureFormula = 5.00 (chickens=3 excluded; would be 6.20 if chicken*2 included)
@@ -649,10 +650,10 @@ test("killrace/index.html renders 첫참가 & rankedBlended in My Tier and Clan 
 
   await flushMicrotasks();
 
-  // Formula copy in hub HTML
-  assert.match(HUB_HTML, /개인 점수\(본인 킬 \+ 본인 딜\/100 · 팀 딜·치킨·사망 감점 제외\)/);
+  // Formula copy in hub HTML (1:9 canonical + switches)
+  assert.match(HUB_HTML, /팀 점수\(팀 딜·치킨·연승\) 1 : 개인\(본인 킬·딜\) 9/);
   assert.match(HUB_HTML, /4\/11\/23\/40\/60\/77\/89\/96%/);
-  assert.match(HUB_HTML, /10판 미만 경쟁전 시즌 기록 보정/);
+  assert.match(HUB_HTML, /한 번에 한 칸 승급 제한 \(기본 ON\)/);
 
   // My Tier renders 첫참가 cleanly and NEVER shows 경쟁전 보정 when isFirst is true
   const myTierHtml = h.getEl("myTierBody").innerHTML;
@@ -816,11 +817,12 @@ test("killnaegi-app.html handles 첫참가 & rankedBlended across home tiers, #t
   assert.match(gradeHtml, /FirstP[\s\S]*?gbadge first">첫참가<\/span>[\s\S]*?<b>첫참가<\/b>/);
 });
 
-test("killnaegi.html #rules and #faq document canonical personal-score 1~9T tier formula", () => {
-  assert.match(APPLY_HTML, /1~9T 개인 티어 산정 기준/);
+test("killnaegi.html #rules and #faq document canonical 1:9 1~9T tier formula and switches", () => {
+  assert.match(APPLY_HTML, /1~9T 티어 산정식 \(팀 1 : 개인 9\)/);
+  assert.match(APPLY_HTML, /팀 점수\(팀 딜 · 치킨 · 연승\) 1 : 개인\(본인 킬 · 딜\) 9/);
   assert.match(APPLY_HTML, /본인 킬 \+ 본인 딜 ÷ 100/);
-  assert.match(APPLY_HTML, /팀 딜 · 치킨 보너스 · 사망 감점 제외/);
+  assert.match(APPLY_HTML, /봇 킬 · 봇 딜 제외/);
   assert.match(APPLY_HTML, /4\/11\/23\/40\/60\/77\/89\/96%/);
-  assert.match(APPLY_HTML, /킬내기 10판 미만은 경쟁전 시즌 기록 보정/);
+  assert.match(APPLY_HTML, /한 번에 한 칸 승급 제한/);
   assert.match(APPLY_HTML, /<summary>티어는 어떻게 매겨지나요\?<\/summary>/);
 });
