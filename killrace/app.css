@@ -213,6 +213,10 @@ textarea.input{border-radius:var(--r-md);min-height:72px;resize:vertical;}
 .tier-badge.t7{background:#362907;color:#FDE047;}
 .tier-badge.t8{background:#242B35;color:#E2E8F0;}
 .tier-badge.t9{background:#341F12;color:#FDBA74;}
+.tier-badge.first{background:#E8EFE2;color:#3E4D3C;border:1px solid var(--line);}
+.blend-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:#E8F3FA;color:#0F4C75;font-size:10.5px;font-weight:700;vertical-align:1px;}
+.tier-formula-note{margin:6px 0 8px;padding:8px 11px;border-radius:10px;background:var(--field);border:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--ink-dim);}
+.tier-formula-note b{color:var(--ink);}
 .quota-pill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 11px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--band);}
 .my-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;}
 @media(max-width:480px){.my-stats{grid-template-columns:repeat(2,minmax(0,1fr));}}
@@ -276,6 +280,11 @@ textarea.input{border-radius:var(--r-md);min-height:72px;resize:vertical;}
 .tcell{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
 .tmini{width:22px;height:22px;object-fit:contain;border-radius:5px;background:var(--band);padding:2px;flex:0 0 auto;}
 .tmini-fb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;background:var(--band);color:var(--lime);font-family:var(--display);font-weight:800;font-size:11px;flex:0 0 auto;}
+.tmini-fb.first{background:#E8EFE2;color:#3E4D3C;border:1px solid var(--line);font-family:var(--body);font-size:11px;}
+.tov-first-glyph{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#E8EFE2;color:#3E4D3C;border:1px solid var(--line);font-size:12px;font-weight:800;}
+.tov-item[aria-pressed="true"] .tov-first-glyph{background:var(--band-cell);color:var(--lime);border-color:var(--band-line);}
+.tier-overview.has-first{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media(min-width:680px){.tier-overview.has-first{grid-template-columns:repeat(10,minmax(0,1fr));}}
 .me-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:var(--green);color:#fff;font-size:10.5px;font-weight:800;vertical-align:1px;}
 
 /* 리더보드 TOP 5 & 최근 회차 요약 */
