@@ -15,7 +15,7 @@
 </head>
 <body>
 <header class="top"><div class="top-in"><a class="brand" href="./">킬내기 <span>앱</span></a><div class="who" id="who"></div></div></header>
-<nav class="tabs four"><a class="tab" href="./">내 계정</a><a class="tab" href="prize.html">내 상금</a><a class="tab" href="gifts.html">기프티콘함</a><a class="tab on" href="coin.html">코인</a></nav>
+<nav class="tabs six" aria-label="킬내기 허브 메뉴"><a class="tab" href="./#home">🏠 킬내기 홈</a><a class="tab" href="./#tiers">🏆 티어·리더보드</a><a class="tab" href="prize.html">💰 내 상금</a><a class="tab" href="gifts.html">🎁 기프티콘함</a><a class="tab on" href="coin.html" aria-current="page">🪙 코인</a><a class="tab" href="./#account">⚙️ 내 계정</a></nav>
 
 <main aria-live="polite">
   <section class="card" id="vote" hidden>
@@ -58,6 +58,7 @@
 </main>
 <p class="foot"><a href="../killnaegi-app.html">킬내기 홈</a> · <a href="../killnaegi-board.html">점수판</a></p>
 <p class="ver" id="ver">판 확인 중</p>
+<nav class="mobile-nav" aria-label="모바일 하단 메뉴"><div class="mobile-nav-in"><a class="mnav-item" href="./#home"><span class="mi" aria-hidden="true">🏠</span><span>홈/신청</span></a><a class="mnav-item" href="./#tiers"><span class="mi" aria-hidden="true">🏆</span><span>티어/리더보드</span></a><a class="mnav-item on" href="coin.html" aria-current="page"><span class="mi" aria-hidden="true">🪙</span><span>상금/코인</span></a><a class="mnav-item" href="./#account"><span class="mi" aria-hidden="true">⚙️</span><span>계정</span></a></div></nav>
 
 <script src="app.js"></script>
 <script>
@@ -96,7 +97,7 @@
     $("wallet").hidden = false;
     if (!w.linked) {
       $("bal").textContent = "–"; $("balSub").textContent = "";
-      $("walletNote").innerHTML = '스팀 닉을 연결하면 내 코인이 보여요 <a href="./">내 계정</a>';
+      $("walletNote").innerHTML = '스팀 닉을 연결하면 내 코인이 보여요 <a href="./#account">내 계정</a>';
       $("coinLines").innerHTML = ""; return;
     }
     $("bal").innerHTML = num(w.balance) + "<small>코인</small>";
@@ -249,8 +250,8 @@
   /* ── 매점 투표(killrace-api §1.31) — 스위치 shop_vote 가 켜졌거나 마감 뒤에만 보인다. 득표는 마감 뒤에만 · 오너 화면은 실시간 ── */
   var POLL = "shop-2026-10", V = null, voteBusy = false;
   var VOTE_LOCK = {
-    not_member: ["먼저 킬내기 동의가 필요해요", '<a class="btn main" href="./">내 계정으로</a>'],
-    not_linked: ["스팀 닉을 연결하면 투표할 수 있어요", '<a class="btn main" href="./">내 계정으로</a>'],
+    not_member: ["먼저 킬내기 동의가 필요해요", '<a class="btn main" href="./#account">내 계정으로</a>'],
+    not_linked: ["스팀 닉을 연결하면 투표할 수 있어요", '<a class="btn main" href="./#account">내 계정으로</a>'],
     not_clan: ["클랜원 투표예요 · 궁금한 건 디스코드 운영진에게 물어봐 주세요", ""],
     clan_check_unavailable: ["잠깐 확인 중이에요", '<button type="button" class="btn line" id="voteRetry">다시 확인하기</button>']
   };
@@ -339,7 +340,7 @@
     return Promise.all([KR.switches(), KR.api("/api/killrace/me/coin"), KR.api("/api/killrace/me/coin/shop")]).then(function (r) {
       SW = r[0]; var w = r[1], s = r[2];
       if (w.status === 401) { gate("로그인이 필요해요", '<button type="button" class="btn main" data-act="login" style="margin-top:10px;">디스코드로 로그인</button>'); return; }
-      if (w.code === "not_member") { gate("먼저 동의가 필요해요", '<a class="btn main" href="./" style="margin-top:10px;">내 계정으로</a>'); return; }
+      if (w.code === "not_member") { gate("먼저 동의가 필요해요", '<a class="btn main" href="./#account" style="margin-top:10px;">내 계정으로</a>'); return; }
       if (!w.ok) {
         // 서버 길이 아직 없거나(404) 표가 없으면(503) — 지금 화면 + 준비 중
         gate(w.status === 404 || w.code === "table_missing" ? "준비 중이에요" : "불러오지 못했어요", w.status === 404 || w.code === "table_missing" ? "코인은 연습판이 열리면 시작해요" : KR.RETRY);
