@@ -770,7 +770,9 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
 
 test("killnaegi.html #rules includes canonical v4 rules while preserving parser selectors", () => {
   assert.match(RULES_HTML, /8명 이상 매일 자율 개최/);
-  assert.match(RULES_HTML, /딱 2시간 하드 컷오프 \(노래방룰 폐지\)/);
+  assert.match(RULES_HTML, /마감 시간 룰 \(time_cut_mode\)/);
+  assert.match(RULES_HTML, /안 1: 노래방룰 복구/);
+  assert.match(RULES_HTML, /안 2: 도중 컷\(하드 컷\)/);
   assert.match(RULES_HTML, /티어 할당제 &amp; 차등 상금 분배/);
   assert.match(RULES_HTML, /팀장 실시간 입력 ↔ 봇 자동 검증 선순환/);
   assert.match(RULES_HTML, /class="pen-row"/);

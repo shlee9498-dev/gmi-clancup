@@ -46,8 +46,8 @@
             <h1 class="hero-title" id="heroTitle">GmI 자율 킬내기</h1>
             <div class="hero-time" id="heroTime"><span>오늘의 킬내기 일정을 불러오는 중이에요</span></div>
             <div class="hero-pills" id="heroPills">
-              <span class="hpill">⏱ 2시간 하드 컷오프</span>
-              <span class="hpill">4:4 / 4:4:4 자동 밸런스</span>
+              <span class="hpill">🎤 노래방룰 기본 (2시간 후 새 판 금지)</span>
+              <span class="hpill">20시 · 21시 동시 2파티</span>
             </div>
           </div>
           <div class="hero-body">
@@ -94,7 +94,16 @@
               <h2 class="card-h" id="clanTiersHeading">우리 클랜원 티어표</h2>
               <button type="button" class="link-btn" data-tab-jump="tiers">전체 보기 →</button>
             </div>
-            <p class="card-sub" style="margin-bottom:6px;">개인 점수(본인 킬 + 본인 딜/100 · 팀 딜·치킨·사망 감점 제외) 상대평가 1~9T · 10판 미만 경쟁전 보정 · 기록 없으면 첫참가</p>
+            <p class="card-sub" style="margin-bottom:6px;">팀 점수(팀 딜·치킨·연승) 1 : 개인(본인 킬·딜) 9 (봇 제외) · 상대평가 1~9T · 1칸 승급 제한 기본 ON · 첫 5판 잠정 · 기록 없으면 첫참가</p>
+            <div class="season-toggle-row" id="homeTierSeasonToggle" role="group" aria-label="티어 시즌 선택">
+              <button type="button" class="season-toggle-btn" data-tseason="current" aria-pressed="true">🏆 이번 시즌 (9회 + 12/12 깐부전 컷)</button>
+              <button type="button" class="season-toggle-btn" data-tseason="archive" aria-pressed="false">📦 지난 시즌 보관 (1~8회 · 배치 참고)</button>
+            </div>
+            <div class="sw-row" id="homeTierSwitches">
+              <span class="sw-pill on">🪜 1칸 승급 제한 ON</span>
+              <span class="sw-pill on">🎤 안 1 노래방룰 (안 2 도중 컷 전환)</span>
+            </div>
+            <div class="cut-note" id="homeCutInfo" hidden></div>
             <div class="tier-pills" id="homeTierFilters" role="group" aria-label="티어 필터"></div>
             <div class="search-row">
               <input type="search" class="input" id="homeTierSearch" maxlength="40" autocomplete="off" spellcheck="false" placeholder="클랜원 닉네임 검색" aria-label="클랜원 닉네임 검색">
@@ -144,7 +153,16 @@
         <a class="link-btn" href="../killnaegi-tiers.html">티어 카드 PNG 저장 →</a>
       </div>
       <p class="card-sub" style="margin-bottom:6px;">티어를 누르면 아래 클랜원 표가 바로 걸러져요</p>
-      <p class="tier-formula-note"><b>산정 기준</b> 개인 점수 = 본인 킬 + 본인 딜 ÷ 100 (팀 딜 · 치킨 · 사망 감점 제외) · 상대평가 1~9T (상위 4/11/23/40/60/77/89/96%) · 10판 미만 경쟁전 시즌 기록 보정 · 기록 없을 시 <b>첫참가</b></p>
+      <p class="tier-formula-note"><b>산정 기준 (1:9)</b> 팀 점수(팀 딜 · 치킨 · 연승) 1 : 개인(본인 킬 · 딜) 9 (봇 킬·딜 제외 · 개인 점수 = 본인 킬 + 본인 딜 ÷ 100) · 상대평가 1~9T (상위 4/11/23/40/60/77/89/96%) · <b>한 번에 한 칸 승급 제한 (기본 ON)</b> · 첫 5판 <b>「잠정」</b> · <b>time_cut_mode</b> 기본 안 1 노래방룰 복구 (안 2 도중 컷 전환 가능) · 기록 없을 시 <b>첫참가</b> · <a href="../killnaegi-tiers.html#placementSection">첫 참가자 자동 배치표 →</a></p>
+      <div class="season-toggle-row" id="fullTierSeasonToggle" role="group" aria-label="전체 티어 시즌 선택">
+        <button type="button" class="season-toggle-btn" data-tseason="current" aria-pressed="true">🏆 이번 시즌 (9회 + 12/12 깐부전 컷 적용)</button>
+        <button type="button" class="season-toggle-btn" data-tseason="archive" aria-pressed="false">📦 지난 시즌 보관 (1~8회 · 배치고사 참고용)</button>
+      </div>
+      <div class="sw-row" id="fullTierSwitches">
+        <span class="sw-pill on">🪜 1칸 승급 제한 ON</span>
+        <span class="sw-pill on">🎤 안 1 노래방룰 복구</span>
+      </div>
+      <div class="cut-note" id="fullCutInfo" hidden></div>
       <div class="tier-overview" id="tierOverview" role="group" aria-label="1~9티어 빠른 선택"></div>
     </section>
 
@@ -181,6 +199,31 @@
         <ol class="lb-list" id="fullLbList">
           <li class="muted" style="padding:14px 0;text-align:center;">불러오는 중이에요</li>
         </ol>
+      </section>
+    </div>
+
+    <div class="tiers-pc-grid" style="margin-top:12px;">
+      <section class="card" id="hubMetricsCard" aria-labelledby="hubMetricsHeading">
+        <div class="card-h-row">
+          <h2 class="card-h" id="hubMetricsHeading">📈 시즌 종합지표 (상금 0)</h2>
+          <span class="tag" id="hubMetricsBadge">데이터 축적 중</span>
+        </div>
+        <p class="card-sub" style="margin-bottom:6px;">최소 참여 <b>5회 이상</b> 대상 · 비금전 명예 지표 (상금 0)</p>
+        <div class="metrics-pillars">
+          <div class="mpillar"><b>40%</b><span>① 참여 횟수</span><small>시즌 누적 참여량</small></div>
+          <div class="mpillar"><b>40%</b><span>② 성장</span><small>첫 3판 → 마지막 3판 킬·딜 상승폭</small></div>
+          <div class="mpillar"><b>20%</b><span>③ 최종 티어</span><small>시즌 마감 1~9T</small></div>
+        </div>
+        <div id="hubMetricsBody"><p class="muted">데이터 축적 중이에요 · 최소 5회 이상 참여자부터 집계돼요.</p></div>
+      </section>
+
+      <section class="card" id="hubRewardsCard" aria-labelledby="hubRewardsHeading">
+        <div class="card-h-row">
+          <h2 class="card-h" id="hubRewardsHeading">🎁 시즌 보상 (확정 4종)</h2>
+          <a class="link-btn" href="../killnaegi-tiers.html#placementSection">자동 배치표 →</a>
+        </div>
+        <p class="card-sub" style="margin-bottom:4px;">시즌 종합지표 달성자 공식 비금전 보상</p>
+        <ol class="reward-ol" id="hubRewardsList"></ol>
       </section>
     </div>
   </section>
@@ -290,6 +333,17 @@
   var TIERS = [];
   var TIERS_MAP = {};
   var TIERS_LOADED = false;
+  var TIER_SEASON = "current";
+  var TIER_CACHE = {};
+  var TIER_CONFIG = { oneTierStepLimit: true, timeCutMode: "start_only" };
+  var TIER_CUT_INFO = null;
+  var SEASON_METRICS = null;
+  var FALLBACK_SEASON_REWARDS = [
+    { name: "리플 피드백권", desc: "자기 판 리플 1판 피드백" },
+    { name: "킬내기 벌칙 방어권", desc: "다음 킬내기 벌칙 1회 면제 · 사용 시 소멸 · 한 시즌 최대 1장 · 유비서 개수 관리" },
+    { name: "시즌 칭호 역할", desc: "시즌 종합지표 달성자 디스코드 전용 칭호 역할" },
+    { name: "협찬품 추첨권", desc: "시즌 클랜 협찬품 추첨 응모권" }
+  ];
   var LB = null;
   var CAREER = null;
   var CAREER_MAP = {};
@@ -356,6 +410,105 @@
   function isRankedBlendedRow(r) {
     if (!r || typeof r !== "object") return false;
     return r.rankedBlended === true || r.isRankedBlended === true || r.tierSource === "blended" || r.tierSource === "ranked";
+  }
+  function isProvisionalRow(r) {
+    if (!r || typeof r !== "object" || isFirstParticipationRow(r)) return false;
+    if (r.provisional === true || r.isProvisional === true) return true;
+    if (r.provisional === false || r.isProvisional === false) return false;
+    if (r.games != null && r.games !== "" && isFinite(Number(r.games))) return Number(r.games) <= 5;
+    return false;
+  }
+  function isStepCappedRow(r) {
+    if (!r || typeof r !== "object" || r.stepCapped !== true) return false;
+    var cur = resolveTierOf(r);
+    var raw = clampTier(r.rawTier);
+    return cur != null && (raw == null || raw !== cur);
+  }
+  function stepCapTitle(r) {
+    var cur = resolveTierOf(r), raw = clampTier(r && r.rawTier);
+    return (raw != null && cur != null && raw !== cur) ? ("원래 " + raw + "T → " + cur + "T (1칸 승급 제한)") : "한 번에 한 칸 승급 제한";
+  }
+  function updateTierMeta(body) {
+    if (body && typeof body === "object") {
+      var cfg = body.config || body.switches || null;
+      if (cfg && typeof cfg === "object") {
+        if (cfg.oneTierStepLimit !== undefined) TIER_CONFIG.oneTierStepLimit = !!cfg.oneTierStepLimit;
+        else if (cfg.one_tier_step_limit !== undefined) TIER_CONFIG.oneTierStepLimit = !!cfg.one_tier_step_limit;
+        var tc = cfg.timeCutMode || cfg.time_cut_mode;
+        if (tc) TIER_CONFIG.timeCutMode = String(tc).toLowerCase();
+      }
+      if (body.cutInfo && typeof body.cutInfo === "object") TIER_CUT_INFO = body.cutInfo;
+    }
+    renderTierMetaUi();
+  }
+  function renderTierMetaUi() {
+    var stepOn = TIER_CONFIG.oneTierStepLimit !== false;
+    var tc = String(TIER_CONFIG.timeCutMode || "start_only").toLowerCase();
+    var isHard = tc === "hard" || tc === "cutoff" || tc === "plan2";
+    var swHtml = '<span class="sw-pill ' + (stepOn ? "on" : "") + '">🪜 1칸 승급 제한 ' + (stepOn ? "ON" : "OFF") + '</span>' +
+      '<span class="sw-pill ' + (isHard ? "warn" : "on") + '">' + (isHard ? "⏱ 안 2 도중 컷 (하드 컷)" : "🎤 안 1 노래방룰 (2시간 후 새 판 금지 · 안 2 전환)") + '</span>';
+    ["homeTierSwitches", "fullTierSwitches"].forEach(function (id) {
+      if ($(id)) $(id).innerHTML = swHtml;
+    });
+    var ci = TIER_CUT_INFO;
+    var cutHtml = ci
+      ? '✂️ <b>' + esc(ci.label || "12/12 깐부전 92점 돌파 컷") + ' 적용</b>' + (ci.excludedCount != null ? ' (' + num(ci.excludedCount) + '경기 제외)' : '') + ' — ' + esc(ci.note || "원본 삭제 없이 비파괴 「제외」 처리돼요.")
+      : "";
+    ["homeCutInfo", "fullCutInfo"].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.hidden = !ci;
+      el.innerHTML = cutHtml;
+    });
+    ["homeTierSeasonToggle", "fullTierSeasonToggle"].forEach(function (id) {
+      var wrap = $(id);
+      if (!wrap) return;
+      Array.prototype.forEach.call(wrap.querySelectorAll("[data-tseason]"), function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-tseason") === TIER_SEASON));
+      });
+    });
+  }
+  function sanitizeRewards(raw) {
+    if (!Array.isArray(raw) || !raw.length) return FALLBACK_SEASON_REWARDS;
+    var out = raw.filter(function (x) {
+      var t = typeof x === "string" ? x : ((x && (x.name || x.title || "")) + " " + (x && (x.desc || x.description || "")));
+      return !/\uc6d0\ud3ec\uc778\ud2b8|\ub808\uc2a8\s*1\ud68c/.test(t);
+    }).map(function (x) {
+      return typeof x === "string" ? { name: x, desc: "" } : { name: x.name || x.title || "", desc: x.desc || x.description || x.note || "" };
+    }).filter(function (x) { return !!x.name; });
+    return out.length ? out : FALLBACK_SEASON_REWARDS;
+  }
+  function renderHubSeasonMetrics() {
+    var body = $("hubMetricsBody"), badge = $("hubMetricsBadge");
+    if (!body) return;
+    var d = SEASON_METRICS;
+    var list = d && (Array.isArray(d.rankings) ? d.rankings : Array.isArray(d.list) ? d.list : Array.isArray(d.players) ? d.players : []);
+    if (!list || !list.length) {
+      if (badge) badge.textContent = "상금 0 · 데이터 축적 중";
+      body.innerHTML = '<p class="muted">데이터 축적 중이에요 · 최소 참여 ' + ((d && Number(d.minParticipations)) || 5) + '회 이상부터 집계돼요 (상금 0).</p>';
+      return;
+    }
+    if (badge) badge.textContent = "상금 0 · " + list.length + "명 집계 중";
+    body.innerHTML = '<ol class="lb-list">' + list.slice(0, 5).map(function (p, i) {
+      return '<li class="lb-row"><span class="lb-rk">' + esc(p.rank != null ? p.rank : i + 1) + '</span>' +
+        '<span class="lb-nm"><b>' + esc(p.ign || "—") + '</b><small>참여 ' + esc(p.participations != null ? p.participations + "회" : "—") + ' · 최종 ' + esc(p.finalTier != null ? p.finalTier + "T" : "—") + '</small></span>' +
+        '<span class="lb-val">' + esc(p.compositeScore != null ? Number(p.compositeScore).toFixed(1) : "—") + '<small>종합지표</small></span></li>';
+    }).join("") + '</ol>';
+  }
+  function renderHubSeasonRewards(raw) {
+    var el = $("hubRewardsList");
+    if (!el) return;
+    el.innerHTML = sanitizeRewards(raw).map(function (r, i) {
+      return '<li><span class="rno">' + (i + 1) + '</span><div><b>' + esc(r.name) + '</b>' + (r.desc ? '<small>' + esc(r.desc) + '</small>' : '') + '</div></li>';
+    }).join("");
+  }
+  function loadSeasonMetricsAndRewards() {
+    renderHubSeasonRewards(FALLBACK_SEASON_REWARDS);
+    pubGet("/api/killrace/season/metrics").then(function (d) { SEASON_METRICS = d; renderHubSeasonMetrics(); });
+    pubGet("/api/killrace/season/rewards").then(function (d) {
+      var list = Array.isArray(d) ? d : (d && (d.rewards || d.list));
+      renderHubSeasonRewards(list);
+    });
   }
   function resolveTierOf(r) {
     if (!r || isFirstParticipationRow(r)) return null;
@@ -531,7 +684,7 @@
       checkinAt: toMs(s.checkinAt != null ? s.checkinAt : s.checkinStartAt),
       checkinEndAt: toMs(s.checkinEndAt != null ? s.checkinEndAt : s.checkinDeadline),
       nextOpenAt: toMs(s.nextOpenAt != null ? s.nextOpenAt : raw.nextOpenAt != null ? raw.nextOpenAt : s.nextStartAt),
-      timeCutMode: s.timeCutMode || (s.rules && s.rules.timeCutMode) || raw.timeCutMode || "hard",
+      timeCutMode: s.timeCutMode || (s.rules && s.rules.timeCutMode) || raw.timeCutMode || "start_only",
       prizePoolKrw: Number(s.prizePoolKrw != null ? s.prizePoolKrw : raw.prizePoolKrw != null ? raw.prizePoolKrw : 0) || 0,
       discordThreadUrl: validDiscordThreadUrl(s.discordThreadUrl || raw.discordThreadUrl),
       entries: parts,
@@ -638,7 +791,14 @@
     else timeText = "8명 이상 모이면 매일 자율 오픈 (4:4 · 4:4:4)";
     $("heroTime").innerHTML = "<span>" + esc(timeText) + "</span>";
 
-    var pills = ['<span class="hpill hi">⏱ 2시간 하드 컷오프</span>', '<span class="hpill">4:4 / 4:4:4 자동 밸런스</span>'];
+    var tcMode = (s && s.timeCutMode) || TIER_CONFIG.timeCutMode || "start_only";
+    var isHardCut = String(tcMode).toLowerCase() === "hard";
+    var pills = [
+      isHardCut
+        ? '<span class="hpill hi">⏱ 2시간 하드 컷오프</span>'
+        : '<span class="hpill hi">🎤 노래방룰 기본 (2시간 후 새 판 금지)</span>',
+      '<span class="hpill">4:4 / 4:4:4 자동 밸런스</span>'
+    ];
     var prize = (s && s.prizePoolKrw) || (b && b.prizePoolKrw) || 0;
     if (prize > 0) pills.push('<span class="hpill hi">🏆 상금 ' + num(prize) + "원</span>");
     $("heroPills").innerHTML = pills.join("");
@@ -888,6 +1048,8 @@
     var isFirst = !!(srcTierObj && isFirstParticipationRow(srcTierObj));
     var tier = isFirst ? null : resolveTierOf(srcTierObj);
     var isBlended = !isFirst && tier != null && !!(srcTierObj && isRankedBlendedRow(srcTierObj));
+    var isProv = !isFirst && tier != null && !!(srcTierObj && isProvisionalRow(srcTierObj));
+    var isCap = !isFirst && tier != null && !!(srcTierObj && isStepCappedRow(srcTierObj));
     var tMeta = tier ? TIER_META[tier] : null;
     var quota = findMyQuota(ign);
     var cRow = CAREER_MAP[low] || null;
@@ -905,16 +1067,20 @@
     var tierRankNote = showFirst
       ? "킬내기·경쟁전 기록이 없어 첫참가로 표기돼요 · 첫 경기 후 1~9T 배정"
       : ((stTierObj && stTierObj.rank) ? "클랜 내 티어 순위 " + stTierObj.rank + "위"
-        : (tierRow && tierRow.rank ? "클랜 내 티어 순위 " + tierRow.rank + "위" : "개인 점수(본인 킬+본인 딜/100) 상대평가 1~9T")) +
-        (myPersonalScore != null ? " · 개인 점수 " + myPersonalScore.toFixed(2) + "점/판" : "") +
-        (isBlended ? " · 10판 미만 경쟁전 보정" : "");
+        : (tierRow && tierRow.rank ? "클랜 내 티어 순위 " + tierRow.rank + "위" : "팀 1 : 개인 9 상대평가 1~9T")) +
+        (myPersonalScore != null ? " · 점수 " + myPersonalScore.toFixed(2) + "점/판" : "") +
+        (isProv ? " · 첫 5판 잠정" : "") +
+        (isBlended ? " · 경쟁전 보정" : "");
     var quotaTxt = quota ? ("개인 할당 목표 " + quota.pts + "점 · 약 " + quota.kills + "킬") : "할당 점수 · 팀 배정 시 자동 산출";
 
     box.innerHTML =
       '<div class="my-tier-wrap">' +
         '<div class="emblem-box' + (tier ? "" : " ghost") + '">' + tierImgHtml(tier, false, showFirst) + "</div>" +
         '<div class="my-tier-info">' +
-          '<div class="my-tier-title"><b>' + esc(ign) + '</b><span class="tier-badge' + (tier ? " t" + tier : showFirst ? " first" : "") + '">' + esc(tierLabel) + "</span>" + (isBlended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + "</div>" +
+          '<div class="my-tier-title"><b>' + esc(ign) + '</b><span class="tier-badge' + (tier ? " t" + tier : showFirst ? " first" : "") + '">' + esc(tierLabel) + "</span>" +
+            (isProv ? '<span class="prov-tag">잠정</span>' : "") +
+            (isCap ? '<span class="stepcap-tag" title="' + esc(stepCapTitle(srcTierObj)) + '">1칸 승급 제한</span>' : "") +
+            (isBlended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + "</div>" +
           '<p class="muted" style="margin-top:2px;">' + esc(tierRankNote) + "</p>" +
           '<div class="quota-pill">🎯 ' + esc(quotaTxt) + "</div>" +
         "</div>" +
@@ -985,6 +1151,8 @@
       var t = resolveTierOf(r);
       var isFirst = t == null;
       var blended = !isFirst && isRankedBlendedRow(r);
+      var prov = !isFirst && isProvisionalRow(r);
+      var capped = !isFirst && isStepCappedRow(r);
       var low = String(r.ign || "").toLowerCase();
       var isMe = !!(myLow && low === myLow);
       var c = CAREER_MAP[low];
@@ -992,7 +1160,7 @@
       var gTxt = gVal != null ? num(gVal) + "판" : "—";
       return '<tr' + (isMe ? ' class="is-me"' : "") + '>' +
         '<td><span class="tcell">' + tierImgHtml(t, true, isFirst) + '<span class="tier-badge' + (t ? " t" + t : " first") + '">' + (t ? t + "T" : "첫참가") + "</span></span></td>" +
-        '<td><b>' + esc(r.ign) + "</b>" + (isMe ? '<span class="me-tag">나</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + "</td>" +
+        '<td><b>' + esc(r.ign) + "</b>" + (isMe ? '<span class="me-tag">나</span>' : "") + (prov ? '<span class="prov-tag">잠정</span>' : "") + (capped ? '<span class="stepcap-tag" title="' + esc(stepCapTitle(r)) + '">1칸 승급 제한</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + "</td>" +
         '<td class="num-col">' + esc(gTxt) + "</td></tr>";
     }).join("");
   }
@@ -1042,6 +1210,8 @@
       var t = resolveTierOf(r);
       var isFirst = t == null;
       var blended = !isFirst && isRankedBlendedRow(r);
+      var prov = !isFirst && isProvisionalRow(r);
+      var capped = !isFirst && isStepCappedRow(r);
       var low = String(r.ign || "").toLowerCase();
       var isMe = !!(myLow && low === myLow);
       var c = CAREER_MAP[low];
@@ -1050,7 +1220,7 @@
       var dVal = c && c.damagePerGame != null ? c.damagePerGame : (r.avgDmg != null ? r.avgDmg : null);
       return '<tr' + (isMe ? ' class="is-me"' : "") + '>' +
         '<td><span class="tcell">' + tierImgHtml(t, true, isFirst) + '<span class="tier-badge' + (t ? " t" + t : " first") + '">' + (t ? t + "T " + TIER_META[t].ko : "첫참가") + "</span></span></td>" +
-        '<td><b>' + esc(r.ign) + "</b>" + (isMe ? '<span class="me-tag">나</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + "</td>" +
+        '<td><b>' + esc(r.ign) + "</b>" + (isMe ? '<span class="me-tag">나</span>' : "") + (prov ? '<span class="prov-tag">잠정</span>' : "") + (capped ? '<span class="stepcap-tag" title="' + esc(stepCapTitle(r)) + '">1칸 승급 제한</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + "</td>" +
         '<td class="num-col">' + (gVal != null ? num(gVal) : "—") + "</td>" +
         '<td class="num-col">' + (kVal != null ? Number(kVal).toFixed(2) : "—") + "</td>" +
         '<td class="num-col">' + (dVal != null ? num(Math.round(Number(dVal))) : "—") + "</td></tr>";
@@ -1245,13 +1415,42 @@
     });
   }
 
+  function switchTierSeason(season) {
+    var next = season === "archive" ? "archive" : "current";
+    TIER_SEASON = next;
+    renderTierMetaUi();
+    if (TIER_CACHE[next]) {
+      TIERS = TIER_CACHE[next].list;
+      updateTierMeta(TIER_CACHE[next].body);
+      rebuildTiersMap();
+      TIERS_LOADED = true;
+      renderHomeTiers();
+      if (state.tab === "tiers") renderFullTiers();
+      return Promise.resolve();
+    }
+    return pubGet("/api/killrace/tiers?season=" + encodeURIComponent(next)).then(function (tBody) {
+      updateTierMeta(tBody);
+      var list = tBody && Array.isArray(tBody.list) ? tBody.list.filter(function (r) {
+        return r && r.ign && (resolveTierOf(r) != null || isFirstParticipationRow(r));
+      }) : [];
+      TIER_CACHE[next] = { list: list, body: tBody };
+      if (TIER_SEASON !== next) return;
+      TIERS = list;
+      rebuildTiersMap();
+      TIERS_LOADED = true;
+      renderHomeTiers();
+      if (state.tab === "tiers") renderFullTiers();
+    });
+  }
+
   function loadTiersAndCareer() {
     return Promise.all([
-      pubGet("/api/killrace/tiers"),
+      pubGet("/api/killrace/tiers?season=current"),
       pubGet("/api/killrace/career?season=official"),
       pubGet("/api/killrace/leaderboard")
     ]).then(function (res) {
       var tBody = res[0], cBody = res[1], lbBody = res[2];
+      updateTierMeta(tBody);
       CAREER = cBody;
       CAREER_MAP = {};
       if (cBody && Array.isArray(cBody.players)) {
@@ -1266,6 +1465,7 @@
         return r && r.ign && (resolveTierOf(r) != null || isFirstParticipationRow(r));
       }) : [];
       if (list.length) {
+        TIER_CACHE.current = { list: list, body: tBody };
         TIERS = list;
         rebuildTiersMap();
         TIERS_LOADED = true;
@@ -1277,6 +1477,7 @@
         return;
       }
       return loadFallbackDraftTiers().then(function (fb) {
+        TIER_CACHE.current = { list: fb, body: tBody };
         TIERS = fb;
         rebuildTiersMap();
         TIERS_LOADED = true;
@@ -1309,6 +1510,11 @@
     var autoBtn = ev.target.closest("[data-auto]");
     if (autoBtn) {
       handleAutoAction(autoBtn);
+      return;
+    }
+    var tSeason = ev.target.closest("[data-tseason]");
+    if (tSeason) {
+      switchTierSeason(tSeason.getAttribute("data-tseason"));
       return;
     }
     var tf = ev.target.closest("[data-tfilter]");
@@ -1384,12 +1590,14 @@
     return;
   }
   setTab(initRoute.tab, false);
+  renderTierMetaUi();
   renderHero();
   renderMyTier();
   loadAccount();
   loadAutoSession();
   loadBoardAndRecent();
   loadTiersAndCareer();
+  loadSeasonMetricsAndRewards();
   if (typeof setInterval === "function") {
     state.cdTimer = setInterval(tickCd, 1000);
     state.pollTimer = setInterval(pollAutoSession, 15000);
