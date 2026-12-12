@@ -614,9 +614,10 @@ test("6. PR #147 Review BLOCK fixes: XSS sanitization, client setTimeout auto-cl
   });
   await flushMicrotasks();
 
-  // [보강 2] Default ?obs=1 position is pos-right-safe (top:368px, right:16px, max-height:360px -> zero overlap with killfeed/minimap)
+  // [보강 2 + 1080p 클리핑 방지] Default ?obs=1 position is pos-right-safe (top:368px, right:16px, overflow:visible) with floating .v5-float-stack outside .v5-panel
   assert.match(hXss.getEl("v5RaceHud").className, /\bpos-right-safe\b/);
-  assert.match(BOARD_HTML, /\.v5-hud\.pos-right-safe\{top:368px;right:16px;left:auto;bottom:auto;max-height:360px;overflow:hidden;\}/);
+  assert.match(BOARD_HTML, /\.v5-hud\.pos-right-safe\{top:368px;right:16px;left:auto;bottom:auto;overflow:visible;\}/);
+  assert.match(BOARD_HTML, /\.v5-hud\.pos-right-safe \.v5-float-stack[\s\S]*?position:absolute;top:0;right:calc\(100% \+ 10px\);width:320px;/);
 
   const xssHtml = hXss.getEl("v5RaceHud").innerHTML;
   assert.equal(xssHtml.includes("<img"), false, "HUD innerHTML must NEVER contain raw <img tag");
@@ -653,10 +654,11 @@ test("6. PR #147 Review BLOCK fixes: XSS sanitization, client setTimeout auto-cl
   assert.ok(bannerTimer, "must schedule exact 3000ms rankBanner auto-clear timer");
   assert.ok(ybTimer, "must schedule exact 5500ms activeYubiseo auto-clear timer");
 
-  // Initially all 3 are rendered
-  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-num-pulse/);
-  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-rank-banner/);
-  assert.match(hTr.getEl("v5RaceHud").innerHTML, /v5-yubiseo/);
+  // Initially all 3 are rendered, with rankBanner & Yubiseo inside floating .v5-float-stack outside .v5-panel
+  const step3Rendered = hTr.getEl("v5RaceHud").innerHTML;
+  assert.match(step3Rendered, /v5-num-pulse/);
+  assert.match(step3Rendered, /v5-float-stack[\s\S]*?v5-rank-banner[\s\S]*?v5-yubiseo/);
+  assert.equal(step3Rendered.indexOf("v5-float-stack") > step3Rendered.indexOf("v5-foot"), true, "v5-float-stack must render outside v5-panel after v5-foot");
 
   // After 700ms: pulse clears, banner & Yubiseo remain
   flashTimer.fired = true;
