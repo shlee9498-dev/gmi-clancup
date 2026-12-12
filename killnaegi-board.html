@@ -164,9 +164,138 @@ body.obs .obs-done{display:inline-block;margin-left:6px;padding:2px 7px;border-r
 body.obs .obs-bar{display:block;position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.10);}
 body.obs .obs-bar i{display:block;height:100%;background:#3B82F6;}
 body.obs .team.first .obs-bar i{background:#F59E0B;}
+
+/* ── v5 실시간 경주 HUD (?obs=1 · 우상단 반투명 다크 글래스 · 1080p→폰 가독성 최우선 · Part B 정본) ── */
+body.obs.obs-v5-active .top,body.obs.obs-v5-active .wrap{display:none !important;}
+.v5-hud{display:none;}
+body.obs.obs-v5-active .v5-hud{
+  display:flex;flex-direction:column;gap:8px;
+  position:fixed;top:16px;right:16px;z-index:50;
+  width:468px;max-width:calc(100vw - 32px);
+  color:#F8FAFC;font-family:var(--body);
+  pointer-events:none;
+}
+body.obs.obs-v5-active .v5-hud.pos-tl{top:16px;left:16px;right:auto;bottom:auto;}
+body.obs.obs-v5-active .v5-hud.pos-tr{top:16px;right:16px;left:auto;bottom:auto;}
+body.obs.obs-v5-active .v5-hud.pos-bl{bottom:16px;left:16px;top:auto;right:auto;}
+body.obs.obs-v5-active .v5-hud.pos-br{bottom:16px;right:16px;top:auto;left:auto;}
+.v5-panel{
+  background:rgba(14,17,24,0.88);
+  border:1px solid rgba(255,255,255,0.16);
+  border-radius:14px;
+  padding:12px 14px;
+  box-shadow:0 10px 28px rgba(0,0,0,0.45);
+}
+.v5-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.12);
+}
+.v5-brand{display:flex;align-items:center;gap:8px;min-width:0;}
+.v5-mark{
+  font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.03em;
+  padding:2px 8px;border-radius:6px;background:rgba(255,51,82,0.18);
+  border:1px solid #FF3352;color:#FFFFFF;white-space:nowrap;
+}
+.v5-title{font-size:18px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v5-time-pill{
+  font-size:13.5px;font-weight:800;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,0.10);color:#E2E8F0;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.v5-time-pill.grace{background:rgba(255,184,48,0.22);border:1px solid #FFB830;color:#FEF3C7;}
+.v5-time-pill.final{background:rgba(34,197,94,0.20);border:1px solid #22C55E;color:#DCFCE7;}
+.v5-rank-banner{
+  margin-top:8px;padding:7px 12px;border-radius:10px;
+  background:rgba(255,184,48,0.22);border:1px solid #FFB830;
+  color:#FFFFFF;font-size:18px;font-weight:800;text-align:center;letter-spacing:-.01em;
+}
+.v5-teams{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+.v5-row{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--team-col,rgba(255,255,255,0.16));
+  border-left:4px solid var(--team-col,#FF3352);
+  border-radius:10px;padding:8px 10px 9px;
+}
+.v5-row.is-first{background:rgba(255,184,48,0.09);}
+.v5-row.is-last{border-color:rgba(239,68,68,0.55);border-left-color:#EF4444;}
+.v5-row-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.v5-row-left{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;}
+.v5-rk{font-family:var(--display);font-weight:800;font-size:21px;color:#CBD5E1;min-width:22px;font-variant-numeric:tabular-nums;}
+.v5-row.is-first .v5-rk{color:#FFB830;}
+.v5-tname{font-size:19px;font-weight:800;color:#FFFFFF;line-height:1.1;letter-spacing:-.02em;}
+.v5-badge{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:12.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;
+}
+.v5-badge.ahead{background:rgba(34,197,94,0.20);color:#86EFAC;border:1px solid rgba(34,197,94,0.45);}
+.v5-badge.behind{background:rgba(239,68,68,0.22);color:#FCA5A5;border:1px solid rgba(239,68,68,0.55);}
+.v5-badge.done{background:rgba(255,184,48,0.22);color:#FDE68A;border:1px solid rgba(255,184,48,0.55);}
+.v5-badge.wait{background:rgba(156,163,175,0.20);color:#D1D5DB;border:1px solid rgba(156,163,175,0.45);}
+.v5-badge.prov{background:rgba(255,184,48,0.16);color:#FDE68A;}
+.v5-badge.conf{background:rgba(34,197,94,0.20);color:#86EFAC;}
+.v5-badge.tozero{background:rgba(156,163,175,0.18);color:#CBD5E1;}
+.v5-row-right{display:flex;align-items:baseline;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.v5-score-txt{font-family:var(--display);font-size:20px;font-weight:800;color:#E2E8F0;}
+.v5-pct{font-family:var(--display);font-size:27px;font-weight:800;color:#FFFFFF;line-height:1;}
+.v5-row.is-first .v5-pct{color:#FFB830;}
+.v5-row.is-last .v5-pct{color:#FCA5A5;}
+@keyframes v5NumPulse{
+  0%{color:#86EFAC;background:rgba(34,197,94,0.28);border-radius:6px;padding:0 4px;}
+  100%{background:transparent;padding:0;}
+}
+.v5-num-pulse{animation:v5NumPulse 0.7s ease-out;}
+.v5-track-wrap{display:flex;align-items:center;gap:8px;}
+.v5-track{
+  position:relative;flex:1;height:20px;border-radius:8px;
+  background:rgba(255,255,255,0.10);overflow:visible;
+}
+.v5-fill{
+  height:100%;border-radius:8px;
+  background:var(--bar-col,#FF3352);
+  transition:width .35s ease-out;
+}
+.v5-pace-line{
+  position:absolute;top:-3px;bottom:-3px;width:2.5px;
+  background:#FFFFFF;border-radius:2px;
+  box-shadow:0 0 4px rgba(0,0,0,0.75);
+}
+.v5-wait-chip{
+  font-size:13px;font-weight:800;color:#9CA3AF;
+  background:rgba(156,163,175,0.14);border:1px solid rgba(156,163,175,0.35);
+  border-radius:999px;padding:2px 8px;white-space:nowrap;
+}
+.v5-highlights{
+  margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);
+  display:flex;flex-wrap:wrap;gap:6px;font-size:14.5px;font-weight:700;
+}
+.v5-hl-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 9px;border-radius:8px;background:rgba(255,255,255,0.07);color:#F1F5F9;
+}
+.v5-hl-chip.hot{border:1px solid rgba(255,184,48,0.45);color:#FEF3C7;}
+.v5-hl-chip.cold{border:1px solid rgba(156,163,175,0.40);color:#CBD5E1;}
+.v5-hl-chip.unreg{border:1px solid rgba(239,68,68,0.55);color:#FCA5A5;}
+.v5-foot{
+  margin-top:7px;font-size:12.5px;font-weight:600;color:#9CA3AF;
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.v5-yubiseo{
+  background:rgba(14,17,24,0.92);
+  border:1px solid #00D9FF;
+  border-radius:12px;padding:10px 13px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 22px rgba(0,0,0,0.45);
+}
+.v5-yb-badge{
+  flex-shrink:0;font-size:13px;font-weight:800;
+  padding:4px 8px;border-radius:8px;
+  background:rgba(0,217,255,0.18);border:1px solid rgba(0,217,255,0.55);color:#E0F2FE;
+}
+.v5-yb-text{font-size:16.5px;font-weight:800;color:#FFFFFF;line-height:1.3;}
 </style>
 </head>
 <body>
+
+<aside id="v5RaceHud" class="v5-hud pos-tr" hidden aria-label="킬내기 v5 실시간 경주"></aside>
 
 <header class="top">
   <div class="top-in">
@@ -336,6 +465,7 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
   <p class="foot"><a href="killnaegi.html">룰 보기</a></p>
 </main>
 
+<script src="killrace/race-v5.js"></script>
 <script>
 /* 킬내기 점수판 — 점수 · 순위 · 역전까지 몇 점인지는 전부 서버(mri-academy killrace.cjs · killrace-live.cjs)가 계산한다.
  * 이 화면은 받은 값을 그리기만 한다. 5초마다 다시 받는다. 끝까지 공개한다(가리는 시간 없음 — 지휘 10/4 개정).
@@ -1051,8 +1181,217 @@ body.obs .team.first .obs-bar i{background:#F59E0B;}
     open = {}; load();
   });
 
+  /* ── ?obs=1 v5 실시간 경주 HUD (20초 시트 폴링 + gviz 폴백 + demo=round9 + 유비서 훅) ── */
+  var V5 = typeof window !== "undefined" && window.KillraceV5 ? window.KillraceV5 : null;
+  var v5State = null;
+  var v5Timer = null;
+  var v5DemoTimer = null;
+  var v5SheetTab = qs.get("sheetTab") || "킬내기 v5";
+  var v5SheetParam = qs.get("sheet") || "";
+  var v5Pos = (qs.get("pos") || "tr").toLowerCase();
+  var v5DemoMode = (qs.get("demo") || "").toLowerCase();
+  var v5ShowYubiseo = qs.get("yubiseo") !== "0";
+
+  function v5MmSs(sec){
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var m = Math.floor(s / 60);
+    return m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+  }
+
+  function dispatchYubiseoEvent(evt){
+    if (!evt) return;
+    try {
+      if (typeof window !== "undefined" && typeof window.CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new window.CustomEvent("killrace:yubiseo", { detail: evt }));
+      }
+    } catch (e) {}
+    try {
+      if (typeof window !== "undefined" && typeof window.onKillraceYubiseo === "function") {
+        window.onKillraceYubiseo(evt);
+      }
+      if (typeof window !== "undefined" && typeof window.__KILLRACE_YUBISEO_HOOK__ === "function") {
+        window.__KILLRACE_YUBISEO_HOOK__(evt);
+      }
+    } catch (e) {}
+  }
+
+  function renderV5Hud(st){
+    var hud = $("v5RaceHud");
+    if (!hud || !obsMode || !st || !Array.isArray(st.teams) || !st.teams.length) return;
+    var posCls = (v5Pos === "tl" || v5Pos === "tr" || v5Pos === "bl" || v5Pos === "br") ? ("pos-" + v5Pos) : "pos-tr";
+    hud.className = "v5-hud " + posCls;
+    hud.hidden = false;
+    document.body.classList.add("obs-v5-active");
+
+    var ts = st.timeState || {};
+    var timeCls = ts.status === "final" ? "final" : ts.status === "grace" ? "grace" : "";
+    var timeTxt = ts.status === "final"
+      ? "최종 결과 확정"
+      : ts.status === "grace"
+        ? ("입력 유예 " + v5MmSs(ts.graceRemainSec))
+        : ("페이스 " + Math.round(st.pacePct) + "%");
+
+    var bannerHtml = st.rankBanner
+      ? '<div class="v5-rank-banner" role="status">' + esc(st.rankBanner.text) + "</div>"
+      : "";
+
+    var rowsHtml = st.teams.map(function(t){
+      var crown = t.isFirst ? "👑 " : "";
+      var paceCls = t.paceStatus === "done" ? "done"
+        : t.paceStatus === "ahead" ? "ahead"
+        : t.paceStatus === "behind" ? "behind" : "wait";
+      var stateBadge = t.confirmFlashNote
+        ? '<span class="v5-badge conf">' + esc(t.confirmFlashNote) + "</span>"
+        : t.provisionalCount > 0
+          ? '<span class="v5-badge prov">🟡 잠정</span>'
+          : (t.confirmedCount > 0 ? '<span class="v5-badge conf">🟢 확정</span>' : "");
+      var toZeroBadge = t.timeoutZeroCount > 0 ? '<span class="v5-badge tozero">시간 초과 · 0점</span>' : "";
+      var pulseCls = t.confirmFlash ? " v5-num-pulse" : "";
+      var waitChip = t.pendingRounds > 0 ? '<span class="v5-wait-chip">⏳ ' + t.pendingRounds + "판 대기</span>" : "";
+      var pctDisplay = Math.round(t.progressPct);
+      var barW = Math.max(0, Math.min(100, t.barPct));
+      var paceLeft = Math.max(0, Math.min(100, t.effectivePacePct));
+      return '<div class="v5-row' + (t.isFirst ? " is-first" : "") + (t.isLast ? " is-last" : "") + '" style="--team-col:' + esc(t.color) + ';--bar-col:' + esc(t.barColor) + ';">' +
+        '<div class="v5-row-top">' +
+          '<div class="v5-row-left">' +
+            '<span class="v5-rk">' + t.rank + "</span>" +
+            '<span class="v5-tname">' + crown + esc(t.name) + "</span>" +
+            '<span class="v5-badge ' + paceCls + '">' + esc(t.paceLabel) + "</span>" +
+            stateBadge + toZeroBadge +
+          "</div>" +
+          '<div class="v5-row-right">' +
+            '<span class="v5-score-txt' + pulseCls + '">' + t.score + "/" + t.goal + "</span>" +
+            '<span class="v5-pct' + pulseCls + '">' + pctDisplay + "%</span>" +
+          "</div>" +
+        "</div>" +
+        '<div class="v5-track-wrap">' +
+          '<div class="v5-track">' +
+            '<div class="v5-fill" style="width:' + barW + '%;"></div>' +
+            '<div class="v5-pace-line" style="left:' + paceLeft + '%;" title="지금 이 시각 페이스선"></div>' +
+          "</div>" +
+          waitChip +
+        "</div>" +
+      "</div>";
+    }).join("");
+
+    var hlParts = [];
+    if (st.hotPlayer && st.hotPlayer.nick) {
+      hlParts.push('<span class="v5-hl-chip hot">🔥 핫한 사람 ' + esc(st.hotPlayer.nick) + " · " + st.hotPlayer.kills + "킬 · " + comma(st.hotPlayer.damage) + "딜</span>");
+    }
+    if (st.coldPlayers && st.coldPlayers.length) {
+      hlParts.push('<span class="v5-hl-chip cold">💤 2판 연속 기여 0 · ' + esc(st.coldPlayers.map(function(c){ return c.nick; }).join(", ")) + "</span>");
+    }
+    if (st.unregisteredNicks && st.unregisteredNicks.length) {
+      hlParts.push('<span class="v5-hl-chip unreg">등록 필요: ' + esc(st.unregisteredNicks.join(", ")) + "</span>");
+    }
+    var hlHtml = hlParts.length ? '<div class="v5-highlights">' + hlParts.join("") + "</div>" : "";
+
+    var ybHtml = (v5ShowYubiseo && st.activeYubiseo && st.activeYubiseo.text)
+      ? '<div class="v5-yubiseo" role="status"><span class="v5-yb-badge">유비서</span><span class="v5-yb-text">' + esc(st.activeYubiseo.text) + "</span></div>"
+      : "";
+
+    hud.innerHTML = '<div class="v5-panel">' +
+      '<div class="v5-head">' +
+        '<div class="v5-brand"><span class="v5-mark">GmI</span><span class="v5-title">' + esc(st.title || "킬내기 경주") + (st.roundLabel ? " · " + esc(st.roundLabel) : "") + "</span></div>" +
+        '<span class="v5-time-pill ' + timeCls + '">' + esc(timeTxt) + "</span>" +
+      "</div>" +
+      bannerHtml +
+      '<div class="v5-teams">' + rowsHtml + "</div>" +
+      hlHtml +
+      '<div class="v5-foot"><span>' + esc(st.inputRuleCopy) + "</span><span>상금 0 · 벌칙만</span></div>" +
+    "</div>" + ybHtml;
+  }
+
+  function pushV5Snapshot(raw, opts){
+    if (!V5 || !raw) return null;
+    v5State = V5.computeRaceSnapshot(raw, v5State, opts);
+    renderV5Hud(v5State);
+    if (v5State.yubiseoEvent) dispatchYubiseoEvent(v5State.yubiseoEvent);
+    return v5State;
+  }
+
+  function fetchV5Sheet(){
+    if (!obsMode || !V5) return Promise.resolve(null);
+    var url = GAPI + "/api/killrace/v5-sheet" + (evWant != null ? "?event=" + encodeURIComponent(evWant) : "");
+    return fetch(url, { cache: "no-store" })
+      .then(function(r){ return r && r.ok ? r.json() : null; })
+      .then(function(j){
+        if (j && Array.isArray(j.teams) && j.teams.length) {
+          return pushV5Snapshot(j);
+        }
+        return fetchV5GvizFallback();
+      })
+      .catch(function(){ return fetchV5GvizFallback(); });
+  }
+
+  function fetchV5GvizFallback(){
+    if (!obsMode || !V5) return Promise.resolve(null);
+    var src = v5SheetParam || (B && B.sheetUrl) || "";
+    var gvizUrl = V5.buildGvizUrl(src, v5SheetTab);
+    if (!gvizUrl) return Promise.resolve(null);
+    return fetch(gvizUrl, { cache: "no-store" })
+      .then(function(r){ return r && r.ok ? r.text() : ""; })
+      .then(function(txt){
+        var parsed = V5.parseGvizResponse(txt);
+        return parsed ? pushV5Snapshot(parsed) : null;
+      })
+      .catch(function(){ return null; });
+  }
+
+  function runV5DemoTimeline(snapshots, stepMs, loop){
+    if (!V5 || !Array.isArray(snapshots) || !snapshots.length) return;
+    if (v5DemoTimer) { clearInterval(v5DemoTimer); v5DemoTimer = null; }
+    var idx = 0;
+    v5State = null;
+    var advance = function(){
+      var snap = snapshots[idx];
+      if (!snap) return;
+      pushV5Snapshot(snap, { cooldownMs: 0 });
+      idx++;
+      if (idx >= snapshots.length) {
+        if (loop) { idx = 0; v5State = null; }
+        else if (v5DemoTimer) { clearInterval(v5DemoTimer); v5DemoTimer = null; }
+      }
+    };
+    advance();
+    if (snapshots.length > 1) {
+      v5DemoTimer = setInterval(advance, Math.max(800, Number(stepMs) || 6000));
+    }
+  }
+
+  function initV5ObsRace(){
+    if (!obsMode || !V5) return;
+    if (typeof window !== "undefined") {
+      window.__killraceRaceV5 = {
+        pushSnapshot: pushV5Snapshot,
+        startDemo: function(snaps, stepMs, loop){ runV5DemoTimeline(snaps || V5.getRound9DemoTimeline(), stepMs, loop); },
+        getState: function(){ return v5State; },
+        computeRaceSnapshot: V5.computeRaceSnapshot
+      };
+    }
+    var injected = typeof window !== "undefined" ? window.__KILLRACE_RACE_DEMO__ : null;
+    if (injected) {
+      if (Array.isArray(injected)) {
+        runV5DemoTimeline(injected, Number(qs.get("stepMs")) || 6000, qs.get("loop") === "1");
+      } else if (Array.isArray(injected.snapshots)) {
+        runV5DemoTimeline(injected.snapshots, injected.intervalMs || Number(qs.get("stepMs")) || 6000, !!injected.loop);
+      } else if (typeof injected === "object" && Array.isArray(injected.teams)) {
+        pushV5Snapshot(injected);
+      }
+      return;
+    }
+    if (v5DemoMode === "round9" || v5DemoMode === "1" || v5DemoMode === "true") {
+      var stepMs = Number(qs.get("stepMs")) || 6000;
+      runV5DemoTimeline(V5.getRound9DemoTimeline(), stepMs, qs.get("loop") === "1");
+      return;
+    }
+    fetchV5Sheet();
+    v5Timer = setInterval(fetchV5Sheet, V5.POLL_INTERVAL_MS);
+  }
+
   loadEvents();
   load();
+  initV5ObsRace();
   setInterval(load, 5000);
   setInterval(function(){ renderChips(); renderT25Warn(); }, 15000);
 })();

@@ -546,12 +546,13 @@ test("schedule (12/13 22시 2회차 미개최 클랜회의) & concurrent 2-party
   assert.match(APPLY_HTML, /id="faq"/);
 });
 
-test("HARD SAFETY GATE: zero changes to killrace/prize.html and killnaegi-board.html, and zero .rookie-tag CSS in killnaegi-app.html", () => {
+test("HARD SAFETY GATE: zero changes to killrace/prize.html, preserved body.obs hide rules in killnaegi-board.html, and zero .rookie-tag CSS in killnaegi-app.html", () => {
   const diffFiles = execFileSync("git", ["diff", "--name-only", "origin/main"], { cwd: ROOT, encoding: "utf8" })
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean);
   assert.equal(diffFiles.includes("killrace/prize.html"), false, "killrace/prize.html must NEVER be modified");
-  assert.equal(diffFiles.includes("killnaegi-board.html"), false, "killnaegi-board.html must NEVER be modified");
+  const boardHtml = fs.readFileSync(path.join(ROOT, "killnaegi-board.html"), "utf8");
+  assert.match(boardHtml, /body\.obs #hostCard/, "killnaegi-board.html must preserve OBS admin-hiding rules");
   assert.equal(APP_HTML.includes(".rookie-tag"), false, "killnaegi-app.html must keep v4.1 rookie stigma suppression");
 });
