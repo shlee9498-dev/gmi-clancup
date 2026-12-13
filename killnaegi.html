@@ -93,7 +93,7 @@ main{padding:12px 0 8px;}
 
 .rule-list{list-style:none;font-size:14.5px;line-height:1.9;}
 .rule-list b{color:var(--accent-ink);}
-.pen-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;}
+.pen-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:10px 0;}
 .pen{background:var(--red-soft);border-radius:var(--r-md);padding:8px 4px;text-align:center;font-size:12.5px;color:var(--ink-dim);}
 .pen b{display:block;font-family:var(--display);font-size:22px;color:var(--red);line-height:1.1;}
 .minus{color:var(--red);font-weight:700;}
@@ -408,24 +408,24 @@ footer a{color:var(--ink-dim);}
     <ul class="rule-list">
       <li><b>8명 이상 매일 자율 개최</b> — 4:4 / 4:4:4 / 4×K 자동 팀 밸런싱 <span class="note">(+ 공식 식스맨 대기 자동 충원)</span></li>
       <li><b>마감 시간 룰 (time_cut_mode)</b> — 기본 <b>안 1: 노래방룰 복구</b>(2시간 경과 후 새 판만 금지 · 진행 중 판은 끝까지 집계) / 회차 설정으로 <b>안 2: 도중 컷(하드 컷)</b> 전환 가능 <span class="note">(버닝 없음)</span></li>
-      <li><b>티어 할당제 &amp; 차등 상금 분배</b> — 팀원 1~9T 개인 할당 합이 팀 목표예요. 우승팀 보상은 할당 대비 달성률 기준으로 차등 분배해요 <span class="note">(동주 시트 정본)</span></li>
+      <li><b>티어 할당제 &amp; 무상금 벌칙전 (상금 0 · 벌칙만)</b> — 팀원 1~9T 개인 할당(기존 대비 +30% 반올림 · ×80% 목표반영) 합이 팀 목표예요. 킬내기 상금은 <b>0원</b>이며 벌칙 중심으로 진행해요 <span class="note">(1T 83(66) · 1.5T 72(57) · 2T 55(44) · 3T 42(33) · 4T 35(28) · 5T 29(23) · 6T 21(17) · 7T 17(14) · 8T 14(11) · 9T 10(8) · 배치 전/첫참가 17(14))</span></li>
       <li><b>1~9T 티어 산정식 (팀 1 : 개인 9)</b> — <b>팀 점수(팀 딜 · 치킨 · 연승) 1 : 개인(본인 킬 · 딜) 9</b> 비율(봇 킬 · 봇 딜 제외, 개인 점수 = 본인 킬 + 본인 딜 ÷ 100 기반)로 상대평가 1~9T(상위 4/11/23/40/60/77/89/96% · 1T 챌린저 ~ 9T 브론즈)를 배정해요 <span class="note">(한 번에 한 칸 승급 제한 기본 ON · 첫 5판까지 「잠정」 · 12/12 깐부전 92점 돌파 컷 비파괴 「제외」 적용 · 기록 없을 시 첫참가 · <a href="killnaegi-tiers.html#placementSection">첫 참가자 자동 배치표 보기</a>)</span></li>
       <li><b>20시 / 21시 동시 2파티 운영 규칙</b> — <b>1인 1일 1판</b> 원칙(2번째 신청은 식스맨 대기), 판별 별도 점수판 · 음성방(<code>킬내기-1</code> / <code>킬내기-2</code>) 분리, <b>8명 미만 시 시작 1시간 전 자동 취소</b> 및 다른 시간대 파티 이동 안내, <b>16명 초과 시 4:4 / 4:4 깐부전 자동 묶기</b>, <b>진행자 1명 필수</b></li>
       <li><b>시즌 종합지표 (상금 0) &amp; 시즌 보상 4종</b> — 최소 참여 <b>5회 이상</b> 대상(① 참여 횟수 <b>40%</b> · ② 성장: 시즌 첫 3판 → 마지막 3판 개인 킬·딜 상승폭 <b>40%</b> · ③ 최종 티어 <b>20%</b>) · 보상: <b>리플 피드백권</b>(자기 판 리플 1판 피드백) · <b>킬내기 벌칙 방어권</b>(다음 킬내기 벌칙 1회 면제 · 사용 시 소멸 · 한 시즌 최대 1장 · 유비서 개수 관리) · <b>시즌 칭호 역할</b> · <b>협찬품 추첨권</b></li>
-      <li><b>팀장 실시간 입력 ↔ 봇 자동 검증 선순환</b> — 팀장이 웹앱이나 구글 시트지에 3초 입력하면 즉시 실시간 반영되고, PUBG API 봇이 자동 대조 검증해요 <span class="note">(✅ 일치 / ⚠️ 차이)</span></li>
+      <li><b>팀장 실시간 입력(🟡 잠정) ↔ 봇 자동 확정(🟢 덮어쓰기)</b> — 손입력은 선택이며 입력 시 <b>다음 판 비행기에서 뛰어내리기 전까지</b>(22시 종료 후 5분 유예) 적으면 🟡 잠정으로 바로 반영되고, PUBG API 봇 집계 완료 시 🟢 확정(봇 킬·딜 제외)으로 자동 덮어써져요 <span class="note">(✅ 일치 / ⚠️ 차이)</span></li>
     </ul>
-    <p style="font-size:14.5px;font-weight:700;margin-top:10px;">사망 감점 <span class="note" style="font-weight:400;">팀 안에서 티어가 높은 순서대로 (사망감점 회차 적용)</span></p>
+    <p style="font-size:14.5px;font-weight:700;margin-top:10px;">사망 감점 <span class="note" style="font-weight:400;">기여 0 사망만 티어별 감점 (0킬 &amp; 딜 100 미만 사망 시 · 배치 전/첫참가 임시 7T −2)</span></p>
     <div class="pen-row">
-      <div class="pen">1등<b>−4</b></div><div class="pen">2등<b>−3</b></div><div class="pen">3등<b>−2</b></div><div class="pen">4등<b>−1</b></div>
+      <div class="pen">1T · 1.5T<b>−5</b></div><div class="pen">2T · 3T<b>−4</b></div><div class="pen">4T · 5T<b>−3</b></div><div class="pen">6T · 7T · 배치전<b>−2</b></div><div class="pen">8T · 9T<b>−1</b></div>
     </div>
     <ul class="rule-list">
-      <li>팀 4명을 티어표로 줄 세운 순서예요. 슬롯 번호와 상관없어요 <span class="note">(1티어가 본계정으로 와도 그 실력대로 감점)</span></li>
+      <li>모든 사망이 아니라 <b>기여 0 사망(0킬 &amp; 개인 딜 100 미만)</b>인 판에서만 개인 티어별 감점을 적용해요 — 1킬 이상 또는 딜 100 이상이면 사망해도 감점 0! <span class="note">(1T·1.5T −5 / 2T·3T −4 / 4T·5T −3 / 6T·7T −2 / 8T·9T −1 · 배치 전(임시 7T)/첫참가 −2)</span></li>
       <li>감점은 한 판에 한 사람 한 번이에요</li>
       <li>블루칩으로 살아나 끝까지 살면 그 사람은 감점 없음 <span class="note">(3페이즈 터치분 · 6차 비행기 16:31까지 OK)</span></li>
       <li>살아 있는데 판을 나가면 <span class="minus">−10</span> <span class="note">(킬이 있어도요)</span></li>
       <li>튕겨서 낙하를 못 한 사람이 있으면 그 판은 무효 <span class="note">(0점 · 감점 없음)</span></li>
       <li>낙하한 뒤에 튕기면 그 판은 그대로 인정해요</li>
-      <li>팀 안 1번(팀장)은 팀에서 티어가 가장 높은 사람이에요 <span class="note">(티어가 같으면 티어표 순위가 높은 쪽 · 1~4번은 사망 감점 순서와 같아요)</span></li>
+      <li>팀 안 1번(팀장)은 팀에서 티어가 가장 높은 사람이에요 <span class="note">(티어가 같으면 티어표 순위가 높은 쪽)</span></li>
       <li>맵은 에란겔 → 미라마 → 태이고 → 비켄디 순서로 돌아요</li>
       <li>지정 낙하 — 맵마다 정해진 곳 중 비행기 경로 1.5km 안 한 곳에 내려요 <span class="note">(어기면 −10 · 1.5km 안에 한 곳도 없으면 경로에서 가장 가까운 곳은 인정)</span>
         <ul class="drop-list">
@@ -444,13 +444,13 @@ footer a{color:var(--ink-dim);}
     <h2 class="card-h" id="faqTitle" style="margin-bottom:12px;">자주 묻는 질문</h2>
     <details><summary>카카오 배그로도 되나요?</summary><p>이번에는 스팀으로만 진행해요. 스팀 닉으로 신청해 주세요.</p></details>
     <details><summary>팀으로 신청할 수 있나요?</summary><p>이번에는 솔로 신청만 받아요. 8명 이상 모이면 1~9T 자동 밸런싱으로 4:4 / 4:4:4 팀이 바로 짜여요(공식 드래프트 회차는 <span data-t="close" data-post=" "></span>4번부터 차례로 데려가요).</p></details>
-    <details><summary>티어는 어떻게 매겨지나요?</summary><p><b>팀 점수(팀 딜 · 치킨 · 연승) 1 : 개인(본인 킬 · 딜) 9</b> 비율(봇 킬 · 봇 딜 제외, 개인 점수 = 본인 킬 + 본인 딜 ÷ 100)로 상대평가 1~9T(상위 4/11/23/40/60/77/89/96% · 1T 챌린저 ~ 9T 브론즈)를 배정해요. 급격한 점프를 막기 위해 <b>한 번에 한 칸 승급 제한(기본 ON)</b>이 적용되고, 첫 5판까지는 <b>「잠정」</b> 배지가 붙어요. 처음 참가하는 분은 최고 티어 달성 시즌(20판 이상 시즌만 인정, 미달 시 다음 높은 시즌) 평딜과 지난 시즌(1~8회) 기록을 참고해 자동 배치되며, 기록이 모두 없으면 <b>첫참가</b>로 표시돼요. <a href="killnaegi-tiers.html#placementSection">자동 배치표 보기 →</a></p></details>
+    <details><summary>티어는 어떻게 매겨지나요?</summary><p><b>팀 점수(팀 딜 · 치킨 · 연승) 1 : 개인(본인 킬 · 딜) 9</b> 비율(봇 킬 · 봇 딜 제외, 개인 점수 = 본인 킬 + 본인 딜 ÷ 100)로 상대평가 1~9T(상위 4/11/23/40/60/77/89/96% · 1T 챌린저 ~ 9T 브론즈)를 배정해요. 급격한 점프를 막기 위해 <b>한 번에 한 칸 승급 제한(기본 ON)</b>이 적용되고, 첫 5판까지는 <b>「잠정」</b> 배지가 붙어요. 처음 참가하는 분은 최고 티어 달성 시즌(20판 이상 시즌만 인정, 미달 시 다음 높은 시즌) 평딜과 지난 시즌(1~8회) 기록을 참고해 <b>배치(잠정)</b>로 배정되며(이번 주 경기 기록이 생기면 자동 교체), 기록이 모두 없으면 <b>첫참가</b>(임시 7T 할당 17(14) · 사망 −2)로 표시돼요. <a href="killnaegi-tiers.html#placementSection">자동 배치표 보기 →</a></p></details>
     <details><summary>20시 · 21시 동시 2파티는 어떻게 운영되나요?</summary><p>1인 1일 1판이 원칙이며 같은 날 2번째 신청은 식스맨 대기로 배정돼요. 판별로 별도 점수판과 음성방(<code>킬내기-1</code> / <code>킬내기-2</code>)을 분리해 운영하고, 파티당 진행자 1명이 필수예요. 8명 미만이면 시작 1시간 전 자동 취소 후 다른 시간대 파티로 이동 안내하며, 16명을 넘으면 4:4 / 4:4 깐부전으로 자동 묶어 편성해요. (12/13(일) 22시 2회차는 클랜회의로 미개최돼요.)</p></details>
     <details><summary>시즌 종합지표와 시즌 보상은 무엇인가요?</summary><p>시즌 종합지표는 상금 0(비금전 명예 지표)으로 최소 5회 이상 참여자를 대상으로 ① 참여 횟수 <b>40%</b> · ② 성장(시즌 첫 3판 → 마지막 3판 개인 킬·딜 상승폭) <b>40%</b> · ③ 최종 티어 <b>20%</b>로 집계해요. 시즌 보상은 ① <b>리플 피드백권</b>(자기 판 리플 1판 피드백) ② <b>킬내기 벌칙 방어권</b>(다음 킬내기 벌칙 1회 면제 · 사용 시 소멸 · 한 시즌 최대 1장 · 유비서 개수 관리) ③ <b>시즌 칭호 역할</b> ④ <b>협찬품 추첨권</b> 4종이에요.</p></details>
     <details><summary>슬롯 번호는 어떻게 정해져요?</summary><p>운영진이 티어표로 1~4번 칸을 나눠서 알려 드려요.</p></details>
     <details><summary>저티어 판 / 고티어 판이 뭐예요?</summary><p>5~8티어가 한 분이라도 오시면 저티어 판이에요. 1번은 부계정을 추천하고, 없으면 본계정도 괜찮아요. 계정 빌리기는 금지예요.</p></details>
     <details><summary>20명이 넘으면요?</summary><p>대기로 받아요. 빈자리가 나면 신청한 순서대로 디스코드로 알려 드려요.</p></details>
-    <details><summary>치킨 먹으면 감점 없어요?</summary><p>아니요. 치킨 판에서도 죽은 사람은 감점돼요. 블루칩으로 살아나 끝까지 산 사람만 감점이 빠져요. 살아났다가 다시 죽어도 감점은 한 번이에요.</p></details>
+    <details><summary>치킨 먹으면 감점 없어요?</summary><p>기여 0 사망(0킬 &amp; 개인 딜 100 미만으로 사망)일 때만 티어별 감점이 적용돼요. 치킨 판에서도 기여 0으로 사망했다면 감점되며, 1킬 이상 또는 딜 100 이상이거나 블루칩으로 살아나 끝까지 산 사람은 감점이 없어요.</p></details>
     <details><summary>큐를 돌렸는데 한 명이 튕겼어요</summary><p>낙하하기 전에 튕겼다면 그 판은 무효예요. 남은 사람도 나와서 4명이 다시 돌리면 돼요. 디스코드에 한 줄만 남겨 주세요. 낙하한 뒤에 튕겼다면 그 판은 인정되니 다시 접속해서 이어가 주세요. 이때 남은 팀원이 나가면 이탈이에요.</p></details>
     <details><summary>기절만 시켜도 킬인가요?</summary><p>기절은 킬이 아니에요. 그 딜은 팀 딜에 들어가요. 봇을 잡은 것도 킬이고, 다른 참가 팀을 만나 잡은 킬도 인정해요.</p></details>
     <details><summary>딜 점수는 어떻게 세요?</summary><p>판마다 따로 세요. 그 판 팀 4명 딜을 더해 100으로 나눈 몫이에요. 199면 1점이고, 여러 판 딜을 합쳐서 계산하지 않아요.</p></details>
@@ -803,13 +803,33 @@ function fmtAutoTierVal(t) {
   if (t == null || t === "" || !isFinite(n) || n <= 0 || n > 9) return "";
   return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
 }
+function isAutoPlacementProvisional(p) {
+  if (!p || typeof p !== "object") return false;
+  var src = String(p.tierSource || p.tier_source || "").trim().toLowerCase();
+  if (src === "killrace" || src === "official" || src === "season" || src === "record" || src === "records" || src === "live" || src === "match" || src === "matches") return false;
+  if (src === "placement" || src === "placement_provisional" || src === "provisional_placement" || src === "placement_pending" || src === "batch_placement" || src === "배치(잠정)" || src === "배치") return true;
+  if (p.placementProvisional === true || p.isPlacementProvisional === true || p.provisionalPlacement === true) return true;
+  var lbl = String(p.tierLabel || p.gradeLabel || "").trim();
+  if (/배치\s*\(잠정\)|잠정\s*배치/.test(lbl)) return true;
+  var raw = p.relativeTier != null ? p.relativeTier : p.tier;
+  if (typeof raw === "string" && /배치\s*\(잠정\)|잠정\s*배치/.test(raw)) return true;
+  return false;
+}
+function lookupAutoTierRow(p) {
+  var steam = cleanAutoNick(p && (p.pubgName || p.ign));
+  if (!steam) return null;
+  var hit = AUTO_TIERS_MAP[steam.toLowerCase()];
+  return hit && typeof hit === "object" ? hit : null;
+}
 function resolveAutoEntryTier(p) {
-  var direct = fmtAutoTierVal(p && p.tier);
+  var direct = fmtAutoTierVal(p && (p.relativeTier != null ? p.relativeTier : p.tier));
   if (direct) return direct;
+  var hit = lookupAutoTierRow(p);
+  if (hit) return fmtAutoTierVal(hit.relativeTier != null ? hit.relativeTier : hit.tier);
   var steam = cleanAutoNick(p && (p.pubgName || p.ign));
   if (!steam) return "";
-  var hit = AUTO_TIERS_MAP[steam.toLowerCase()];
-  return hit != null ? fmtAutoTierVal(hit) : "";
+  var legacy = AUTO_TIERS_MAP[steam.toLowerCase()];
+  return legacy != null && typeof legacy !== "object" ? fmtAutoTierVal(legacy) : "";
 }
 function formatAutoEntryLabel(p) {
   var dc = cleanAutoNick(p && (p.discordName || p.discordNick || p.discord));
@@ -978,9 +998,13 @@ function renderAutoApply() {
       $("people").innerHTML = s.entries.map(function (p) {
         var nm = formatAutoEntryLabel(p);
         var isW = /^(sixman_wait|wait|waiting|sub)$/i.test(String(p.role || p.status || ""));
-        var isFirstEntry = !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
+        var hitRow = lookupAutoTierRow(p);
+        var isPlacementProv = isAutoPlacementProvisional(p) || (!fmtAutoTierVal(p && p.tier) && !p.tierSource && !p.tierLabel && isAutoPlacementProvisional(hitRow));
+        var isFirstEntry = !isPlacementProv && !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
         var tVal = isFirstEntry ? "" : resolveAutoEntryTier(p);
-        var tTxt = tVal ? " · " + esc(tVal) + "T" : (isFirstEntry ? " · 첫참가" : "");
+        var tTxt = isPlacementProv
+          ? (tVal ? " · " + esc(tVal) + "T 배치(잠정)" : " · 배치(잠정)")
+          : (tVal ? " · " + esc(tVal) + "T" : (isFirstEntry ? " · 첫참가" : ""));
         return '<span class="person' + (isW ? " wait" : "") + '"><b>' + esc(nm) + "</b>" + tTxt + (isW ? " · 대타" : "") + "</span>";
       }).join("");
     } else {
@@ -1041,8 +1065,8 @@ function loadAutoTiersOnce() {
     .then(function (j) {
       if (j && Array.isArray(j.list)) {
         j.list.forEach(function (r) {
-          if (r && r.ign && isFinite(Number(r.tier))) {
-            AUTO_TIERS_MAP[String(r.ign).trim().toLowerCase()] = Number(r.tier);
+          if (r && r.ign) {
+            AUTO_TIERS_MAP[String(r.ign).trim().toLowerCase()] = r;
           }
         });
         if (AUTO_SESSION) renderAutoApply();

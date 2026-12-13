@@ -612,18 +612,17 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
 
   await flushMicrotasks();
 
-  // 1) Idle -> toggle open form and verify v4 fields + POST /auto/open payload
+  // 1) Idle -> toggle open form and verify v4 fields (상금 0 · 벌칙만) + POST /auto/open payload
   harness.clickAuto("open-toggle");
   const openHtml = harness.getEl("autoBody").innerHTML;
   assert.match(openHtml, /⏱ 딱 2시간 하드 컷 \(노래방룰 폐지\)/);
-  assert.match(openHtml, /id="autoOpenPrizePool"/);
-  assert.match(openHtml, /id="autoOpenPrizeSplit"/);
+  assert.match(openHtml, /상금 0원 · 벌칙만 운영/);
+  assert.equal(openHtml.includes('id="autoOpenPrizePool"'), false, "prize pool input must be removed under 상금 0 · 벌칙만");
+  assert.equal(openHtml.includes('id="autoOpenPrizeSplit"'), false, "prize split select must be removed under 상금 0 · 벌칙만");
   assert.match(openHtml, /id="autoOpenSheetUrl"/);
 
   harness.getEl("autoOpenStart").value = "+15m";
   harness.getEl("autoOpenPenalty").value = "none";
-  harness.getEl("autoOpenPrizePool").value = "40000";
-  harness.getEl("autoOpenPrizeSplit").value = "attainment";
   harness.getEl("autoOpenSheetUrl").value = "https://docs.google.com/spreadsheets/d/1SHEET/edit";
   harness.clickAuto("open-submit");
   await flushMicrotasks();
@@ -633,8 +632,7 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
   assert.equal(openReq.body.durationMin, 120);
   assert.equal(openReq.body.scoring, "race");
   assert.equal(openReq.body.timeCutMode, "hard");
-  assert.equal(openReq.body.prizePoolKrw, 40000);
-  assert.equal(openReq.body.prizeSplitMode, "attainment");
+  assert.equal(openReq.body.prizePoolKrw, 0);
   assert.equal(openReq.body.sheetUrl, "https://docs.google.com/spreadsheets/d/1SHEET/edit");
 
   // 2) Open with 6 players -> shows helper, NOT launch-now button
@@ -676,8 +674,7 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
   assert.deepEqual(launchReqs[0], {
     onlyCheckedIn: false,
     timeCutMode: "hard",
-    prizePoolKrw: 40000,
-    prizeSplitMode: "attainment",
+    prizePoolKrw: 0,
     sheetUrl: "https://docs.google.com/spreadsheets/d/1SHEET/edit",
   });
 
@@ -704,10 +701,11 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
   assert.match(liveBody, /✅ API검증/);
   assert.match(liveBody, /🔄 API대기/);
   assert.match(liveBody, /⚠️ 차이감지/);
-  assert.match(liveBody, /할당 달성률 &amp; 차등 상금 분배/);
-  assert.match(liveBody, /54,000원/);
-  assert.match(liveBody, /달성률 150%<span class="ps-att-cap">150% 상한<\/span>/);
-  assert.equal((liveBody.match(/ps-att-cap/g) || []).length, 1, "150% 상한 note in app home should appear strictly for attainmentCapped === true");
+  assert.match(liveBody, /개인 할당 달성 현황/);
+  assert.match(liveBody, /상금 0원 · 벌칙만/);
+  assert.equal(liveBody.includes("54,000원"), false, "prize KRW must NOT render in killnaegi-app.html under 상금 0");
+  assert.equal(liveBody.includes("150% 상한"), false, "150% cap must NOT render in killnaegi-app.html under 상금 0");
+  assert.equal(liveBody.includes("차등 상금 분배"), false, "differential prize split must NOT render in killnaegi-app.html");
   assert.match(liveBody, /\/api\/killrace\/captain\/sheet-export\?event=20&amp;format=csv/);
   // Token MUST NOT leak into DOM HTML
   assert.equal(liveBody.includes("cap-live-header-token"), false, "myCaptainToken must never appear in DOM HTML");
@@ -757,15 +755,16 @@ test("killnaegi-app.html open form, 8+ launch-now button, captain report & prize
   });
   await flushMicrotasks();
   assert.match(harnessBoard.getEl("rChips").innerHTML, /⏱ 2시간 하드 컷 \(노래방룰 없음\)/);
-  assert.match(harnessBoard.getEl("rChips").innerHTML, /🏆 상금 120,000원/);
+  assert.match(harnessBoard.getEl("rChips").innerHTML, /상금 0 · 벌칙만/);
+  assert.equal(harnessBoard.getEl("rChips").innerHTML.includes("120,000원"), false);
   assert.equal(harnessBoard.getEl("boardCapWrap").hidden, false);
   assert.match(harnessBoard.getEl("boardCapWrap").innerHTML, /📝 팀장 실시간 기록 &amp; 봇 자동 검증/);
   assert.match(harnessBoard.getEl("standings").innerHTML, /🔄 팀장 \+14점 대기 \(실시간 79\)/);
   harnessBoard.clickTeam("알파팀");
-  assert.match(harnessBoard.getEl("standings").innerHTML, /할당 달성률 &amp; 차등 상금 분배/);
-  assert.match(harnessBoard.getEl("standings").innerHTML, /⚠️ 5만원 상한/);
-  assert.match(harnessBoard.getEl("standings").innerHTML, /달성률 150%<span class="ps-att-cap">150% 상한<\/span>/);
-  assert.equal((harnessBoard.getEl("standings").innerHTML.match(/ps-att-cap/g) || []).length, 1);
+  assert.match(harnessBoard.getEl("standings").innerHTML, /개인 할당 달성 현황/);
+  assert.match(harnessBoard.getEl("standings").innerHTML, /상금 0원 · 벌칙만/);
+  assert.equal(harnessBoard.getEl("standings").innerHTML.includes("5만원 상한"), false);
+  assert.equal(harnessBoard.getEl("standings").innerHTML.includes("150% 상한"), false);
 });
 
 test("killnaegi.html #rules includes canonical v4 rules while preserving parser selectors", () => {
@@ -773,8 +772,8 @@ test("killnaegi.html #rules includes canonical v4 rules while preserving parser 
   assert.match(RULES_HTML, /마감 시간 룰 \(time_cut_mode\)/);
   assert.match(RULES_HTML, /안 1: 노래방룰 복구/);
   assert.match(RULES_HTML, /안 2: 도중 컷\(하드 컷\)/);
-  assert.match(RULES_HTML, /티어 할당제 &amp; 차등 상금 분배/);
-  assert.match(RULES_HTML, /팀장 실시간 입력 ↔ 봇 자동 검증 선순환/);
+  assert.match(RULES_HTML, /티어 할당제 &amp; 무상금 벌칙전 \(상금 0 · 벌칙만\)/);
+  assert.match(RULES_HTML, /팀장 실시간 입력\(🟡 잠정\) ↔ 봇 자동 확정\(🟢 덮어쓰기\)/);
   assert.match(RULES_HTML, /class="pen-row"/);
   assert.match(RULES_HTML, /class="drop-list"/);
 });

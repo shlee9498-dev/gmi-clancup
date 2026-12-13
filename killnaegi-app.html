@@ -306,7 +306,7 @@ main{padding-top:14px;}
 .rule-list{list-style:none;font-size:14.5px;line-height:1.9;margin-top:6px;}
 .rule-list b{color:var(--ink);}
 .rule-list .note{color:var(--mute);}
-.pen-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;}
+.pen-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:10px 0;}
 .pen{background:var(--bad-soft);border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;color:var(--body);}
 .pen b{display:block;font-family:var(--display);font-size:22px;color:var(--bad);line-height:1.1;}
 .drop-list{list-style:none;margin:6px 0 2px;padding:0;font-size:13.5px;color:var(--body);}
@@ -824,7 +824,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         <!-- 무상금·자율 회차 기본 표기 — 서버에 prize 또는 sponsor가 등록된 회차일 때만 상금/스폰서 줄 노출 -->
         <div class="spon" id="spon">
           <p id="sponName" hidden></p>
-          <p id="sponFree">참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요</p>
+          <p id="sponFree">참가비 · 상금 0원 · 벌칙만 운영하는 친선 · 실력 티어 측정 회차예요</p>
           <a class="spon-chip" id="sponChip" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener" hidden>스폰서 문의</a>
         </div>
       </div>
@@ -948,7 +948,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       </div>
       <div class="card">
         <h2 class="card-h">티어표</h2>
-        <p class="card-sub">드래프트 · 사망 감점 순서에 쓰는 표예요. 숫자가 작을수록 위예요 · 첫 5판까지 「잠정」 배지가 표시돼요</p>
+        <p class="card-sub">티어별 기여 0 사망 감점(−5~−1) · 개인 할당(+30% 반올림, ×80% 목표반영) 기준표예요. 숫자가 작을수록 위예요 · 배치(잠정) 및 첫 5판까지 「잠정」 배지가 표시돼요</p>
         <div class="tseason-seg" id="tierTabSeasonSeg" role="group" aria-label="티어표 시즌 전환">
           <button type="button" class="tseason-btn" data-tseason="current" aria-pressed="true">🏆 이번 시즌 (9회 + 12/12 깐부전 컷 적용)</button>
           <button type="button" class="tseason-btn" data-tseason="archive" aria-pressed="false">📦 지난 시즌 보관 (1~8회 · 배치고사 참고용)</button>
@@ -1180,10 +1180,34 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var low = String(ign).toLowerCase(), r = local.rows[low] || (local.alias[low] && local.rows[local.alias[low].toLowerCase()]);
     return r ? { tier: r.tier, rank: r.rank, tierIgn: r.ign } : null;
   }
+  // 티어별 기여 0 사망 감점(0킬 & 딜 100 미만 사망 시) · 개인 할당(+30% 반올림, ×80% 목표반영) 정본 (q_1797159 · q_1797160)
+  var TIER_DEATH_PENALTY = { "1": -5, "1.5": -5, "2": -4, "3": -4, "4": -3, "5": -3, "6": -2, "7": -2, "8": -1, "9": -1, "unplaced": -2 };
+  var TIER_ALLOT = {
+    "1": { allot: 83, goal: 66 }, "1.5": { allot: 72, goal: 57 },
+    "2": { allot: 55, goal: 44 }, "3": { allot: 42, goal: 33 },
+    "4": { allot: 35, goal: 28 }, "5": { allot: 29, goal: 23 },
+    "6": { allot: 21, goal: 17 }, "7": { allot: 17, goal: 14 },
+    "8": { allot: 14, goal: 11 }, "9": { allot: 10, goal: 8 },
+    "unplaced": { allot: 17, goal: 14 }
+  };
+  function tierKeyOf(t, isUnplaced) {
+    if (isUnplaced || t === null || t === undefined || t === "") return "unplaced";
+    var n = Number(t);
+    if (!isFinite(n) || n < 1 || n > 9) return "unplaced";
+    return Math.abs(n - 1.5) < 0.01 ? "1.5" : String(Math.round(n));
+  }
+  function deathPenaltyForTier(t, isUnplaced) {
+    var k = tierKeyOf(t, isUnplaced);
+    return TIER_DEATH_PENALTY[k] != null ? TIER_DEATH_PENALTY[k] : TIER_DEATH_PENALTY.unplaced;
+  }
+  function allotForTier(t, isUnplaced) {
+    return TIER_ALLOT[tierKeyOf(t, isUnplaced)] || TIER_ALLOT.unplaced;
+  }
   function clampTierVal(t) {
     if (t === null || t === undefined || t === "") return null;
     var n = Number(t);
     if (!isFinite(n)) return null;
+    if (Math.abs(n - 1.5) < 0.01) return 1;
     var r = Math.round(n);
     return r >= 1 && r <= 9 ? r : null;
   }
@@ -1195,8 +1219,21 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (o.tier != null) return o.tier;
     return null;
   }
+  function isPlacementProvObj(o) {
+    if (!o || typeof o !== "object") return false;
+    var src = String(o.tierSource || o.tier_source || "").trim().toLowerCase();
+    if (src === "killrace" || src === "official" || src === "season" || src === "record" || src === "records" || src === "live" || src === "match" || src === "matches") return false;
+    if (src === "placement" || src === "placement_provisional" || src === "provisional_placement" || src === "placement_pending" || src === "batch_placement" || src === "배치(잠정)" || src === "배치") return true;
+    if (o.placementProvisional === true || o.isPlacementProvisional === true || o.provisionalPlacement === true) return true;
+    var lbl = String(o.tierLabel || o.gradeLabel || "").trim();
+    if (/배치\s*\(잠정\)|잠정\s*배치/.test(lbl)) return true;
+    var raw = rawTierOf(o);
+    if (typeof raw === "string" && /배치\s*\(잠정\)|잠정\s*배치/.test(raw)) return true;
+    return false;
+  }
   function isFirstTierObj(o) {
     if (!o || typeof o !== "object") return false;
+    if (isPlacementProvObj(o)) return false;
     if (o.isFirstParticipation === true || o.firstParticipation === true) return true;
     if (o.tierLabel === "첫참가" || o.gradeLabel === "첫참가" || o.tier === "첫참가" || o.relativeTier === "첫참가" || o.grade === "첫참가" || o.tierGrade === "첫참가") return true;
     return clampTierVal(rawTierOf(o)) == null;
@@ -1206,7 +1243,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     return o.rankedBlended === true || o.isRankedBlended === true || o.tierSource === "blended" || o.tierSource === "ranked";
   }
   function isProvisionalObj(o) {
-    if (!o || typeof o !== "object" || isFirstTierObj(o)) return false;
+    if (!o || typeof o !== "object" || isFirstTierObj(o) || isPlacementProvObj(o)) return false;
     if (o.provisional === true || o.isProvisional === true) return true;
     if (o.provisional === false || o.isProvisional === false) return false;
     if (o.games != null && o.games !== "" && isFinite(Number(o.games))) return Number(o.games) <= 5;
@@ -1290,12 +1327,16 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   }
   function tierOfIgn(ign) {
     return quick("/api/killrace/tiers?ign=" + encodeURIComponent(ign)).then(function (j) {
-      if (j && j.found && (isFirstTierObj(j) || resolveTierVal(j) != null)) {
+      if (j && j.found && (isFirstTierObj(j) || isPlacementProvObj(j) || resolveTierVal(j) != null)) {
         return {
           tier: resolveTierVal(j),
           rank: j.rank,
           tierIgn: j.tierIgn || ign,
           isFirstParticipation: isFirstTierObj(j),
+          placementProvisional: isPlacementProvObj(j),
+          tierSource: j.tierSource || j.tier_source || null,
+          provisional: j.provisional,
+          games: j.games,
           rankedBlended: isRankedBlendedObj(j),
           tierLabel: j.tierLabel || null,
           personalScore: personalScoreOf(j)
@@ -1313,7 +1354,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     return quick("/api/killrace/tiers?season=" + encodeURIComponent(s)).then(function (j) {
       applyTierMeta(j);
       if (j && Array.isArray(j.list) && j.list.length) {
-        return j.list.filter(function (r) { return r && r.ign && (resolveTierVal(r) != null || isFirstTierObj(r)); });
+        return j.list.filter(function (r) { return r && r.ign && (resolveTierVal(r) != null || isFirstTierObj(r) || isPlacementProvObj(r)); });
       }
       if (s === "archive") return [];
       return Promise.reject("empty");
@@ -1405,11 +1446,12 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var tr = (TIERS || []).filter(function (x) { return String(x.ign || "").toLowerCase() === low; })[0] || null;
     var stTier = HOME_STANDING && HOME_STANDING.tier && typeof HOME_STANDING.tier === "object" ? HOME_STANDING.tier : null;
     var srcTier = stTier || tr;
-    var isFirst = !!(srcTier && isFirstTierObj(srcTier));
+    var isPlacementProv = !!(srcTier && isPlacementProvObj(srcTier));
+    var isFirst = !isPlacementProv && !!(srcTier && isFirstTierObj(srcTier));
     var tVal = isFirst ? null : resolveTierVal(srcTier);
     var tNum = tVal != null ? clampTierVal(tVal) : null;
-    var isBlended = !isFirst && !!(srcTier && isRankedBlendedObj(srcTier));
-    var isProv = !isFirst && !!(srcTier && isProvisionalObj(srcTier));
+    var isBlended = !isFirst && !isPlacementProv && !!(srcTier && isRankedBlendedObj(srcTier));
+    var isProv = !isFirst && !isPlacementProv && !!(srcTier && isProvisionalObj(srcTier));
     var isCap = !isFirst && !!(srcTier && isStepCappedObj(srcTier));
     var quotaTxt = "";
     if (AUTO && Array.isArray(AUTO.teams)) {
@@ -1419,15 +1461,23 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         });
       });
     }
+    if (!quotaTxt && srcTier) {
+      var al = allotForTier(tVal, isFirst || tVal == null);
+      var dp = deathPenaltyForTier(tVal, isFirst || tVal == null);
+      quotaTxt = (tVal == null ? "임시 7T 할당 " : "개인 할당 ") + al.allot + "점 (목표 " + al.goal + "점) · 기여0 사망 −" + Math.abs(dp);
+    }
     var lbInfo = HOME_STANDING && HOME_STANDING.leaderboard;
     var rkTxt = lbInfo && lbInfo.rank ? " · 리더보드 " + lbInfo.rank + "위" : "";
-    var embHtml = tNum ? '<img src="assets/tiers/t' + tNum + '.webp" alt="' + tNum + '티어" width="44" height="44">' : (isFirst ? "첫" : "?");
-    var titleSuffix = tNum ? (" · " + tNum + "T " + esc(TIER_NAME_KO[tNum] || "")) : (isFirst ? " · 첫참가" : " · 티어 측정 중");
-    var subText = isFirst
-      ? "킬내기·경쟁전 기록 없음 · 첫 경기 후 1~9T 배정"
-      : ((srcTier && srcTier.rank ? "클랜 내 " + srcTier.rank + "위" : "팀 1 : 개인 9 상대평가 1~9T") + (isProv ? " · 첫 5판 잠정" : "") + (isBlended ? " · 경쟁전 보정" : "") + rkTxt);
+    var embHtml = tNum ? '<img src="assets/tiers/t' + tNum + '.webp" alt="' + esc(tierNum(tVal)) + '티어" width="44" height="44">' : (isPlacementProv ? "배치" : isFirst ? "첫" : "?");
+    var titleSuffix = tVal != null ? (" · " + esc(tierNum(tVal)) + "T " + esc(TIER_NAME_KO[tNum] || "")) : (isPlacementProv ? " · 배치(잠정)" : isFirst ? " · 첫참가" : " · 티어 측정 중");
+    var subText = isPlacementProv
+      ? ((tVal != null ? "배치(잠정)" : "배치(잠정) · 임시 7T 기준") + " · 이번 주 경기 기록이 쌓이면 공식 티어로 자동 교체돼요")
+      : isFirst
+        ? "킬내기·경쟁전 기록 없음 · 첫 경기 후 1~9T 배정"
+        : ((srcTier && srcTier.rank ? "클랜 내 " + srcTier.rank + "위" : "팀 1 : 개인 9 상대평가 1~9T") + (isProv ? " · 첫 5판 잠정" : "") + (isBlended ? " · 경쟁전 보정" : "") + rkTxt);
     box.innerHTML = '<div class="hmt-row"><div class="hmt-emb">' + embHtml + '</div><div class="hmt-info">' +
       '<b>' + esc(ign) + titleSuffix +
+        (isPlacementProv ? '<span class="prov-tag">배치(잠정)</span>' : "") +
         (isProv ? '<span class="prov-tag">잠정</span>' : "") +
         (isCap ? '<span class="stepcap-tag" title="' + esc(stepCapTip(srcTier)) + '">1칸 승급 제한</span>' : "") +
         (isBlended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + '</b>' +
@@ -1438,15 +1488,19 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var pillsEl = $("homeTierPills"), bodyEl = $("homeTierBody"), cntEl = $("homeTierCnt");
     if (!pillsEl || !bodyEl) return;
     var list = TIERS || [];
-    var counts = { all: list.length, first: 0 };
+    var counts = { all: list.length, placement: 0, first: 0 };
     list.forEach(function (r) {
       var t = clampTierVal(resolveTierVal(r));
       if (t) counts[t] = (counts[t] || 0) + 1;
+      else if (isPlacementProvObj(r)) counts.placement++;
       else counts.first++;
     });
     var pills = ['<button type="button" class="htier-pill" data-htier="all" aria-pressed="' + String(HOME_TIER_FILTER === "all") + '">전체 ' + counts.all + "</button>"];
     for (var t = 1; t <= 9; t++) {
       pills.push('<button type="button" class="htier-pill" data-htier="' + t + '" aria-pressed="' + String(String(HOME_TIER_FILTER) === String(t)) + '">' + t + "T " + (counts[t] || 0) + "</button>");
+    }
+    if (counts.placement > 0) {
+      pills.push('<button type="button" class="htier-pill" data-htier="placement" aria-pressed="' + String(HOME_TIER_FILTER === "placement") + '">배치(잠정) ' + counts.placement + "</button>");
     }
     if (counts.first > 0) {
       pills.push('<button type="button" class="htier-pill" data-htier="first" aria-pressed="' + String(HOME_TIER_FILTER === "first") + '">첫참가 ' + counts.first + "</button>");
@@ -1455,8 +1509,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var q = String(HOME_TIER_QUERY || "").trim().toLowerCase();
     var filtered = list.filter(function (r) {
       var tn = clampTierVal(resolveTierVal(r));
-      if (HOME_TIER_FILTER === "first") {
-        if (tn != null) return false;
+      var pl = isPlacementProvObj(r);
+      if (HOME_TIER_FILTER === "placement") {
+        if (!pl) return false;
+      } else if (HOME_TIER_FILTER === "first") {
+        if (tn != null || pl) return false;
       } else if (HOME_TIER_FILTER !== "all" && String(tn) !== String(HOME_TIER_FILTER)) {
         return false;
       }
@@ -1464,7 +1521,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       return true;
     }).sort(function (a, b) {
       var ta = resolveTierVal(a), tb = resolveTierVal(b);
-      return (ta != null ? ta : 99) - (tb != null ? tb : 99) || (Number(a.rank) || 999) - (Number(b.rank) || 999);
+      var sa = ta != null ? ta : (isPlacementProvObj(a) ? 98 : 99);
+      var sb = tb != null ? tb : (isPlacementProvObj(b) ? 98 : 99);
+      return sa - sb || (Number(a.rank) || 999) - (Number(b.rank) || 999);
     });
     if (cntEl) cntEl.textContent = filtered.length + "명";
     if (!filtered.length) {
@@ -1479,14 +1538,17 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var myLow = (ME_IGN || "").toLowerCase();
     bodyEl.innerHTML = filtered.slice(0, 40).map(function (r) {
       var tv = resolveTierVal(r);
-      var isFirst = tv == null;
-      var blended = !isFirst && isRankedBlendedObj(r);
-      var prov = !isFirst && isProvisionalObj(r);
+      var pl = isPlacementProvObj(r);
+      var isFirst = !pl && tv == null;
+      var blended = !isFirst && !pl && isRankedBlendedObj(r);
+      var prov = !isFirst && !pl && isProvisionalObj(r);
       var capped = !isFirst && isStepCappedObj(r);
       var low = String(r.ign || "").toLowerCase();
       var isMe = !!(myLow && low === myLow);
       var g = gamesMap[low] != null ? gamesMap[low] : (r.games != null ? r.games : null);
-      return '<tr' + (isMe ? ' class="is-me"' : "") + '><td><span class="htier-tbadge' + (isFirst ? " first" : "") + '">' + (isFirst ? "첫참가" : esc(tierNum(tv)) + "T") + '</span></td><td><b>' + esc(r.ign) + "</b>" + (isMe ? " (나)" : "") + (prov ? '<span class="prov-tag">잠정</span>' : "") + (capped ? '<span class="stepcap-tag" title="' + esc(stepCapTip(r)) + '">1칸 승급 제한</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + '</td><td class="num" style="text-align:right;font-size:14px;">' + (g != null ? comma(g) + "판" : "—") + "</td></tr>";
+      var badgeCls = tv != null ? "" : " first";
+      var badgeTxt = tv != null ? (esc(tierNum(tv)) + "T") : (pl ? "배치(잠정)" : "첫참가");
+      return '<tr' + (isMe ? ' class="is-me"' : "") + '><td><span class="htier-tbadge' + badgeCls + '">' + badgeTxt + '</span></td><td><b>' + esc(r.ign) + "</b>" + (isMe ? " (나)" : "") + (pl ? '<span class="prov-tag">배치(잠정)</span>' : prov ? '<span class="prov-tag">잠정</span>' : "") + (capped ? '<span class="stepcap-tag" title="' + esc(stepCapTip(r)) + '">1칸 승급 제한</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + '</td><td class="num" style="text-align:right;font-size:14px;">' + (g != null ? comma(g) + "판" : "—") + "</td></tr>";
     }).join("");
   }
   function loadHome() {
@@ -1812,16 +1874,9 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         '<div class="auto-open-row"><label for="autoOpenPenalty">사망 감점 룰</label>' +
           '<select class="auto-open-sel" id="autoOpenPenalty">' +
             '<option value="none"' + (autoOpenPenalty === "none" ? " selected" : "") + '>목표 선착 · 무감점 (기본)</option>' +
-            '<option value="tier_scaled"' + (autoOpenPenalty === "tier_scaled" ? " selected" : "") + '>등급별 차등 감점 (I·M -2 / G -4)</option>' +
+            '<option value="tier_scaled"' + (autoOpenPenalty === "tier_scaled" ? " selected" : "") + '>기여 0 사망 티어별 감점 (1~1.5T -5 · 2~3T -4 · 4~5T -3 · 6~7T/배치전 -2 · 8~9T -1)</option>' +
           '</select></div>' +
-        '<div class="auto-open-row"><label for="autoOpenPrizePool">우승 상금 풀 (원 · 선택)</label>' +
-          '<input type="number" class="auto-open-sel" id="autoOpenPrizePool" min="0" max="10000000" step="1000" inputmode="numeric" placeholder="0 (무상금 친선 · 예: 40000)" value="' + esc(autoOpenPrizePool) + '"></div>' +
-        '<div class="auto-open-row"><label for="autoOpenPrizeSplit">차등 분배 방식</label>' +
-          '<select class="auto-open-sel" id="autoOpenPrizeSplit">' +
-            '<option value="attainment"' + (autoOpenPrizeSplit === "attainment" ? " selected" : "") + '>달성률 차등 (동주 시트 정본)</option>' +
-            '<option value="quota"' + (autoOpenPrizeSplit === "quota" ? " selected" : "") + '>티어 할당 비중</option>' +
-            '<option value="hybrid"' + (autoOpenPrizeSplit === "hybrid" ? " selected" : "") + '>할당 50% + 달성률 50%</option>' +
-          '</select></div>' +
+        '<div><span class="auto-v4-pill">상금 0원 · 벌칙만 운영</span></div>' +
         '<div class="auto-open-row"><label for="autoOpenSheetUrl">동주 구글 시트 링크 (선택)</label>' +
           '<input type="url" class="auto-open-sel" id="autoOpenSheetUrl" maxlength="400" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..." value="' + esc(autoOpenSheetUrl) + '"></div>' +
         '<div class="auto-acts" style="margin-top:2px;">' +
@@ -1879,23 +1934,19 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
   }
   function renderPrizeSplitBox(ps) {
     if (!ps || !Array.isArray(ps.members) || !ps.members.length) return "";
-    var pool = Number(ps.prizePoolKrw) || 0;
-    var modeLabel = SPLIT_MODE_KO[ps.mode] || ps.mode || "달성률 차등";
     var rows = ps.members.map(function (m) {
       var attPct = m.attainmentPct != null ? Math.round(Number(m.attainmentPct)) : Math.round((Number(m.attainment) || 0) * 100);
-      var attCapTag = m.attainmentCapped === true ? '<span class="ps-att-cap">150% 상한</span>' : "";
       var barW = Math.max(0, Math.min(100, attPct));
-      var share = m.sharePct != null ? Number(m.sharePct).toFixed(1) : "0.0";
-      var tierTxt = m.tier != null ? esc(tierNum(Number(m.tier))) + "T " : "";
-      var capBadge = m.overLegalCap ? '<span class="ps-cap">⚠️ 5만원 상한</span>' : "";
-      var rightTxt = pool > 0 ? '<span class="ps-money">' + comma(m.prizeKrw || 0) + "원 (" + share + "%)</span>" : "<span>지분 " + share + "%</span>";
-      return '<div class="ps-row"><div class="ps-top"><b>' + tierTxt + esc(m.ign || (m.slot + "번")) + capBadge + "</b>" + rightTxt + "</div>" +
-        '<div class="ps-meta"><span>할당 ' + (m.quotaPts != null ? Math.round(Number(m.quotaPts)) : "–") + " · 기여 " + (m.contrib != null ? Number(m.contrib).toFixed(1) : "0") + "</span><span>달성률 " + attPct + "%" + attCapTag + "</span></div>" +
+      var pl = isPlacementProvObj(m);
+      var mTier = resolveTierVal(m);
+      var tierTxt = mTier != null
+        ? esc(tierNum(mTier)) + "T" + (pl ? " 배치(잠정) " : " ")
+        : (pl ? "배치(잠정) " : (isFirstTierObj(m) ? "첫참가 " : ""));
+      return '<div class="ps-row"><div class="ps-top"><b>' + tierTxt + esc(m.ign || (m.slot + "번")) + "</b><span>달성률 " + attPct + "%</span></div>" +
+        '<div class="ps-meta"><span>할당 ' + (m.quotaPts != null ? Math.round(Number(m.quotaPts)) : "–") + " · 기여 " + (m.contrib != null ? Number(m.contrib).toFixed(1) : "0") + "</span><span>목표 달성도</span></div>" +
         '<div class="ps-bar"><i style="width:' + barW + '%"></i></div></div>';
     }).join("");
-    return '<div class="ps-box"><div class="ps-h"><span>할당 달성률 &amp; 차등 상금 분배</span><small>' +
-      esc(modeLabel) + (pool > 0 ? " · 풀 " + comma(pool) + "원" : " · 무상금 친선") +
-      (ps.hasOverLegalCap ? " · ⚠️ 5만원 상한" : "") + "</small></div>" + rows + "</div>";
+    return '<div class="ps-box"><div class="ps-h"><span>개인 할당 달성 현황</span><small>상금 0원 · 벌칙만</small></div>' + rows + "</div>";
   }
   function renderCaptainCard(prefix, eventId, teams, boardData, sheetUrl) {
     if (!teams || !teams.length || eventId == null) return "";
@@ -2087,10 +2138,10 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var isActive = isOpen || isCheckin || isLive;
     var rulePill = isActive
       ? (s.racePenalty === "tier_scaled"
-        ? '<span class="auto-rule warn">등급별 차등 감점 (I·M -2 · G -4)</span>'
+        ? '<span class="auto-rule warn">기여 0 사망 티어별 감점 (1~1.5T -5 · 2~3T -4 · 4~5T -3 · 6~7T/배치전 -2 · 8~9T -1)</span>'
         : '<span class="auto-rule">무감점</span>') +
         (s.timeCutMode === "hard" ? ' <span class="auto-rule">⏱ 2시간 하드 컷</span>' : "") +
-        (s.prizePoolKrw > 0 ? ' <span class="auto-rule">🏆 상금 ' + comma(s.prizePoolKrw) + "원</span>" : "")
+        ' <span class="auto-rule">상금 0 · 벌칙만</span>'
       : "";
     var html = "";
     if (s.title) html += '<p class="card-sub" style="margin-top:4px;font-weight:700;color:var(--ink);">' + esc(s.title) + "</p>";
@@ -2187,9 +2238,12 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
           var chk = !!(p.checkedIn || p.checked_in || p.status === "checked_in");
           var src = String(p.source || "").toLowerCase();
           var srcTag = src === "app" ? '<span class="psrc app">앱</span>' : src === "discord" ? '<span class="psrc">디코</span>' : "";
-          var isFirstEntry = !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
+          var isPlacementEntry = isPlacementProvObj(p);
+          var isFirstEntry = !isPlacementEntry && !!(p && (p.isFirstParticipation === true || p.firstParticipation === true || p.tierLabel === "첫참가" || p.tier === "첫참가" || p.relativeTier === "첫참가"));
           var tVal = isFirstEntry ? "" : resolveEntryTier(p);
-          var tierTag = tVal ? ' · <span class="ptier">' + esc(tVal) + "T</span>"
+          var tierTag = isPlacementEntry
+            ? (' · <span class="ptier">' + (tVal ? esc(tVal) + "T 배치(잠정)" : "배치(잠정)") + "</span>")
+            : tVal ? ' · <span class="ptier">' + esc(tVal) + "T</span>"
             : isFirstEntry ? ' · <span class="ptier">첫참가</span>' : "";
           var isMe = !!(p.isMe || (myLow && steamLow && steamLow === myLow));
           return '<span class="pchip' + (isW ? " is-wait" : "") + (isMe ? " me" : "") + '">' + (chk ? "✅ " : "") + esc(nm) + tierTag + (isW ? " (대타)" : "") + srcTag + "</span>";
@@ -2216,8 +2270,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
               voiceHtml + "</span></div>" +
               mems.map(function (m) {
                 var qt = playerQuotaText(m);
+                var mPl = isPlacementProvObj(m);
                 var mTier = resolveTierVal(m);
-                var tr = mTier != null ? esc(tierNum(mTier)) + "T "
+                var tr = mPl
+                  ? (mTier != null ? esc(tierNum(mTier)) + "T 배치(잠정) " : "배치(잠정) ")
+                  : mTier != null ? esc(tierNum(mTier)) + "T "
                   : (m.isFirstParticipation === true || m.tierLabel === "첫참가" || m.tier === "첫참가") ? "첫참가 " : "";
                 return '<div class="ateam-m"><span class="mn">' + tr + esc(safeName(m)) + "</span>" + (qt ? '<span class="mq">' + esc(qt) + "</span>" : "") + "</div>";
               }).join("") + (bt && bt.prizeSplit ? renderPrizeSplitBox(bt.prizeSplit) : "") + "</div>";
@@ -2258,20 +2315,10 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       if (!token()) { startDiscordLogin(); return; }
       var startVal = $("autoOpenStart") ? $("autoOpenStart").value : autoOpenStart;
       var penVal = $("autoOpenPenalty") ? $("autoOpenPenalty").value : autoOpenPenalty;
-      var prizeRaw = $("autoOpenPrizePool") ? $("autoOpenPrizePool").value.trim() : autoOpenPrizePool;
-      var splitVal = $("autoOpenPrizeSplit") ? $("autoOpenPrizeSplit").value : autoOpenPrizeSplit;
       var sheetVal = $("autoOpenSheetUrl") ? $("autoOpenSheetUrl").value.trim() : autoOpenSheetUrl;
       autoOpenStart = startVal;
       autoOpenPenalty = penVal;
-      autoOpenPrizePool = prizeRaw;
-      autoOpenPrizeSplit = splitVal;
       autoOpenSheetUrl = sheetVal;
-      var prizeNum = prizeRaw === "" ? 0 : Number(prizeRaw);
-      if (!isFinite(prizeNum) || Math.floor(prizeNum) !== prizeNum || prizeNum < 0) {
-        autoMsg = { kind: "bad", text: "우승 상금 풀은 0 이상 정수로 적어 주세요." };
-        renderAuto();
-        return;
-      }
       if (sheetVal && !isValidSheetUrl(sheetVal)) {
         autoMsg = { kind: "bad", text: AUTO_ERR.bad_sheet_url };
         renderAuto();
@@ -2283,8 +2330,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         scoring: "race",
         racePenalty: penVal,
         timeCutMode: "hard",
-        prizePoolKrw: prizeNum,
-        prizeSplitMode: splitVal,
+        prizePoolKrw: 0,
         sheetUrl: sheetVal
       };
       autoBusy = true;
@@ -2317,8 +2363,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       var launchPayload = {
         onlyCheckedIn: false,
         timeCutMode: "hard",
-        prizePoolKrw: AUTO.prizePoolKrw || 0,
-        prizeSplitMode: AUTO.prizeSplitMode || "attainment",
+        prizePoolKrw: 0,
         sheetUrl: AUTO.sheetUrl || ""
       };
       autoBusy = true;
@@ -2411,24 +2456,29 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     if (!box || !list || !list.length) return;
     var rows = list.map(function (p, idx) {
       var rawTier = rawTierOf(p);
-      var isFirst = isFirstTierObj(p);
+      var isPl = isPlacementProvObj(p);
+      var isFirst = !isPl && isFirstTierObj(p);
       var g = !isFirst && rawTier != null && rawTier !== "" ? Number(rawTier) : NaN;
-      var gCls = isFirst ? "first" : (isFinite(g) && g <= 2 ? "hi" : isFinite(g) && g <= 5 ? "mid" : "lo");
+      var gCls = (isFirst || (isPl && !isFinite(g))) ? "first" : (isFinite(g) && g <= 2 ? "hi" : isFinite(g) && g <= 5 ? "mid" : "lo");
       var tLabel = p.tierLabel || p.gradeLabel || "";
       var gTxt = isFirst
         ? "첫참가"
-        : (isFinite(g) && g >= 1 && g <= 9
-          ? g + "T" + (tLabel ? " " + tLabel : "")
-          : (tLabel || (idx + 1) + "위"));
+        : (isPl && !isFinite(g))
+          ? "배치(잠정)"
+          : (isFinite(g) && g >= 1 && g <= 9
+            ? tierNum(g) + "T" + (tLabel && !/배치\s*\(잠정\)/.test(tLabel) ? " " + tLabel : "")
+            : (tLabel || (idx + 1) + "위"));
       var embHtml = !isFirst && isFinite(g) && g >= 1 && g <= 9
-        ? '<img class="grade-emblem" src="assets/tiers/t' + Math.round(g) + '.webp" alt="' + esc(gTxt) + '" width="32" height="32" loading="lazy" decoding="async">'
+        ? '<img class="grade-emblem" src="assets/tiers/t' + clampTierVal(g) + '.webp" alt="' + esc(gTxt) + '" width="32" height="32" loading="lazy" decoding="async">'
         : "";
-      var blended = !isFirst && isRankedBlendedObj(p);
-      var prov = !isFirst && isProvisionalObj(p);
+      var blended = !isFirst && !isPl && isRankedBlendedObj(p);
+      var prov = !isFirst && !isPl && isProvisionalObj(p);
       var capped = !isFirst && isStepCappedObj(p);
       var subParts = [];
       if (isFirst) {
         subParts.push("킬내기·경쟁전 기록 없음");
+      } else if (isPl && !isFinite(g)) {
+        subParts.push("배치(잠정) · 이번 주 경기 기록 반영 시 자동 교체");
       } else {
         if (p.kills != null) subParts.push(p.kills + "킬");
         if (p.avgDmg != null && isFinite(Number(p.avgDmg))) subParts.push("평균딜 " + comma(Math.round(Number(p.avgDmg))));
@@ -2441,13 +2491,15 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       var pScore = isFirst ? null : personalScoreOf(p);
       if (isFirst) {
         statHtml = "<b>첫참가</b>";
+      } else if (isPl && pScore == null) {
+        statHtml = "<b>배치(잠정)</b>";
       } else if (pScore != null) {
         statHtml = "<b>" + esc(pScore.toFixed(2)) + "</b>점/판";
       } else {
         var pts = p.score != null ? p.score : p.points != null ? p.points : p.total;
         if (pts != null) statHtml = "<b>" + esc(pts) + "</b>점";
       }
-      return '<li>' + (embHtml || '<span class="grade-emblem" aria-hidden="true"></span>') + '<span style="min-width:0;"><span class="grade-row-top"><b style="overflow-wrap:anywhere;">' + esc(safeName(p)) + '</b><span class="gbadge ' + gCls + '">' + esc(gTxt) + '</span>' + (prov ? '<span class="prov-tag">잠정</span>' : "") + (capped ? '<span class="stepcap-tag" title="' + esc(stepCapTip(p)) + '">1칸 승급 제한</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + '</span><span class="note" style="display:block;margin-top:2px;">' + esc(subParts.join(" · ")) + '</span></span>' +
+      return '<li>' + (embHtml || '<span class="grade-emblem" aria-hidden="true"></span>') + '<span style="min-width:0;"><span class="grade-row-top"><b style="overflow-wrap:anywhere;">' + esc(safeName(p)) + '</b><span class="gbadge ' + gCls + '">' + esc(gTxt) + '</span>' + (isPl ? '<span class="prov-tag">배치(잠정)</span>' : prov ? '<span class="prov-tag">잠정</span>' : "") + (capped ? '<span class="stepcap-tag" title="' + esc(stepCapTip(p)) + '">1칸 승급 제한</span>' : "") + (blended ? '<span class="blend-tag">경쟁전 보정</span>' : "") + '</span><span class="note" style="display:block;margin-top:2px;">' + esc(subParts.join(" · ")) + '</span></span>' +
         '<span class="gstat">' + statHtml + "</span></li>";
     }).join("");
     var tierHref = "killnaegi-tiers.html" + (eventId != null ? "?event=" + encodeURIComponent(eventId) : "");
@@ -2610,8 +2662,11 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       if (!d || !d.linked) { chip.hidden = true; return; }
       var t = d.tier, lb = d.leaderboard, parts = [];
       var tVal = t ? resolveTierVal(t) : null;
-      var tFirst = !!(t && isFirstTierObj(t));
-      parts.push(tVal != null ? "나는 <b>" + esc(tierNum(tVal)) + "티어</b>" : (tFirst ? "나는 <b>첫참가</b>" : "나는 <b>티어 미정</b>"));
+      var tPl = !!(t && isPlacementProvObj(t));
+      var tFirst = !tPl && !!(t && isFirstTierObj(t));
+      parts.push(tVal != null
+        ? ("나는 <b>" + esc(tierNum(tVal)) + "티어</b>" + (tPl ? " (배치(잠정))" : ""))
+        : (tPl ? "나는 <b>배치(잠정)</b>" : tFirst ? "나는 <b>첫참가</b>" : "나는 <b>티어 미정</b>"));
       if (lb) {
         if (lb.standingKnown === false) parts.push('<span class="need">순위는 다음 갱신 뒤 보여요</span>');
         else if (lb.rank) parts.push(badgeHtml(lb.label) + " <b>" + esc(lb.rank) + "위</b>");
@@ -2652,20 +2707,35 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       '<span class="total' + (t.total < 0 ? " minus" : "") + '">' + t.total + "</span></button>" + excludedSummary(t) +
       (isOpen ? '<div class="detail">' + membersOf(t) + renderPrizeSplitBox(t.prizeSplit) + ((t.rows || []).length ? t.rows.map(gameRow).join("") : '<p class="note" style="margin-top:6px;">끝난 판이 아직 없어요</p>') + "</div>" : "") + "</article>";
   }
-  // 팀원 — 티어 칩 · 닉 · 사망 감점 순서(팀 안 티어가 높은 순서 · §1.22). 한 명이라도 티어를 모르면 순서는 적지 않는다
+  // 팀원 — 티어 칩 · 닉 · 개인 티어별 기여 0 사망 감점 정본 (q_1797159 · q_1797160)
   function membersOf(t) {
     var tiers = {};
     (TIERS || []).forEach(function (r) { tiers[String(r.ign).toLowerCase()] = r; });
     var ms = (t.members || []).map(function (m) {
       var tr = tiers[String(m.ign).toLowerCase()] || null;
-      return { slot: m.slot, ign: m.ign, t: tr, tv: tr ? resolveTierVal(tr) : null, isFirst: !!(tr && isFirstTierObj(tr)) };
+      var src = m.tier != null || m.tierSource || m.tierLabel ? m : tr;
+      var isPl = isPlacementProvObj(m) || (!m.tierSource && !m.tierLabel && isPlacementProvObj(tr));
+      var isFirst = !isPl && (isFirstTierObj(m) && (tr ? isFirstTierObj(tr) : true));
+      var tv = isFirst ? null : (resolveTierVal(m) != null ? resolveTierVal(m) : (tr ? resolveTierVal(tr) : null));
+      var penNum = m.deathPenalty != null && isFinite(Number(m.deathPenalty))
+        ? Number(m.deathPenalty)
+        : (tv != null || isPl || isFirst ? deathPenaltyForTier(tv, tv == null) : null);
+      return {
+        slot: m.slot,
+        ign: m.ign,
+        t: src,
+        tv: tv,
+        isPl: isPl,
+        isFirst: isFirst,
+        pen: penNum != null ? ("−" + Math.abs(penNum)) : null
+      };
     });
-    var known = ms.every(function (m) { return m.tv != null; }), pens = RULES && RULES.pens || [];
-    if (known && pens.length) {
-      ms.slice().sort(function (a, b) { return a.tv - b.tv || (a.t.rank || 999) - (b.t.rank || 999); }).forEach(function (m, i) { m.pen = pens[i] || null; });
-    }
     return ms.map(function (m) {
-      return '<div class="mem"><span class="t">' + (m.tv != null ? esc(tierNum(m.tv)) + "티어" : m.isFirst ? "첫참가" : "—") + '</span><span class="n">' + esc(m.ign) + "</span>" + (m.pen ? '<span class="p">사망 ' + esc(m.pen) + "</span>" : "") + "</div>";
+      var tTxt = m.tv != null
+        ? (esc(tierNum(m.tv)) + "티어" + (m.isPl ? "(배치)" : ""))
+        : m.isPl ? "배치(잠정)"
+        : m.isFirst ? "첫참가" : "—";
+      return '<div class="mem"><span class="t">' + tTxt + '</span><span class="n">' + esc(m.ign) + "</span>" + (m.pen ? '<span class="p">기여0 사망 ' + esc(m.pen) + "</span>" : "") + "</div>";
     }).join("");
   }
   function gameRow(g) {
@@ -2741,13 +2811,13 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       if (R.kill) chips.push('<span class="rchip">킬 ' + esc(R.kill) + "</span>");
       if (R.deal) chips.push('<span class="rchip">팀 딜 ' + esc(R.dealUnit || "100") + " = " + esc(R.deal) + "</span>");
       if (R.chicken) chips.push('<span class="rchip">치킨 ' + esc(R.chicken) + "</span>");
-      if (R.pens.length) chips.push('<span class="rchip bad">사망 ' + esc(R.pens[0]) + " ~ " + esc(R.pens[R.pens.length - 1]) + " · 티어 순</span>");
+      if (R.pens.length) chips.push('<span class="rchip bad">기여0 사망 ' + esc(R.pens[0]) + " ~ " + esc(R.pens[R.pens.length - 1]) + " · 티어별</span>");
       if (R.leave) chips.push('<span class="rchip bad">이탈 ' + esc(R.leave) + "</span>");
     }
     chips.push('<span class="rchip">' + (B.excludeBots ? "봇 킬 · 딜 제외" : "봇 킬도 인정") + "</span>");
     if (B.timeCutMode === "hard") chips.push('<span class="rchip">⏱ 2시간 하드 컷 (노래방룰 없음)</span>');
     else chips.push('<span class="rchip">🎤 노래방룰 (2시간 후 새 판 금지 · 진행 판 끝까지)</span>');
-    if (B.prizePoolKrw > 0) chips.push('<span class="rchip">🏆 상금 ' + comma(B.prizePoolKrw) + "원</span>");
+    chips.push('<span class="rchip">상금 0 · 벌칙만</span>');
     $("rChips").innerHTML = chips.join("");
     var capWrap = $("boardCapWrap");
     if (capWrap) {
@@ -2885,15 +2955,17 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     $("meName").textContent = name;
     var sq = $("meTier");
     var tVal = t ? resolveTierVal(t) : null;
-    var tFirst = !!(t && isFirstTierObj(t));
+    var tPl = !!(t && isPlacementProvObj(t));
+    var tFirst = !tPl && !!(t && isFirstTierObj(t));
     sq.className = "tier-sq" + (tVal != null ? "" : " none");
-    sq.querySelector("b").textContent = tVal != null ? tierNum(tVal) : (tFirst ? "첫" : "?");
-    sq.querySelector("small").textContent = tFirst ? "첫참가" : "티어";
+    sq.querySelector("b").textContent = tVal != null ? tierNum(tVal) : (tPl ? "배치" : tFirst ? "첫" : "?");
+    sq.querySelector("small").textContent = tPl ? "배치(잠정)" : tFirst ? "첫참가" : "티어";
     var subs = [];
     if (p && p.aka && p.aka.length) subs.push("다른 닉 " + p.aka.join(" · ") + " 합쳐서 보여요");
-    if (tFirst) subs.push("킬내기·경쟁전 기록 없음 (첫참가)");
+    if (tPl) subs.push("배치(잠정) · 이번 주 경기 기록 반영 시 공식 티어로 자동 교체");
+    else if (tFirst) subs.push("킬내기·경쟁전 기록 없음 (첫참가)");
     else if (t && t.rank) subs.push("티어 순위 " + t.rank + "위" + (t.tierIgn && t.tierIgn.toLowerCase() !== String(name).toLowerCase() ? "(" + t.tierIgn + " 기준)" : ""));
-    if (!tFirst && t && isRankedBlendedObj(t)) subs.push("10판 미만 경쟁전 보정");
+    if (!tFirst && !tPl && t && isRankedBlendedObj(t)) subs.push("10판 미만 경쟁전 보정");
     $("meSub").textContent = subs.join(" · ");
     $("meKpg").textContent = p ? p.killsPerGame : "—";
     $("meDpg").textContent = p ? p.damagePerGame : "—";
@@ -3358,34 +3430,48 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       if (career) (career.players || []).forEach(function (p) {
         [p.ign].concat(p.aka || []).forEach(function (n) { games[String(n).toLowerCase()] = p.games; });
       });
-      var by = {}, firstList = [];
+      var by = {}, placementList = [], firstList = [];
       list.forEach(function (t) {
         var tv = resolveTierVal(t);
-        if (tv == null) firstList.push(t);
-        else (by[tv] = by[tv] || []).push(t);
+        if (tv != null) (by[tv] = by[tv] || []).push(t);
+        else if (isPlacementProvObj(t)) placementList.push(t);
+        else firstList.push(t);
       });
       var blocks = Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (tier) {
         var row = by[tier].sort(function (a, b) { return (a.rank == null ? 999 : a.rank) - (b.rank == null ? 999 : b.rank); });
-        return '<div class="tier"><div class="tier-h"><span class="num">' + tier + "</span><small>티어 · " + row.length + "명</small></div>" +
+        var al = allotForTier(tier, false);
+        var dp = deathPenaltyForTier(tier, false);
+        return '<div class="tier"><div class="tier-h"><span class="num">' + tier + "</span><small>티어 · " + row.length + "명 · 할당 " + al.allot + "(" + al.goal + ") · 기여0 사망 −" + Math.abs(dp) + "</small></div>" +
           '<div class="nicks">' + row.map(function (t) {
             var g = games[String(t.ign).toLowerCase()];
             var gVal = g != null ? g : (t.games != null ? t.games : 0);
-            var prov = isProvisionalObj(t);
+            var pl = isPlacementProvObj(t);
+            var prov = !pl && isProvisionalObj(t);
             var capped = isStepCappedObj(t);
-            var thin = prov || (career && !(gVal >= 10)) || isRankedBlendedObj(t);
+            var thin = pl || prov || (career && !(gVal >= 10)) || isRankedBlendedObj(t);
             var titleBits = [];
             if (career) titleBits.push((TIER_SEASON === "archive" ? "지난 시즌 " : "공식 ") + gVal + "판");
-            if (prov) titleBits.push("잠정 (첫 5판)");
+            if (pl) titleBits.push("배치(잠정)");
+            else if (prov) titleBits.push("잠정 (첫 5판)");
             if (capped) titleBits.push(stepCapTip(t));
-            if (isRankedBlendedObj(t)) titleBits.push("경쟁전 보정");
+            if (!pl && isRankedBlendedObj(t)) titleBits.push("경쟁전 보정");
             var title = titleBits.join(" · ");
-            return '<span class="nick' + (thin ? " thin" : "") + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + esc(t.ign) + (prov ? ' <small style="color:#92400E;font-weight:800;">잠정</small>' : "") + (capped ? ' <small style="color:#6B21A8;font-weight:700;">1칸제한</small>' : "") + "</span>";
+            return '<span class="nick' + (thin ? " thin" : "") + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + esc(t.ign) + (pl ? ' <small style="color:#92400E;font-weight:800;">배치(잠정)</small>' : prov ? ' <small style="color:#92400E;font-weight:800;">잠정</small>' : "") + (capped ? ' <small style="color:#6B21A8;font-weight:700;">1칸제한</small>' : "") + "</span>";
           }).join("") + "</div></div>";
       });
+      if (placementList.length) {
+        placementList.sort(function (a, b) { return String(a.ign || "").localeCompare(String(b.ign || "")); });
+        blocks.push(
+          '<div class="tier"><div class="tier-h"><span class="num" style="font-size:20px;">배치(잠정)</span><small>임시 7T (할당 17(14) · 기여0 사망 −2) · ' + placementList.length + "명</small></div>" +
+          '<div class="nicks">' + placementList.map(function (t) {
+            return '<span class="nick thin" title="배치(잠정) · 이번 주 경기 기록 반영 시 공식 티어로 자동 교체">' + esc(t.ign) + "</span>";
+          }).join("") + "</div></div>"
+        );
+      }
       if (firstList.length) {
         firstList.sort(function (a, b) { return String(a.ign || "").localeCompare(String(b.ign || "")); });
         blocks.push(
-          '<div class="tier"><div class="tier-h"><span class="num" style="font-size:20px;">첫참가</span><small>기록 없음 · ' + firstList.length + "명</small></div>" +
+          '<div class="tier"><div class="tier-h"><span class="num" style="font-size:20px;">첫참가</span><small>기록 없음 (임시 7T 할당 17(14) · 기여0 사망 −2) · ' + firstList.length + "명</small></div>" +
           '<div class="nicks">' + firstList.map(function (t) {
             return '<span class="nick thin" title="킬내기·경쟁전 기록 없음 (첫참가)">' + esc(t.ign) + "</span>";
           }).join("") + "</div></div>"
@@ -3442,16 +3528,8 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     }).join("") : "";
     // 절 번호(§1.33.5 · §1.33.6)는 내부 계약 번호라 화면에 안 보인다 — 아래 각 줄 sec 인자는 코드 읽는 사람용(10/13 지휘)
     var row = function (no, title, sec, body) { return '<div class="sum-row"><h3><span class="no">' + no + "</span>" + title + "</h3>" + body + "</div>"; };
-    var prizeRow = hasPrize
-      ? row(5, '팀 안 상금 나누기 <span class="ex-tag">예시예요</span>', "§1.33.6",
-          "<p style=\"margin-bottom:6px;\">팀 안 1번부터 4번까지 10 : 7 : 5 : 2로 나눠요. 상금 30만 원 회차라면 이렇게 돼요</p>" +
-          '<table class="split"><thead><tr><th scope="col"></th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">3번</th><th scope="col">4번</th></tr></thead><tbody>' +
-          '<tr class="ratio"><th scope="row">비율</th><td>10</td><td>7</td><td>5</td><td>2</td></tr>' +
-          '<tr><th scope="row">1등 팀<br>24만</th><td class="num">10만</td><td class="num">7만</td><td class="num">5만</td><td class="num">2만</td></tr>' +
-          '<tr><th scope="row">2등 팀<br>6만</th><td class="num">2.5만</td><td class="num">1.75만</td><td class="num">1.25만</td><td class="num">0.5만</td></tr></tbody></table>' +
-          '<p class="note" style="margin-top:6px;">상금 총액 · 팀 몫은 그 회차 공지를 따라요</p>')
-      : row(5, "참가비 · 상금 없음", "§1.33.6",
-          "<p>참가비 · 상금 없는 친선 · 실력 티어 측정 회차예요. 경기 기록은 공식 1~9티어 분배표에 바로 반영돼요</p>");
+    var prizeRow = row(5, "상금 0원 · 벌칙만 운영", "§1.33.6",
+      "<p>참가비와 상금은 모두 0원이며 벌칙 중심으로 진행해요. 경기 기록은 공식 1~9티어 분배표에 바로 반영돼요</p>");
     return '<div class="card"><h2 class="card-h">한눈에 보기</h2><p class="card-sub">자세한 룰은 아래에 있어요</p>' +
       row(1, "1번 = 팀장", "§1.33.5", "<p>팀 안에서 티어가 가장 높은 사람이 1번(팀장)이에요. 티어가 같으면 티어표 순위가 높은 쪽이에요. 1번부터 4번까지 같은 순서로 줄 세워요</p>") +
       (maps.length ? row(2, "맵 4개 고정", "§1.33.5", '<div class="maps">' + maps.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("<i>→</i>") + "</div>") : "") +
