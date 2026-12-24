@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>GmI 킬내기</title>
 <meta name="description" content="GmI 킬내기 신청 · 점수판 · 내 기록 · 선물함 · 룰 · 티어를 한곳에서 봐요">
-<meta property="og:title" content="GmI 킬내기">
-<meta property="og:description" content="신청 · 점수판 · 내 기록 · 선물함 · 룰 · 티어를 한곳에서 봐요">
+<meta property="og:title" content="GmI 킬내기 앱 | 선물함">
+<meta property="og:description" content="킬내기 신청 · 점수판 · 내 기록 · 티어 · 선물함(기프티콘)을 한곳에서 봐요">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kill.mriacademy.gg/">
+<meta property="og:image" content="https://kill.mriacademy.gg/img/killnaegi-icon-512.png">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0F2B1C">
 <meta name="color-scheme" content="only light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3094,7 +3098,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 
   /* ---------- 선물함 ---------- */
   var GIFT = { coin: null, prize: null, gifts: null }, OPENED = {};
-  var connectCard = '<div class="card"><h2 class="card-h">디스코드로 연결하면 보여요</h2><p class="card-sub">코인 · 상금 · 선물은 내 계정에 쌓여요</p><a class="btn dark wide" href="killrace/">연결하기</a></div>';
+  var connectCard = '<div class="card"><h2 class="card-h">디스코드로 연결하면 보여요</h2><p class="card-sub">코인 · 상금 · 선물은 내 계정에 쌓여요</p><a class="btn dark wide" href="killrace/#account">연결하기</a></div>';
   function loadGift() {
     if (!token()) { $("gCoin").textContent = "—"; $("gPrize").textContent = "—"; $("giftOut").innerHTML = connectCard + giftNote(); return; }
     Promise.all([api("/api/killrace/me/coin"), api("/api/killrace/me/prize"), api("/api/killrace/me/gifts"), loadSwitches()]).then(function (r) {
@@ -3110,7 +3114,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     $("gCoin").textContent = c && c.ok ? comma(c.body.balance) : "—";
     $("gPrize").textContent = pz && pz.ok && pz.body.linked !== false ? comma(pz.body.balance) : "—";
     // 계정 연결 안내 — 스팀을 아직 안 이었으면 0 으로 보이니 먼저 알린다
-    if ((c && c.ok && c.body.linked === false) || (g && g.ok && g.body.linked === false)) html += '<div class="card"><h2 class="card-h">스팀 닉을 연결해 주세요</h2><p class="card-sub">연결하면 그동안 쌓인 코인이 바로 보여요</p><a class="btn line wide" href="killrace/">내 계정으로</a></div>';
+    if ((c && c.ok && c.body.linked === false) || (g && g.ok && g.body.linked === false)) html += '<div class="card"><h2 class="card-h">스팀 닉을 연결해 주세요</h2><p class="card-sub">연결하면 그동안 쌓인 코인이 바로 보여요</p><a class="btn line wide" href="killrace/#account">내 계정으로</a></div>';
     // 도착한 선물
     html += '<div class="card"><h2 class="card-h">도착한 선물</h2>';
     if (!g || !g.ok) html += failRow("선물을");
@@ -3205,7 +3209,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
     var html = "";
     var lock = V.lockedReason && V.lockedReason !== "closed" ? V.lockedReason : null;
     if (lock) html += '<div class="lock">' + esc(LOCK[lock] || "지금은 투표할 수 없어요") + "</div>" +
-      (lock === "not_member" || lock === "not_linked" ? '<a class="btn line wide" href="killrace/">내 계정으로</a>' : "");
+      (lock === "not_member" || lock === "not_linked" ? '<a class="btn line wide" href="killrace/#account">내 계정으로</a>' : "");
     if (closed && V.results) {
       var res = V.results, max = Math.max.apply(null, [1].concat((res.counts || []).map(function (c) { return c.votes; })));
       var cnt = {}; (res.counts || []).forEach(function (c) { cnt[c.key] = c.votes; });
@@ -3285,7 +3289,7 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
       var m = r[1];
       fbOn = r[0].feedback === true;
       if (!token() || (m && m.status === 401)) {
-        fbState("body", fbOn ? '<p class="msg">디스코드로 연결하면 남길 수 있어요</p><a class="btn dark wide" href="killrace/">연결하기</a>' : fbReady());
+        fbState("body", fbOn ? '<p class="msg">디스코드로 연결하면 남길 수 있어요</p><a class="btn dark wide" href="killrace/#account">연결하기</a>' : fbReady());
         $("fbAdmin").hidden = true; return;
       }
       if (m && (m.status === 0 || m.status >= 500)) { fbState("fail"); return; }
