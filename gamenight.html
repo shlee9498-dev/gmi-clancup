@@ -24,6 +24,7 @@
   --text:#191825;--sub:#5D5A72;
   --indigo:#6366F1;--violet:#7C5CFF;--indigo-ink:#4F46E5;--indigo-soft:#F5F3FF;
   --rose:#F43F5E;--rose-ink:#BE123C;--rose-soft:#FFF1F2;
+  --amber:#F59E0B;--amber-ink:#7A3E00;--amber-soft:#FFF4DC;--green-ink:#166038;--green-soft:#E2F6EA;
   --shadow:0 1px 2px rgba(34,24,72,.04),0 6px 24px rgba(34,24,72,.06);
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
@@ -68,7 +69,7 @@ h1{font-size:32px;line-height:1.28;font-weight:800;letter-spacing:-.02em;text-wr
 .clock{font-size:48px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:2px 0 14px;white-space:nowrap}
 .total{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--sub);font-weight:600;padding-top:12px;border-top:1px solid var(--line)}
 .total b{font-size:24px;font-weight:800;color:var(--indigo-ink)}
-.bar{display:grid;grid-template-columns:160px minmax(0,1fr) 44px 56px;align-items:center;gap:12px;width:100%;min-height:38px;padding:6px 10px;border:0;background:none;text-align:left;border-radius:8px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 126px 44px 56px;align-items:center;gap:12px;width:100%;min-height:38px;padding:6px 10px;border:0;background:none;text-align:left;border-radius:8px}
 .bar:hover,.bar:active{background:var(--indigo-soft)}
 .bar .nm{font-weight:600}
 .bar .track{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
@@ -77,6 +78,12 @@ h1{font-size:32px;line-height:1.28;font-weight:800;letter-spacing:-.02em;text-wr
 .bar.lead .fill{background:var(--rose)}
 .bar .ct{text-align:right;font-weight:800}
 .bar .pc{text-align:right;color:var(--sub)}
+.bar .by{text-align:right;color:var(--sub);font-size:13px;white-space:nowrap}
+
+.live-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin:0 10px 10px;font-weight:700}
+.sync{display:inline-flex;align-items:center;gap:7px;padding:3px 12px;border-radius:99px;background:var(--green-soft);color:var(--green-ink);font-size:13px;white-space:nowrap}
+.sync::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.sync.off{background:var(--amber-soft);color:var(--amber-ink)}
 
 /* 신청서 */
 .main{padding-top:44px;padding-bottom:88px}
@@ -93,6 +100,11 @@ h1{font-size:32px;line-height:1.28;font-weight:800;letter-spacing:-.02em;text-wr
 .in:hover{border-color:var(--sub)}
 .in:focus{outline:2px solid var(--indigo-ink);outline-offset:-1px}
 .in[aria-invalid=true]{border-color:var(--rose-ink);background:var(--rose-soft)}
+.warn{padding:14px 16px;border:2px solid var(--amber);border-radius:12px;background:var(--amber-soft);color:var(--amber-ink);font-weight:600;line-height:1.6}
+.warn b{display:block;font-size:16px;font-weight:800}
+#dup{margin-top:12px}
+.block{display:grid;gap:12px;margin-top:24px;border-color:var(--rose);background:var(--rose-soft);color:var(--rose-ink)}
+.block .cta{justify-self:start;min-height:52px;padding:8px 22px;font-size:16px;line-height:1.35}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative;display:inline-flex}
 .chip input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
@@ -115,9 +127,10 @@ h1{font-size:32px;line-height:1.28;font-weight:800;letter-spacing:-.02em;text-wr
 .on .box{background:var(--indigo-ink);border-color:var(--indigo-ink)!important}
 .box svg{width:14px;height:14px;opacity:0}
 .on .box svg{opacity:1}
-.game-t b{display:block;font-size:18px;font-weight:700;line-height:1.35}
+.game-t b{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:18px;font-weight:700;line-height:1.35}
 .game-t small{display:block;font-size:14px;color:var(--sub)}
 .game-t .n{color:var(--sub);font-weight:700;white-space:nowrap}
+.done{padding:2px 10px;border-radius:99px;background:var(--amber-soft);color:var(--amber-ink);font-size:13px;font-weight:800;white-space:nowrap}
 .fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1),visibility .26s}
 .on .fold{grid-template-rows:1fr;visibility:visible}
 .fold>div{overflow:hidden;min-height:0}
@@ -167,12 +180,11 @@ th{text-align:left;font-weight:700;font-size:14px;color:var(--sub);padding:10px 
 th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
 td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:hover{background:var(--bg)}
-.nick{font-weight:700;font-size:16px}
+.nick{font-weight:700;font-size:16px;margin-right:8px}
 .mine .nick{color:var(--indigo-ink)}
 .tag,.tier{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
-.tag{background:var(--soft);color:var(--sub);margin-left:8px;vertical-align:1px}
-.tag.trainee{background:var(--rose-soft);color:var(--rose-ink)}
-.tag.clan{background:var(--indigo-soft);color:var(--indigo-ink)}
+.tag{background:var(--soft);color:var(--sub);margin-right:6px;vertical-align:1px}
+.tag.s-discord{background:var(--indigo-soft);color:var(--indigo-ink)}.tag.s-web{background:var(--green-soft);color:var(--green-ink)}.tag.s-both{background:var(--rose-soft);color:var(--rose-ink)}
 .tier{padding:3px 11px;background:var(--soft);color:var(--sub)}
 .t-low{background:#F6EEE7;color:#7A4A22}.t-silver{background:#EDF0F4;color:#475569}.t-gold{background:#FDF3D3;color:#7A5200}
 .t-plat{background:#E0F5F4;color:#11615F}.t-em{background:#E2F6EA;color:#166038}.t-dia{background:#E5F0FE;color:#1D4FA8}
@@ -199,7 +211,8 @@ tbody tr:hover{background:var(--bg)}
   .steps li{padding:12px 14px}
   .live{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:12px;padding:18px 16px 12px}
   .clock{font-size:44px;margin-bottom:10px}
-  .bar{grid-template-columns:minmax(0,1fr) 40px 54px;gap:4px 8px;padding:6px 0;min-height:46px}
+  .live-h{margin:0 0 4px}
+  .bar{grid-template-columns:minmax(0,1fr) auto 40px 54px;gap:4px 8px;padding:6px 0;min-height:46px}
   .bar .track{grid-column:1/-1;grid-row:2;height:8px}
   .main{padding-top:32px;padding-bottom:56px}
   .sec-h{font-size:21px}
@@ -212,6 +225,7 @@ tbody tr:hover{background:var(--bg)}
   .fields{grid-template-columns:minmax(0,1fr);padding:2px 16px 20px}
   .fields .chip span{padding:0 14px}
   .cta,.cancel{width:100%}
+  .block .cta{justify-self:stretch}
   .board{margin-top:40px;padding:20px 16px 16px}
   .tools{width:100%}.tools .btn{flex:1}
   .tabs{margin-left:-16px;margin-right:-16px;padding:0 8px}
@@ -237,28 +251,32 @@ tbody tr:hover{background:var(--bg)}
       <p class="bubble">안녕하세요, 유비서예요! 오늘 크리스마스 저녁 내전, 팀 밸런스 딱 맞게 짤 수 있게 참여할 종목이랑 최고 티어, 포지션 남겨 주세요!</p>
     </div>
     <ol class="steps" aria-label="디스코드 투표와 이 페이지의 차이">
-      <li><b><i>STEP 1</i>디스코드 투표</b>하고 싶은 종목 투표</li>
+      <li><b><i>STEP 1</i>디스코드 투표</b>하고 싶은 종목 투표, 여기 집계에 바로 합산</li>
       <li class="here"><b><i>STEP 2</i>지금 이 페이지</b><strong>실제 참여 신청</strong> 및 팀 밸런스용 최고 티어, 포지션 등록 (클랜원, 45기 텟생, 지인 모두 참여 가능)</li>
     </ol>
   </div>
-  <section class="live card" aria-label="종목별 참여 신청 인원">
+  <section class="live card" aria-label="디스코드 투표와 사이트 통합 인원">
     <div>
       <p class="clock-label" id="clockLabel">시작까지</p>
       <p class="clock" id="clock" role="timer" aria-live="off">--:--:--</p>
-      <p class="total">지금까지 신청한 인원 <b id="total">-</b></p>
+      <p class="total">디코 + 사이트 통합 인원 <b id="total">-</b></p>
     </div>
-    <div id="bars"></div>
+    <div>
+      <p class="live-h">디스코드 투표 + 사이트 실시간 통합 집계 (중복 자동 제외)<span class="sync" id="sync" hidden></span></p>
+      <div id="bars"></div>
+    </div>
   </section>
 </header>
 
 <main class="wrap main">
   <form id="form" novalidate>
     <h2 class="sec-h">신청자 정보</h2>
-    <p class="sec-p">디스코드 투표와 별개로 실제 참여 신청은 여기서 받아요. 같은 닉네임으로 다시 신청하면 내용이 바뀌어요.</p>
+    <p class="sec-p">디스코드에서 쓰는 닉네임을 그대로 적어 주세요. 디코에서 이미 투표한 종목은 1표로 합쳐지고, 같은 닉네임으로 다시 신청하면 내용이 바뀌어요.</p>
     <div class="me card">
       <div>
         <label class="lb" for="nick">GmI 클랜 닉네임<i class="req">필수</i></label>
-        <input class="in" id="nick" maxlength="30" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="디스코드에서 쓰는 닉네임">
+        <input class="in" id="nick" maxlength="30" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="디스코드에서 쓰는 닉네임" aria-describedby="dup">
+        <div class="warn" id="dup" role="status" hidden></div>
       </div>
       <fieldset><legend class="lb">소속</legend><div class="chips aff" id="aff"></div></fieldset>
       <fieldset class="wide"><legend class="lb">참여 가능 시간</legend><div class="chips avail" id="avail"></div></fieldset>
@@ -268,6 +286,10 @@ tbody tr:hover{background:var(--bg)}
     <p class="sec-p">여러 종목을 함께 신청해도 돼요. 고른 종목마다 최고 티어와 포지션을 적어 주세요.</p>
     <div class="games" id="games"></div>
 
+    <div class="warn block" id="block" role="alert" hidden>
+      <p id="blockText"></p>
+      <button class="cta" id="tierOnly" type="button">디코 투표 유지 + 티어, 포지션만 추가 등록</button>
+    </div>
     <div class="send">
       <button class="cta" id="submit" type="submit">참여 신청 및 티어 등록</button>
       <button class="btn cancel" id="cancel" type="button" hidden>신청 취소</button>
@@ -291,10 +313,11 @@ tbody tr:hover{background:var(--bg)}
   "use strict";
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var API = (LOCAL && new URLSearchParams(location.search).get("api")) || "https://worker-production-06b8.up.railway.app";
-  var URL_BOARD = API + "/api/gamenight/2026-12-25", URL_VOTE = URL_BOARD + "/vote";
+  var URL_BOARD = API + "/api/gamenight/2026-12-25", URL_VOTE = URL_BOARD + "/vote", URL_CHECK = URL_BOARD + "/check?nickname=";
   var START = Date.parse("2026-12-25T19:30:00+09:00"), END = Date.parse("2026-12-25T23:30:00+09:00");
   var LS = "gmi_gamenight_20261225";
   var AFF = [["clan", "클랜원"], ["trainee", "텟생"], ["guest", "지인"]];
+  var SRC = [["discord", "디코 투표", "s-discord"], ["web", "웹 신청", "s-web"], ["discord+tier", "디코 + 티어", "s-both"]];
   var AVAIL = [["full", "19:30~23:30 전체"], ["early", "앞타임 19:30~21:30"], ["late", "뒷타임 21:30~23:30"], ["flex", "유동적"]];
   var LANES = ["탑", "정글", "미드", "원딜", "서폿", "올라운더"], ROLES = ["돌격(탱)", "공격(딜)", "지원(힐)", "플렉스"];
   // 선택지는 서버(api/gamenight_vote.py)가 같은 값으로 검사한다
@@ -319,7 +342,7 @@ tbody tr:hover{background:var(--bg)}
   var esc = function (s) { return String(s == null ? "" : s).replace(/\u00b7/g, " ").replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var keyOf = function (s) { return String(s || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase(); };
   var label = function (list, v) { for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][1]; return ""; };
-  var board = null, tab = "all", busy = false, seq = 0, open = {};
+  var board = null, tab = "all", busy = false, seq = 0, open = {}, checkSeq = 0, checkTimer = 0, checked = "";
 
   /* 저장된 내 신청 */
   function load() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
@@ -342,7 +365,7 @@ tbody tr:hover{background:var(--bg)}
     h += '<fieldset class="wide"><legend class="lb">' + g.posLabel + '<i class="req">필수</i></legend><div class="chips">' + chips("p-" + g.id, g.pos.map(pair)) + "</div></fieldset>";
     if (g.sub) h += '<fieldset class="wide"><legend class="lb">부 포지션<i>선택</i></legend><div class="chips">' + chips("s-" + g.id, [["", "선택 안 함"]].concat(g.sub.map(pair)), "") + "</div></fieldset>";
     return '<div class="game card" data-game="' + g.id + '"><button type="button" class="game-t" aria-expanded="false" aria-controls="f-' + g.id + '"><span class="box" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.6"><path d="M2 7.5 5.5 11 12 3.5"/></svg></span><span><b>' +
-      g.name + "</b><small>" + g.desc + '</small></span><span class="n" data-n="' + g.id + '"></span></button><div class="fold" id="f-' + g.id + '"><div><div class="fields">' + h + "</div></div></div></div>";
+      g.name + '<span class="done" data-done="' + g.id + '" hidden>디코 투표 완료</span></b><small>' + g.desc + '</small></span><span class="n" data-n="' + g.id + '"></span></button><div class="fold" id="f-' + g.id + '"><div><div class="fields">' + h + "</div></div></div></div>";
   }
   $("aff").innerHTML = chips("aff", AFF, "clan");
   $("avail").innerHTML = chips("avail", AVAIL, "full");
@@ -383,6 +406,28 @@ tbody tr:hover{background:var(--bg)}
   function mode() { var on = !!me.edit_token; $("submit").textContent = on ? "내 신청 수정 저장" : "참여 신청 및 티어 등록"; $("cancel").hidden = !on; }
   function say(t, bad) { $("msg").textContent = t; $("msg").className = "msg" + (bad ? " bad" : ""); }
 
+  /* 디스코드에서 이미 투표했는지 미리 확인 */
+  function dupText(labels) { return "이미 디스코드 투표에서 [" + labels.join(", ") + "]에 투표하셨어요!"; }
+  function showDup(c) {
+    var ids = c && c.matched_discord ? c.discord_games : [], h = "";
+    if (ids.length) h = "<b>" + esc(dupText(c.discord_game_labels)) + "</b>같은 종목은 사이트에서 두 번 투표할 수 없고, 디코 투표와 1표로 합산됩니다. 티어와 포지션만 추가로 적으시려면 아래에서 입력해 주세요!";
+    if ($("dup").__h !== h) { $("dup").innerHTML = h; $("dup").__h = h; }
+    $("dup").hidden = !h;
+    document.querySelectorAll("[data-done]").forEach(function (e) { e.hidden = ids.indexOf(e.dataset.done) < 0; });
+  }
+  function check() {
+    clearTimeout(checkTimer);
+    var name = $("nick").value.trim(), mine = ++checkSeq;
+    if (!keyOf(name)) { checked = ""; showDup(null); return Promise.resolve(); }
+    return call("GET", URL_CHECK + encodeURIComponent(name)).then(function (c) { if (mine === checkSeq) { checked = keyOf(name); showDup(c); } }, function () { /* 확인을 못 해도 신청할 때 서버가 다시 본다 */ });
+  }
+  function hideBlock() { $("block").hidden = true; }
+  $("nick").addEventListener("input", function () {
+    if (keyOf(this.value) !== checked) { checkSeq++; checked = ""; showDup(null); }
+    hideBlock(); clearTimeout(checkTimer); checkTimer = setTimeout(check, 400);
+  });
+  $("nick").addEventListener("blur", function () { if (keyOf(this.value) !== checked) check(); });
+
   function collect() {
     var nick = $("nick").value.trim(), games = {}, n = 0;
     $("nick").setAttribute("aria-invalid", !nick);
@@ -403,31 +448,46 @@ tbody tr:hover{background:var(--bg)}
     return fetch(url, { method: method, signal: ctl.signal, cache: "no-store", headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) { var e = new Error(typeof j.detail === "string" ? j.detail : "잠시 뒤 다시 시도해 주세요"); e.status = r.status; throw e; }
+          if (!r.ok) { var e = new Error(typeof j.detail === "string" ? j.detail : "잠시 뒤 다시 시도해 주세요"); e.status = r.status; e.body = j; throw e; }
           return j;
         });
       }, function () { throw new Error("연결이 고르지 않아요. 잠시 뒤 다시 시도해 주세요"); })
       .finally(function () { clearTimeout(timer); });
   }
-  function lock(on) { busy = on; $("submit").disabled = on; $("cancel").disabled = on; }
+  function lock(on) { busy = on; $("submit").disabled = on; $("cancel").disabled = on; $("tierOnly").disabled = on; }
 
-  $("form").addEventListener("submit", function (e) {
-    e.preventDefault(); if (busy) return;
+  function send(tierOnly) {
+    if (busy) return;
     var v = collect(); if (!v) return;
-    lock(true); say("저장하는 중이에요");
-    var body = Object.assign({}, v);
-    if (me.edit_token) { body.edit_token = me.edit_token; if (keyOf(me.nickname) !== keyOf(v.nickname)) body.previous_nickname = me.nickname; }
+    lock(true); hideBlock(); say("저장하는 중이에요");
+    var body = Object.assign({}, v), same = keyOf(me.nickname) === keyOf(v.nickname);
+    // 디코 투표를 유지하기로 한 번 고른 사람은 고칠 때 다시 묻지 않는다
+    if (tierOnly || (me.tier_only && same)) body.tier_only = true;
+    if (me.edit_token) { body.edit_token = me.edit_token; if (!same) body.previous_nickname = me.nickname; }
     seq++;
     call("POST", URL_VOTE, body).then(function (r) {
-      me = Object.assign({}, v, { nickname: r.nickname, edit_token: r.edit_token }); save(me); mode(); show(r.board);
-      say(r.updated ? "수정한 내용을 저장했어요" : "신청했어요. 저녁 7시 30분에 만나요");
-    }).catch(function (x) { say(x.message, true); }).finally(function () { lock(false); });
-  });
+      me = Object.assign({}, v, { nickname: r.nickname, edit_token: r.edit_token, tier_only: !!body.tier_only }); save(me); mode(); show(r.board);
+      say(body.tier_only && (r.duplicate_games || []).length ? "디코 투표는 그대로 유지되고, 티어와 포지션 정보만 추가 등록됐어요!" : r.updated ? "수정한 내용을 저장했어요" : "신청했어요. 저녁 7시 30분에 만나요");
+      check();
+    }).catch(function (x) {
+      if (x.status === 409 && x.body && x.body.error === "already_voted_discord") return blocked(x.body);
+      say(x.message, true);
+    }).finally(function () { lock(false); });
+  }
+  function blocked(b) {
+    say("");
+    $("blockText").innerHTML = "<b>" + esc(dupText(b.duplicate_game_labels)) + "</b>같은 종목은 사이트에서 두 번 투표할 수 없어서 저장하지 않았어요. 디코 투표는 그대로 두고 티어와 포지션만 더하려면 아래 버튼을 눌러 주세요.";
+    $("block").hidden = false; $("block").scrollIntoView({ block: "center" });
+    checked = keyOf($("nick").value); checkSeq++;
+    showDup({ matched_discord: true, discord_games: b.discord_games, discord_game_labels: b.discord_game_labels });
+  }
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); send(false); });
+  $("tierOnly").addEventListener("click", function () { send(true); });
   $("cancel").addEventListener("click", function () {
     if (busy || !me.edit_token) return;
     lock(true); say("취소하는 중이에요"); seq++;
     call("DELETE", URL_VOTE, { nickname: me.nickname, edit_token: me.edit_token }).then(function (r) {
-      me = {}; save(null); fill({}); show(r.board); say("신청을 취소했어요");
+      me = {}; save(null); fill({}); hideBlock(); check(); show(r.board); say("신청을 취소했어요");
     }).catch(function (x) {
       say(x.message, true);
     }).finally(function () { lock(false); });
@@ -435,7 +495,9 @@ tbody tr:hover{background:var(--bg)}
 
   /* 현황판 */
   function find(id) { return board.games.filter(function (g) { return g.id === id; })[0]; }
-  function nick(p) { return '<span class="nick">' + esc(p.nickname) + '</span><span class="tag ' + esc(p.member_type) + '">' + esc(label(AFF, p.member_type)) + "</span>"; }
+  function nick(p) { return '<span class="nick">' + esc(p.nickname) + '</span><span class="tag ' + esc(p.member_type) + '">' + esc(label(AFF, p.member_type)) + "</span>" + srcTag(p.source); }
+  function srcTag(v) { var s = SRC.filter(function (x) { return x[0] === v; })[0]; return s ? '<span class="tag ' + s[2] + '">' + s[1] + "</span>" : ""; }
+  function noInfo(m) { return (m.tiers ? "티어" : "마이크") + " 미입력 (디코 투표)"; }
   function row(p, cells) { return "<tr" + (me.edit_token && keyOf(me.nickname) === keyOf(p.nickname) ? ' class="mine"' : "") + "><td>" + nick(p) + "</td>" + cells + "</tr>"; }
   function table(heads, rows) { return "<table><thead><tr>" + heads.map(function (h) { return '<th scope="col">' + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table>"; }
   function sumHtml(items) { return '<ul class="sum">' + items.map(function (i) { return "<li" + (i[1] ? "" : ' class="zero"') + ">" + esc(i[0]) + " <b>" + i[1] + "</b></li>"; }).join("") + "</ul>"; }
@@ -448,10 +510,12 @@ tbody tr:hover{background:var(--bg)}
       }));
     }
     var g = find(tab), m = meta(tab), sum = board.position_summary[tab] || {};
-    var top = sumHtml(m.pos.map(function (p) { return [p, sum[p] || 0]; }));
+    var none = g.applicants.filter(function (a) { return !a.main_pos; }).length;
+    var top = sumHtml(m.pos.map(function (p) { return [p, sum[p] || 0]; }).concat(none ? [["미입력", none]] : []));
     if (!g.applicants.length) return top + '<p class="empty"><b>' + esc(m.name) + " 신청자가 아직 없어요</b>위에서 종목을 고르고 신청해 주세요</p>";
     var heads = ["닉네임"].concat(m.tiers ? [m.tierLabel || "최고 티어"] : [], [m.sub ? "주 / 부 포지션" : m.posLabel, "가능 시간"], m.extra ? [m.extra] : []);
     return top + table(heads, g.applicants.map(function (a) {
+      if (!a.main_pos) return row(a, '<td class="' + (m.tiers ? "r" : "wide") + '"' + (m.tiers ? ' colspan="2"' : "") + '><span class="tier">' + noInfo(m) + '</span></td><td class="sub r">' + esc(short(a.availability)) + "</td>" + (m.extra ? "<td></td>" : ""));
       return row(a, (m.tiers ? '<td class="r"><span class="tier ' + (TIER_CLASS[a.tier] || "") + '">' + esc(a.tier) + "</span></td>" : "") +
         "<td" + (m.tiers ? "" : ' class="r"') + "><b>" + esc(a.main_pos) + "</b>" + (a.sub_pos ? ' <span class="sub">/ ' + esc(a.sub_pos) + "</span>" : "") + "</td>" +
         '<td class="sub' + (m.tiers ? " r" : " wide") + '">' + esc(short(a.availability)) + "</td>" +
@@ -465,17 +529,20 @@ tbody tr:hover{background:var(--bg)}
   function show(b) {
     board = b;
     $("total").textContent = b.total_participants + "명";
+    var d = b.discord_sync || {};
+    $("sync").hidden = false; $("sync").className = "sync" + (d.ok ? "" : " off");
+    $("sync").textContent = d.ok ? "디코 투표자 " + d.total_discord_voters + "명 연동 중" : "디코 연동 다시 확인 중";
     var order = b.games.slice().sort(function (x, y) { return x.rank - y.rank; });
     $("bars").innerHTML = order.map(function (g) {
       return '<button type="button" class="bar' + (g.votes && g.rank === 1 ? " lead" : "") + '" data-go="' + g.id + '"><span class="nm">' + esc(meta(g.id).name) +
-        '</span><span class="track"><span class="fill" style="--v:' + g.pct / 100 + '"></span></span><span class="ct">' + g.votes + '명</span><span class="pc">' + pct(g.pct) + "</span></button>";
+        '</span><span class="track"><span class="fill" style="--v:' + g.pct / 100 + '"></span></span><span class="by">디코 ' + g.discord_votes + " / 웹 추가 " + g.web_only_votes + '</span><span class="ct">' + g.total_votes + '명</span><span class="pc">' + pct(g.pct) + "</span></button>";
     }).join("");
-    b.games.forEach(function (g) { document.querySelector('[data-n="' + g.id + '"]').textContent = g.votes + "명"; });
+    b.games.forEach(function (g) { document.querySelector('[data-n="' + g.id + '"]').textContent = g.total_votes + "명"; });
     paint();
     $("stamp").textContent = "마지막 확인 " + new Date().toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false });
   }
   function paint() {
-    var tabs = [{ id: "all", name: "전체", n: board.total_participants }].concat(GAMES.map(function (g) { return { id: g.id, name: g.name, n: find(g.id).votes }; }));
+    var tabs = [{ id: "all", name: "전체", n: board.total_participants }].concat(GAMES.map(function (g) { return { id: g.id, name: g.name, n: find(g.id).total_votes }; }));
     if (!$("tabs").children.length) $("tabs").innerHTML = tabs.map(function (t) { return '<button type="button" class="tab" role="tab" id="tab-' + t.id + '" data-tab="' + t.id + '" aria-controls="panel">' + t.name + "<em></em></button>"; }).join("");
     tabs.forEach(function (t) { var e = $("tab-" + t.id); e.setAttribute("aria-selected", t.id === tab); e.tabIndex = t.id === tab ? 0 : -1; e.lastChild.textContent = t.n; });
     $("panel").setAttribute("aria-labelledby", "tab-" + tab);
@@ -509,11 +576,11 @@ tbody tr:hover{background:var(--bg)}
     var out = ["GmI GAME NIGHT 12/25(금) 19:30 ~ 23:30", "총 참여 인원 " + board.total_participants + "명"];
     list.forEach(function (g) {
       var m = meta(g.id), sum = board.position_summary[g.id] || {};
-      out.push("", "[" + m.name + "] " + g.votes + "명");
-      if (!g.votes) return;
-      out.push(m.pos.filter(function (p) { return sum[p]; }).map(function (p) { return p + " " + sum[p]; }).join(" / "));
+      out.push("", "[" + m.name + "] " + g.total_votes + "명 (디코 " + g.discord_votes + " / 웹 추가 " + g.web_only_votes + ")");
+      if (!g.total_votes) return;
+      var line = m.pos.filter(function (p) { return sum[p]; }).map(function (p) { return p + " " + sum[p]; }).join(" / "); if (line) out.push(line);
       g.applicants.forEach(function (a, i) {
-        out.push((i + 1) + ". " + [a.nickname + " (" + label(AFF, a.member_type) + ")", a.tier, a.main_pos + (a.sub_pos ? " (부 " + a.sub_pos + ")" : ""), short(a.availability), a.extra, a.note].filter(Boolean).join(" | "));
+        out.push((i + 1) + ". " + [a.nickname + " (" + label(AFF, a.member_type) + ")", a.main_pos ? label(SRC, a.source) : noInfo(m), a.tier, a.main_pos + (a.sub_pos ? " (부 " + a.sub_pos + ")" : ""), short(a.availability), a.extra, a.note].filter(Boolean).join(" | "));
       });
     });
     return out.join("\n").replace(/\u00b7/g, " ").replace(/@/g, "\uff20");
@@ -537,9 +604,10 @@ tbody tr:hover{background:var(--bg)}
   }
   function tick() { var c = clockText(Date.now()); if ($("clockLabel").textContent !== c[0]) $("clockLabel").textContent = c[0]; $("clock").textContent = c[1]; }
 
+  function live() { refresh(); if (!busy && $("nick").value.trim() && document.activeElement !== $("nick")) check(); }
   fill(me); tick(); setInterval(tick, 1000);
-  refresh(); setInterval(function () { if (!document.hidden) refresh(); }, 15000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+  live(); setInterval(function () { if (!document.hidden) live(); }, 15000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) live(); });
 })();
 </script>
 </body>
