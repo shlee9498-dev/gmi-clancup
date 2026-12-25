@@ -82,6 +82,12 @@
   }
   var TAG = { new: '<span class="tag new">새로 왔어요</span>', opened: '<span class="tag req">열어 봤어요</span>', received: '<span class="tag got">받았어요</span>', expired: '<span class="tag">기간 지남</span>', cancelled: '<span class="tag cancel">취소됨</span>' };
 
+  // 사진 주소는 1분이면 닫힌다 — 다시 그릴 때 50초가 지났으면 버리고 「다시 보기」로 새로 받는다
+  function openedOf(id) { var c = opened[id]; if (c && c.imageUrl && Date.now() - c.seenAt > 50000) { delete opened[id]; return null; } return c || null; }
+  function codeHtml(g, c) {
+    return '<div class="code">' + (c.imageUrl ? '<img src="' + esc(c.imageUrl) + '" alt="' + esc(g.item) + ' 기프티콘">' : esc(c.code || "")) + "</div>" +
+      '<p class="note">' + (c.imageUrl ? "지금 캡처해 두면 편해요. 사진이 안 보이면 새로고침한 뒤 다시 열어 주세요" : "매장에서 이 번호를 보여 주세요") + "</p>";
+  }
   function giftHtml(g) {
     var st = stateOf(g), phys = g.kind === "physical";
     var sub = [g.event && g.event.name ? esc(g.event.name) : "", g.reason ? esc(g.reason) : "", g.expiresOn && !phys ? esc(g.expiresOn.replace(/-/g, ".")) + "까지" : "", g.createdAt ? when(g.createdAt) + " 도착" : ""].filter(Boolean).join(" · ");
@@ -96,12 +102,18 @@
       return h + "</div>";
     }
     if (st === "new" || st === "opened") {
-      var c = opened[g.id];
-      h += c ? '<div class="code">' + (c.imageUrl ? '<img src="' + esc(c.imageUrl) + '" alt="' + esc(g.item) + ' 기프티콘">' : esc(c.code || "")) + "</div>" +
-        '<p class="note">' + (c.imageUrl ? "사진 주소는 1분 뒤 닫혀요. 필요하면 다시 열어 주세요" : "매장에서 이 번호를 보여 주세요") + "</p>" : "";
+      var c = openedOf(g.id);
+      h += c ? codeHtml(g, c) : "";
       if (G.verified === false) return h + '<p class="note">본인 확인이 끝나면 열 수 있어요. 디스코드에서 진행자에게 알려 주세요</p></div>';
-      h += '<div class="row">' + (c ? "" : '<button type="button" class="btn main" data-open="' + esc(g.id) + '">열기</button>') +
-        (st === "opened" || c ? '<button type="button" class="btn line" data-got="' + esc(g.id) + '">받았어요</button>' : "") + "</div>";
+      h += '<div class="row">' + (c ? "" : '<button type="button" class="btn main" data-open="' + esc(g.id) + '">' + (st === "opened" ? "다시 보기" : "열기") + "</button>") +
+        (st === "opened" || c ? '<button type="button" class="btn line" data-got="' + esc(g.id) + '">받았어요</button>' : "") + "</div>" +
+        (st === "opened" || c ? '<p class="note">캡처 후 눌러도 되고, 누른 뒤에도 30일 동안 「지난 상품」에서 다시 볼 수 있어요</p>' : "");
+    } else if (st === "received" && !g.purged) {
+      // 받았어요를 누른 뒤에도 지워지기 전(30일)에는 다시 열 수 있다 — 서버 「열기」가 본인 · 본인 확인을 매번 다시 본다
+      var past = G.verified === false ? null : openedOf(g.id);
+      h += past ? codeHtml(g, past) : G.verified === false ? '<p class="note">본인 확인이 끝나면 열 수 있어요. 디스코드에서 진행자에게 알려 주세요</p>'
+        : '<div class="row"><button type="button" class="btn line" data-open="' + esc(g.id) + '">다시 보기</button></div>';
+      h += '<p class="note">코드는 받은 뒤 30일이 지나면 지워져요</p>';
     } else if (g.purged) h += '<p class="note">코드 지움</p>';
     return h + "</div>";
   }
@@ -115,7 +127,8 @@
   function render() {
     var list = (G.items || []).slice();
     var live = list.filter(function (g) { return /new|opened/.test(stateOf(g)); }), done = list.filter(function (g) { return !/new|opened/.test(stateOf(g)); });
-    $("boxBody").innerHTML = list.length ? live.map(giftHtml).join("") + (done.length ? '<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:700;font-size:14px;">지난 상품 ' + done.length + "개</summary>" + done.map(giftHtml).join("") + "</details>" : "")
+    var fold = $("boxBody").querySelector("details"), pastOpen = !!(fold && fold.open);      // 다시 그려도 「지난 상품」은 펼친 채로 둔다
+    $("boxBody").innerHTML = list.length ? live.map(giftHtml).join("") + (done.length ? '<details style="margin-top:12px;"' + (pastOpen ? " open" : "") + '><summary style="cursor:pointer;font-weight:700;font-size:14px;">지난 상품 ' + done.length + "개</summary>" + done.map(giftHtml).join("") + "</details>" : "")
       : '<div class="empty"><b>아직 받은 상품이 없어요</b>상품이 오면 디스코드로 알려 드려요</div>';
     if ($("sAgree")) $("sAgree").addEventListener("change", function () { $("sGo").disabled = !this.checked; });
     if ($("sGo")) $("sGo").addEventListener("click", sendShip);
@@ -140,13 +153,13 @@
     if (b.hasAttribute("data-ship")) { shipFor = b.getAttribute("data-ship"); render(); return; }
     var id = b.getAttribute("data-open") || b.getAttribute("data-got") || b.getAttribute("data-lost");
     var kind = b.hasAttribute("data-open") ? "open" : b.hasAttribute("data-got") ? "received" : "lost";
-    if (kind === "received" && !confirm("받았다고 남길까요? 남기면 코드는 나중에 지워져요")) return;
+    if (kind === "received" && !confirm("받았다고 남길까요? 남긴 뒤에도 30일 동안 「지난 상품」에서 다시 볼 수 있어요")) return;
     if (kind === "lost" && !confirm("못 받았다고 남길까요? 받는 곳을 새로 적어 주셔야 해요")) return;
     busy = true; b.disabled = true; msg("boxMsg", "");
     post(encodeURIComponent(id) + "/" + kind).then(function (r) {
       busy = false;
       if (!r.ok) { b.disabled = false; return msg("boxMsg", ERR[r.code] || "처리하지 못했어요. 잠시 뒤 다시 해 주세요"); }
-      if (kind === "open") { opened[id] = { code: r.body.code || null, imageUrl: r.body.imageUrl || r.body.url || null }; return load(); }
+      if (kind === "open") { opened[id] = { code: r.body.code || null, imageUrl: r.body.imageUrl || r.body.url || null, seenAt: Date.now() }; return load(); }
       if (kind === "received") { delete opened[id]; msg("boxMsg", "받았다고 남겼어요", true); }
       if (kind === "lost") { shipFor = id; msg("boxMsg", "받는 곳을 새로 적어 주세요", true); }
       return load();

@@ -3098,6 +3098,10 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
 
   /* ---------- 선물함 ---------- */
   var GIFT = { coin: null, prize: null, gifts: null }, OPENED = {};
+  // 열어 본 코드 · 사진 — 사진 주소는 1분이면 닫히니 다시 그릴 때 50초가 지났으면 버린다(다시 보기로 새로 받는다)
+  function openedOf(id) { var o = OPENED[id]; if (o && o.imageUrl && Date.now() - o.seenAt > 50000) { delete OPENED[id]; return null; } return o || null; }
+  function codeBox(o) { return '<div class="code">' + (o.imageUrl ? '<img src="' + esc(o.imageUrl) + '" alt="기프티콘">' : esc(o.code || "")) + "</div>"; }
+  var againBtn = function (id) { return '<button type="button" class="btn line wide" data-gift="open" data-id="' + esc(id) + '">다시 보기</button>'; };
   var connectCard = '<div class="card"><h2 class="card-h">디스코드로 연결하면 보여요</h2><p class="card-sub">코인 · 상금 · 선물은 내 계정에 쌓여요</p><a class="btn dark wide" href="killrace/#account">연결하기</a></div>';
   function loadGift() {
     if (!token()) { $("gCoin").textContent = "—"; $("gPrize").textContent = "—"; $("giftOut").innerHTML = connectCard + giftNote(); return; }
@@ -3158,21 +3162,27 @@ details p{font-size:14px;color:var(--body);padding:0 0 12px;}
         (verified ? "" : '<p class="note" style="margin-top:6px;">진행자 본인 확인 뒤에 열 수 있어요 · 디스코드 운영진에게 알려 주세요</p>') + "</div>";
     }
     if (x.state === "opened") {
-      var o = OPENED[x.id];
-      return '<div class="gift">' + head + "</div>" + (o ? '<div class="code">' + (o.code ? esc(o.code) : o.imageUrl ? '<img src="' + esc(o.imageUrl) + '" alt="기프티콘">' : "") + "</div>" : '<button type="button" class="btn line wide" data-gift="open" data-id="' + esc(x.id) + '">다시 보기</button>') +
-        '<button type="button" class="btn dark wide" data-gift="received" data-id="' + esc(x.id) + '">받았어요</button></div>';
+      var o = openedOf(x.id);
+      return '<div class="gift">' + head + "</div>" + (o ? codeBox(o) : againBtn(x.id)) +
+        '<button type="button" class="btn dark wide" data-gift="received" data-id="' + esc(x.id) + '">받았어요</button>' +
+        '<p class="note" style="margin-top:6px;">캡처 후 눌러도 되고, 누른 뒤에도 30일 동안 여기서 다시 볼 수 있어요</p></div>';
     }
     var gone = x.state === "expired" ? "기한이 지났어요" : x.purged ? "코드를 지웠어요" : "코드는 30일 뒤 지워져요";
-    return '<div class="gift dim">' + head + "</div>" + '<p class="note" style="margin-top:6px;">' + (x.state === "received" ? "받았어요 · " : "") + gone + "</p></div>";
+    // 받았어요를 누른 뒤에도 지워지기 전(30일)에는 다시 열 수 있다 — 서버 「열기」가 본인 · 본인 확인을 매번 다시 본다
+    var past = x.state === "received" && !x.purged && verified ? openedOf(x.id) : null;
+    var again = x.state === "received" && !x.purged && verified ? (past ? codeBox(past) : againBtn(x.id)) : "";
+    return '<div class="gift dim">' + head + "</div>" + again + '<p class="note" style="margin-top:6px;">' + (x.state === "received" ? "받았어요 · " : "") + gone + "</p></div>";
   }
   $("giftOut").addEventListener("click", function (e) {
     var b = e.target.closest("[data-gift]"); if (!b) return;
     var act = b.getAttribute("data-gift"), id = b.getAttribute("data-id");
     if (act === "reload") { loadGift(); return; }
+    if (act === "received" && !confirm("받았다고 남길까요? 남긴 뒤에도 30일 동안 다시 볼 수 있어요")) return;
     b.disabled = true;
     api("/api/killrace/me/gifts/" + encodeURIComponent(id) + "/" + act, {}).then(function (r) {
       if (!r.ok) { b.disabled = false; b.textContent = r.code === "not_verified" ? "본인 확인 뒤에 열 수 있어요" : "다시 눌러 주세요"; return; }
-      if (act === "open") OPENED[id] = r.body;
+      if (act === "open") OPENED[id] = { code: r.body.code || null, imageUrl: r.body.imageUrl || null, seenAt: Date.now() };
+      if (act === "received") delete OPENED[id];
       loadGift();
     });
   });
