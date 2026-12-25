@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GmI 크리스마스 게임 나이트 | 참여 신청 및 티어, 포지션 취합</title>
-<meta name="description" content="오늘 오후 7시 30분 ~ 11시 30분 실제 참여 신청과 팀 밸런스용 최고 티어, 포지션을 유비서가 취합해 드려요">
+<meta name="description" content="오늘 오후 8시 목소리 녹음 스팀게임, 오후 9시 30분 롤 내전. 실제 참여 신청과 팀 밸런스용 최고 티어, 포지션을 유비서가 취합해 드려요">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GmI">
 <meta property="og:url" content="https://kill.mriacademy.gg/gamenight.html">
 <meta property="og:title" content="GmI 크리스마스 게임 나이트 참여 신청 및 티어, 포지션 취합">
-<meta property="og:description" content="오늘 오후 7시 30분 ~ 11시 30분 실제 참여 신청과 팀 밸런스용 최고 티어, 포지션을 유비서가 취합해 드려요">
+<meta property="og:description" content="오늘 오후 8시 목소리 녹음 스팀게임, 오후 9시 30분 롤 내전. 실제 참여 신청과 팀 밸런스용 최고 티어, 포지션을 유비서가 취합해 드려요">
 <meta name="twitter:card" content="summary">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F8F7FC">
@@ -246,7 +246,7 @@ tbody tr:hover{background:var(--bg)}
   <div class="hero card">
     <img class="face" src="assets/yubiseo-christmas.webp" width="360" height="360" alt="산타 모자를 쓴 유비서" fetchpriority="high">
     <div class="intro">
-      <p class="badges"><span>GmI CHRISTMAS GAME NIGHT</span><span class="d">12/25(금) 19:30 ~ 23:30</span></p>
+      <p class="badges"><span>GmI CHRISTMAS GAME NIGHT</span><span class="d">12/25(금) 20:00 목소리 녹음, 21:30 롤 내전</span></p>
       <h1>실제 참여 신청 및 티어, 포지션 취합</h1>
       <p class="bubble">안녕하세요, 유비서예요! 오늘 크리스마스 저녁 내전, 팀 밸런스 딱 맞게 짤 수 있게 참여할 종목이랑 최고 티어, 포지션 남겨 주세요!</p>
     </div>
@@ -314,11 +314,11 @@ tbody tr:hover{background:var(--bg)}
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var API = (LOCAL && new URLSearchParams(location.search).get("api")) || "https://worker-production-06b8.up.railway.app";
   var URL_BOARD = API + "/api/gamenight/2026-12-25", URL_VOTE = URL_BOARD + "/vote", URL_CHECK = URL_BOARD + "/check?nickname=";
-  var START = Date.parse("2026-12-25T19:30:00+09:00"), END = Date.parse("2026-12-25T23:30:00+09:00");
+  var START = Date.parse("2026-12-25T20:00:00+09:00"), DAY_END = Date.parse("2026-12-26T00:00:00+09:00");
   var LS = "gmi_gamenight_20261225";
   var AFF = [["clan", "클랜원"], ["trainee", "텟생"], ["guest", "지인"]];
   var SRC = [["discord", "디코 투표", "s-discord"], ["web", "웹 신청", "s-web"], ["discord+tier", "디코 + 티어", "s-both"]];
-  var AVAIL = [["full", "19:30~23:30 전체"], ["early", "앞타임 19:30~21:30"], ["late", "뒷타임 21:30~23:30"], ["flex", "유동적"]];
+  var AVAIL = [["full", "전체"], ["early", "앞타임 20:00~21:00"], ["late", "뒷타임 21:30부터"], ["flex", "유동적"]];
   var LANES = ["탑", "정글", "미드", "원딜", "서폿", "올라운더"], ROLES = ["돌격(탱)", "공격(딜)", "지원(힐)", "플렉스"];
   // 선택지는 서버(api/gamenight_vote.py)가 같은 값으로 검사한다
   var GAMES = [
@@ -467,7 +467,7 @@ tbody tr:hover{background:var(--bg)}
     seq++;
     call("POST", URL_VOTE, body).then(function (r) {
       me = Object.assign({}, v, { nickname: r.nickname, edit_token: r.edit_token, tier_only: !!body.tier_only }); save(me); mode(); show(r.board);
-      say(body.tier_only && (r.duplicate_games || []).length ? "디코 투표는 그대로 유지되고, 티어와 포지션 정보만 추가 등록됐어요!" : r.updated ? "수정한 내용을 저장했어요" : "신청했어요. 저녁 7시 30분에 만나요");
+      say(body.tier_only && (r.duplicate_games || []).length ? "디코 투표는 그대로 유지되고, 티어와 포지션 정보만 추가 등록됐어요!" : r.updated ? "수정한 내용을 저장했어요" : "신청했어요. 저녁에 만나요");
       check();
     }).catch(function (x) {
       if (x.status === 409 && x.body && x.body.error === "already_voted_discord") return blocked(x.body);
@@ -573,7 +573,7 @@ tbody tr:hover{background:var(--bg)}
   /* 명단 복사: 디스코드에 붙여도 부름말(@)이 울리지 않게 바꾼다 */
   function rosterText() {
     var list = tab === "all" ? board.games : [find(tab)];
-    var out = ["GmI GAME NIGHT 12/25(금) 19:30 ~ 23:30", "총 참여 인원 " + board.total_participants + "명"];
+    var out = ["GmI GAME NIGHT 12/25(금) 20:00 목소리 녹음, 21:30 롤 내전", "총 참여 인원 " + board.total_participants + "명"];
     list.forEach(function (g) {
       var m = meta(g.id), sum = board.position_summary[g.id] || {};
       out.push("", "[" + m.name + "] " + g.total_votes + "명 (디코 " + g.discord_votes + " / 웹 추가 " + g.web_only_votes + ")");
@@ -598,9 +598,10 @@ tbody tr:hover{background:var(--bg)}
   /* 시계 */
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function clockText(now) {
-    if (now >= END) return ["오늘 일정", "종료"];
-    var s = Math.ceil(((now < START ? START : END) - now) / 1000);
-    return [now < START ? "시작까지" : "진행 중, 종료까지", two(Math.floor(s / 3600)) + ":" + two(Math.floor(s / 60) % 60) + ":" + two(s % 60)];
+    // 롤 내전이 끝나는 시각은 정해지지 않아서 남은 시간을 보여주지 않는다
+    if (now >= START) return ["오늘 일정", now < DAY_END ? "진행 중" : "종료"];
+    var s = Math.ceil((START - now) / 1000);
+    return ["시작까지", two(Math.floor(s / 3600)) + ":" + two(Math.floor(s / 60) % 60) + ":" + two(s % 60)];
   }
   function tick() { var c = clockText(Date.now()); if ($("clockLabel").textContent !== c[0]) $("clockLabel").textContent = c[0]; $("clock").textContent = c[1]; }
 

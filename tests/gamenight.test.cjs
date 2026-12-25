@@ -30,7 +30,7 @@ test("no middle dots or emoji in copy, page wash is the only gradient", () => {
 test("link preview and theme", () => {
   assert.ok(HTML.includes("<title>GmI 크리스마스 게임 나이트 | 참여 신청 및 티어, 포지션 취합</title>"));
   assert.ok(HTML.includes('og:title" content="GmI 크리스마스 게임 나이트 참여 신청 및 티어, 포지션 취합"'));
-  assert.ok(HTML.includes('og:description" content="오늘 오후 7시 30분 ~ 11시 30분 실제 참여 신청과 팀 밸런스용 최고 티어, 포지션을 유비서가 취합해 드려요"'));
+  assert.ok(HTML.includes('og:description" content="오늘 오후 8시 목소리 녹음 스팀게임, 오후 9시 30분 롤 내전. 실제 참여 신청과 팀 밸런스용 최고 티어, 포지션을 유비서가 취합해 드려요"'));
   for (const c of ["--bg:#F8F7FC", "--surface:#FFFFFF", "--line:#E8E4F3", "--text:#191825", "--sub:#5D5A72", "--indigo:#6366F1", "--violet:#7C5CFF", "--rose:#F43F5E", "color-scheme:light"]) assert.ok(HTML.includes(c), c);
   assert.doesNotMatch(HTML, /#111214|#181A1E|#22252A|color-scheme:dark/i);
   assert.match(HTML, /Pretendard/); assert.match(HTML, /tabular-nums/);
@@ -79,15 +79,23 @@ test("five games with the ordered options, three member types, four time slots",
   assert.equal(GAMES.map((g) => (g.tiers || []).length).join(), "11,0,9,9,8");
   assert.equal(GAMES.map((g) => g.pos.length).join(), "6,2,3,4,5");
   assert.equal(AFF.map((a) => a.join(":")).join(), "clan:클랜원,trainee:텟생,guest:지인");
-  assert.equal(AVAIL.map((a) => a[0]).join(), "full,early,late,flex");
+  assert.equal(AVAIL.map((a) => a.join(":")).join(), "full:전체,early:앞타임 20:00~21:00,late:뒷타임 21:30부터,flex:유동적");
 });
 
 test("countdown before, during and after the event", () => {
   const { clockText } = parts();
   const at = (t) => [...clockText(Date.parse(t))];
-  assert.deepEqual(at("2026-12-25T18:28:57+09:00"), ["시작까지", "01:01:03"]);
-  assert.deepEqual(at("2026-12-25T19:30:00+09:00"), ["진행 중, 종료까지", "04:00:00"]);
-  assert.deepEqual(at("2026-12-25T23:30:00+09:00"), ["오늘 일정", "종료"]);
+  assert.deepEqual(at("2026-12-25T18:28:57+09:00"), ["시작까지", "01:31:03"]);
+  assert.deepEqual(at("2026-12-25T19:59:59+09:00"), ["시작까지", "00:00:01"]);
+  for (const t of ["2026-12-25T20:00:00+09:00", "2026-12-25T23:30:00+09:00", "2026-12-25T23:59:59+09:00"]) assert.deepEqual(at(t), ["오늘 일정", "진행 중"], t);
+  assert.deepEqual(at("2026-12-26T00:00:00+09:00"), ["오늘 일정", "종료"]);
+});
+
+test("new schedule everywhere, no old times and no end time", () => {
+  assert.equal(HTML.split("12/25(금) 20:00 목소리 녹음, 21:30 롤 내전").length - 1, 2);
+  assert.ok(HTML.includes("신청했어요. 저녁에 만나요"));
+  assert.doesNotMatch(HTML, /19:30|23:30|7시 30분|11시 30분|종료까지/);
+  assert.doesNotMatch(JS, /schedule|starts_at|ends_at/, "server times are not shown");
 });
 
 test("copied roster is plain text that cannot ping, with poll voters too", () => {
