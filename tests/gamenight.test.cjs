@@ -1,5 +1,5 @@
 "use strict";
-// 게임 나이트 투표 페이지 — 문구 규칙 · 서버와 같은 선택지 · 시계 · 명단 복사 글
+// 게임 나이트 참여 신청 페이지 — 문구 규칙 · 서버와 같은 선택지 · 시계 · 명단 복사 글
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -20,18 +20,53 @@ function parts(extra) {
 
 test("page script parses", () => { new vm.Script(JS); });
 
-test("no middle dots, gradients or emoji in copy", () => {
+test("no middle dots or emoji in copy, page wash is the only gradient", () => {
   const visible = HTML.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   assert.doesNotMatch(visible, /[\u00b7\u30fb\u318d]|&middot;/);
-  assert.doesNotMatch(visible, /gradient\(/);
+  assert.equal(visible.match(/gradient\(/g).length, visible.match(/^  background:.*$/m)[0].match(/gradient\(/g).length);
   assert.doesNotMatch(visible, /\p{Extended_Pictographic}/u);
 });
 
 test("link preview and theme", () => {
-  assert.ok(HTML.includes('og:title" content="GmI GAME NIGHT 12/25 5종목 내전 투표"'));
-  assert.ok(HTML.includes('og:description" content="오늘 오후 7시 30분 ~ 11시 30분 롤, 스팀게임, 서든, 옵치, 배그 폭파모드 다중 투표 및 티어, 포지션 등록"'));
-  for (const c of ["#111214", "#181A1E", "#22252A", "#FF4655"]) assert.ok(HTML.includes(c), c);
+  assert.ok(HTML.includes("<title>GmI 크리스마스 게임 나이트 | 참여 신청 및 티어, 포지션 취합</title>"));
+  assert.ok(HTML.includes('og:title" content="GmI 크리스마스 게임 나이트 참여 신청 및 티어, 포지션 취합"'));
+  assert.ok(HTML.includes('og:description" content="오늘 오후 7시 30분 ~ 11시 30분 실제 참여 신청과 팀 밸런스용 최고 티어, 포지션을 유비서가 취합해 드려요"'));
+  for (const c of ["--bg:#F8F7FC", "--surface:#FFFFFF", "--line:#E8E4F3", "--text:#191825", "--sub:#5D5A72", "--indigo:#6366F1", "--violet:#7C5CFF", "--rose:#F43F5E", "color-scheme:light"]) assert.ok(HTML.includes(c), c);
+  assert.doesNotMatch(HTML, /#111214|#181A1E|#22252A|color-scheme:dark/i);
   assert.match(HTML, /Pretendard/); assert.match(HTML, /tabular-nums/);
+});
+
+test("text colors keep 4.5:1 contrast", () => {
+  const v = (n) => HTML.match(new RegExp("--" + n + ":(#[0-9A-F]{6})"))[1];
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const pairs = [["#FFFFFF", v("indigo-ink")]];
+  for (const bg of ["bg", "surface", "soft", "indigo-soft", "rose-soft"]) for (const fg of ["text", "sub", "indigo-ink", "rose-ink"]) pairs.push([v(fg), v(bg)]);
+  for (const m of HTML.matchAll(/\.t-[a-z]+\{background:(#\w{6});color:(#\w{6})\}/g)) pairs.push([m[2], m[1]]);
+  assert.ok(pairs.length > 25);
+  for (const [a, b] of pairs) assert.ok(ratio(a, b) >= 4.5, `${a} on ${b} ${ratio(a, b).toFixed(2)}`);
+});
+
+test("yubiseo portrait is a light square webp", () => {
+  const src = HTML.match(/<img class="face" src="([^"]+)" width="360" height="360"/)[1];
+  const b = fs.readFileSync(path.resolve(__dirname, "..", src));
+  assert.equal(src, "assets/yubiseo-christmas.webp");
+  assert.equal(b.toString("latin1", 0, 4) + b.toString("latin1", 8, 12), "RIFFWEBP");
+  assert.ok(b.length > 5000 && b.length <= 80 * 1024, String(b.length));
+});
+
+test("discord poll and this page have separate roles", () => {
+  assert.match(HTML, /STEP 1<\/i>디스코드 투표<\/b>하고 싶은 종목 투표</);
+  assert.match(HTML, /STEP 2<\/i>지금 이 페이지<\/b><strong>실제 참여 신청<\/strong> 및 팀 밸런스용 최고 티어, 포지션 등록 \(클랜원, 45기 텟생, 지인 모두 참여 가능\)/);
+  for (const t of ["참여 신청 및 티어 등록", "내 신청 수정 저장", "신청 취소", "실시간 참여 신청 현황", "종목별 명단 복사"]) assert.ok(HTML.includes(t), t);
+  assert.doesNotMatch(JS, /투표|표<\/span>/);
+});
+
+test("api contract is unchanged", () => {
+  assert.ok(JS.includes('"https://worker-production-06b8.up.railway.app"'));
+  assert.ok(JS.includes('URL_BOARD = API + "/api/gamenight/2026-12-25", URL_VOTE = URL_BOARD + "/vote"'));
+  assert.ok(JS.includes('LS = "gmi_gamenight_20261225"'));
+  assert.ok(JS.includes("{ nickname: nick, member_type: radio(\"aff\"), availability: radio(\"avail\"), games: games }"));
 });
 
 test("five games with the ordered options, three member types, four time slots", () => {
