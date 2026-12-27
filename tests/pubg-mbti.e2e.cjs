@@ -28,7 +28,7 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
 
   if (mode === "sweep") {
     const all = await page.evaluate(async (bad) => {
-      const BAD = new RegExp(bad), fails = [], bottoms = [], photos = new Set(), W = innerWidth;
+      const BAD = new RegExp(bad), fails = [], bottoms = [], photos = new Set(), pets = new Set(), duos = new Set(), W = innerWidth;
       const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
       show("result");
       let n = 0;
@@ -36,16 +36,21 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
         const id = code + sub, order = KEYS.map((_, i) => KEYS[(i + n) % 6]), radar = {};
         order.forEach((k, i) => { radar[k] = [98, 88, 71, 60, 44, 25][i]; });
         S.avg = [98, 168, 252, 1234][n++ % 4]; S.res = { code, sub, radar, order }; paint();
-        const im = await photo(code); await cardFonts(); await new Promise((r) => setTimeout(r, 0));
+        const im = await photo(code), pet = await mascot(code); await mascot(D.types[code].bestMatch); await cardFonts(); await new Promise((r) => setTimeout(r, 0));
         const el = document.querySelector("#p-face img");
         if (!im || !el || !el.naturalWidth) fails.push(id + " photo"); else photos.add(el.src);
+        const me = document.querySelector("#r-mas img"), duo = document.querySelector("#d-mas img");
+        if (!me || !me.naturalWidth || !me.src.endsWith("/" + code.toLowerCase() + ".png")) fails.push(id + " mascot"); else pets.add(me.src);
+        if (!duo || !duo.naturalWidth || !duo.src.endsWith("/" + D.types[code].bestMatch.toLowerCase() + ".png")) fails.push(id + " duo"); else duos.add(duo.src);
+        const low = Math.min(...Object.values(radar)), lk = KEYS.find((k) => radar[k] === low);
+        if (document.getElementById("c-mri-h").textContent !== "내 최약점 '" + axisOf(lk).label + " " + low + "점', 이무리 1:1 정밀 진단으로 바로 끌어올리기") fails.push(id + " weak line");
         if (document.documentElement.scrollWidth > W) fails.push(id + " page overflow");
         for (const e of document.querySelectorAll("#s-result *")) { const r = e.getBoundingClientRect(); if (r.width && (r.right > W + 1 || r.left < -1)) { fails.push(id + " clipped " + e.id + e.className); break; } }
         const txt = document.getElementById("s-result").innerText;
         if (BAD.test(txt)) fails.push(id + " copy " + txt.match(BAD)[0]);
-        for (const need of [code + "-" + sub, D.types[code].title, D.types[code]["subtype" + sub], proOf(code).id]) if (!txt.includes(need)) fails.push(id + " missing " + need);
+        for (const need of [code + "-" + sub, D.types[code].title, D.types[code]["subtype" + sub], proOf(code).id, ANIMAL[code] + "형"]) if (!txt.includes(need)) fails.push(id + " missing " + need);
         for (const pic of [im, null]) {
-          const c = drawCard(pic), tag = id + (pic ? "" : " badge");
+          const c = drawCard(pic, pet), tag = id + (pic ? "" : " badge");
           bottoms.push(Math.round(c.bottom));
           if (c.width !== 1080 || c.height !== 1920) fails.push(tag + " size");
           if (c.bottom > c.limit - 24) fails.push(tag + " bottom " + c.bottom);
@@ -56,9 +61,29 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
           });
         }
       }
-      return { n, fails, photos: photos.size, maxBottom: Math.max(...bottoms), font: document.fonts.check('900 40px "Pretendard Variable"', "반응") };
+      return { n, fails, photos: photos.size, mascots: pets.size, duos: duos.size, maxBottom: Math.max(...bottoms), font: document.fonts.check('900 40px "Pretendard Variable"', "반응"), bold: ink(900) > ink(400) * 1.25 };
     }, BAD.source);
-    assert.deepEqual(all.fails, []); assert.equal(all.n, 32); assert.equal(all.photos, 16);
+    assert.deepEqual(all.fails, []); assert.equal(all.n, 32); assert.equal(all.photos, 16); assert.equal(all.mascots, 16); assert.equal(all.bold, true, "poster lettering is not bold");
+    // 큰 유형 글자: 모든 폭에서 글자 획이 상자와 화면 안에 있고 동물 그림이 잘리지 않는다
+    for (const w of [320, 360, 390, 412, 768, 900, 1440]) {
+      await page.setViewportSize({ width: w, height: 844 });
+      const bad = await page.evaluate(async () => {
+        const out = [], W = document.documentElement.clientWidth, x = document.createElement("canvas").getContext("2d");
+        for (const code of Object.keys(D.types)) {
+          S.res = { code, sub: "B", radar: S.res.radar, order: S.res.order }; paint(); await mascot(code); await new Promise((r) => setTimeout(r, 0));
+          const e = document.getElementById("r-code"), s = getComputedStyle(e), r = e.getBoundingClientRect(), fs = parseFloat(s.fontSize);
+          x.font = "900 " + fs + "px " + s.fontFamily; x.letterSpacing = s.letterSpacing; const m = x.measureText(code), ink = r.left + m.actualBoundingBoxRight;
+          if (ink > r.right + 0.5 || ink > W - 20) out.push(code + " ink " + ink + " box " + r.right + " of " + W);
+          if (s.userSelect !== "none" && s.webkitUserSelect !== "none") out.push(code + " selectable");
+          if (s.borderRightWidth !== "0px" || s.outlineStyle !== "none") out.push(code + " border");
+          for (const q of document.querySelectorAll(".hero *")) { const b = q.getBoundingClientRect(); if (b.left < -1 || b.right > W + 1) out.push(code + " " + (q.id || q.className) + " outside"); }
+          const g = document.getElementById("r-mas").getBoundingClientRect(), t = document.getElementById("r-title").getBoundingClientRect();
+          for (const b of [r, t]) if (g.left < b.right - 1 && b.left < g.right - 1 && g.top < b.bottom - 1 && b.top < g.bottom - 1) out.push(code + " mascot overlaps text");
+        }
+        return out;
+      });
+      assert.deepEqual(bad, [], "hero " + w);
+    }
     await page.setViewportSize({ width: 320, height: 640 });
     for (const s of ["home", "sum", "quiz", "result"]) { await page.evaluate((v) => { if (v === "home") home(); else if (v === "sum") { S.rounds = [1234, 999, 1001]; summary(); } else if (v === "quiz") startQuiz(); else show(v); }, s); await fit(s + " 320"); }
     Object.assign(report, all);
@@ -91,24 +116,34 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     for (let i = 1; i < 3; i++) { await state("go"); if (i === 1) await shot("go"); await page.waitForTimeout(130); await touchPad(); await state("hit"); assert.equal(await done(), i + 1); if (i === 1) { await touchPad(); assert.equal(await done(), 2); await shot("hit"); } }
     await page.waitForSelector("#s-sum:not([hidden])");
     const r = await page.evaluate(() => ({ rounds: S.rounds, shown: +document.getElementById("sum-ms").textContent, tier: document.getElementById("sum-tier").textContent, want: tierOf(S.avg).label }));
-    const avg = Math.round(r.rounds.reduce((a, b) => a + b, 0) / 3);
+    let avg = Math.round(r.rounds.reduce((a, b) => a + b, 0) / 3);
     assert.equal(r.shown, avg); assert.equal(r.tier, r.want); await fit("sum"); await shot("sum");
+
+    // 반응속도만 다시: 기록만 지우고 첫 화면에서 세 번 다시 잰다
+    await tap("#redo"); await page.waitForSelector("#s-home:not([hidden])");
+    assert.deepEqual(await page.evaluate(() => [S.rounds.length, document.getElementById("pad").dataset.s]), [0, "idle"]);
+    await touchPad(); await state("wait");
+    for (let i = 0; i < 3; i++) { await state("go"); await page.waitForTimeout(110); await touchPad(); await state("hit"); assert.equal(await done(), i + 1); }
+    await page.waitForSelector("#s-sum:not([hidden])");
+    r.rounds = await page.evaluate(() => S.rounds.slice()); const first = avg; avg = Math.round(r.rounds.reduce((a, b) => a + b, 0) / 3);
+    assert.equal(await page.locator("#sum-ms").innerText(), String(avg)); report.redo = [first, avg];
 
     await tap("#to-quiz");
     const N = await page.evaluate(() => D.questions.length), still = () => page.waitForFunction(() => !busy && document.getElementById("slide").className === "wrap");
-    const plan = (i) => (i * 7 + 1) % 4;
+    const plan = (i) => (i * 7 + 1) % 4, seenOrder = [];
     for (let i = 0; i < N; i++) {
       await page.waitForFunction((n) => S.qi === n, i); await still(); await fit("q" + i);
       const cards = await page.locator(".opt-btn").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [r.x, r.width, s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth, s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor, s.backgroundColor, s.outlineStyle].join(" "); }));
       assert.equal(cards.length, 4); assert.equal(await page.evaluate(() => document.activeElement.classList.contains("opt-btn")), false);
       if (mobile) assert.equal(new Set(cards).size, 1, "q" + i + "\n" + cards.join("\n")); else assert.equal(new Set(cards.map((c) => c.split(" rgb(255, 2")[0])).size, 1, "q" + i);
       if (i === 1) { report.q2cards = cards; await shot("question"); } assert.equal(await page.locator("#back").isDisabled(), i === 0);
-      if (i === 3) { await tap("#back"); await page.waitForFunction(() => S.qi === 2); await still(); assert.equal(await page.locator(".opt-btn.on").count(), 1); await tap("#next"); await page.waitForFunction(() => S.qi === 3); await still(); }
+      const texts = () => page.locator(".opt-btn").allInnerTexts(); seenOrder[i] = await texts();
+      if (i === 3) { await tap("#back"); await page.waitForFunction(() => S.qi === 2); await still(); assert.equal(await page.locator(".opt-btn.on").count(), 1); assert.deepEqual(await texts(), seenOrder[2]); assert.equal(await page.locator(".opt-btn.on").innerText(), seenOrder[2][plan(2)]); await tap("#next"); await page.waitForFunction(() => S.qi === 3); await still(); }
       await tap(`.opt-btn:nth-child(${plan(i) + 1})`);
     }
     await page.waitForSelector("#s-result:not([hidden])"); await page.waitForSelector("#p-face img");
-    const res = await page.evaluate(() => ({ r: S.res, again: judge(S.ans, S.avg), ans: S.ans }));
-    assert.deepEqual(res.ans, [...Array(N).keys()].map(plan)); assert.deepEqual(res.r, res.again);
+    const res = await page.evaluate(() => ({ r: S.res, again: judge(S.ans, S.avg), ans: S.ans, deck: S.deck }));
+    assert.deepEqual(res.ans, res.deck.map((d, i) => d[plan(i)])); await page.waitForSelector("#r-mas img"); await page.waitForSelector("#d-mas img"); assert.deepEqual(res.r, res.again);
     assert.equal(await page.locator("#radar polygon#radar-me").count(), 1);
     assert.equal(await page.locator(".rx").count(), 4);
     assert.ok(await page.locator("#p-face img").evaluate((e) => e.naturalWidth > 0));
@@ -122,6 +157,10 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     await tap("#copy"); await page.waitForSelector("#toast.on");
     if (engine === "chrome") { const s = await page.evaluate(() => navigator.clipboard.readText()); assert.ok(s.includes(avg + "ms") && s.includes(res.r.code)); assert.doesNotMatch(s, BAD); }
     for (const [id, h] of [["mri", "https://mriacademy.gg/?utm_source=mbti_test&utm_medium=viral"], ["yt", "https://www.youtube.com/@MRIacademy-w6v/join"], ["gmi", "https://discord.gg/YfZD8d22wJ"]]) assert.equal(await page.locator("#cta-" + id).getAttribute("href"), h);
+    // 맨 위 보기만 누르기 20번: 처음부터 다시 하기로 새로 섞이고, 결과가 한 유형에 묶이지 않는다
+    const before = JSON.stringify(res.deck); await tap("#again"); await page.waitForSelector("#s-home:not([hidden])");
+    const top = await page.evaluate(async () => { const out = [], decks = []; CALM = true; const ST = window.setTimeout; window.setTimeout = (f, ms) => ST(f, ms > 200 ? ms : 0); for (let n = 0; n < 20; n++) { S.avg = 200; startQuiz(); decks.push(JSON.stringify(S.deck)); while (!document.getElementById("s-quiz").hidden) { if (!busy) document.querySelector(".opt-btn").click(); await new Promise((r) => ST(r, 0)); } out.push(S.res.code); home(); } window.setTimeout = ST; return { out, decks }; });
+    assert.equal(new Set([before, ...top.decks]).size, 21); assert.ok(new Set(top.out).size >= 4, top.out.join()); report.topOnly = [new Set(top.out).size, top.out.join(" ")];
     Object.assign(report, { rounds: r.rounds, avg, known200: known, result: res.r.code + "-" + res.r.sub, radar: res.r.radar, png: b.length });
   }
   assert.deepEqual(errors, []);

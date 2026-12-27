@@ -3,33 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>배그 반응속도 & 배그 MBTI 테스트</title>
+<title>배그 반응속도 & 배그 MBTI 테스트 | MRI ACADEMY</title>
 <meta name="description" content="프로 평균 150~180ms vs 일반 유저 250ms! 반응속도 체크하고 배그 성향이랑 6각 능력치까지 바로 뽑아 보세요">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="GmI">
+<meta property="og:site_name" content="MRI ACADEMY">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://kill.mriacademy.gg/pubg-mbti.html">
 <meta property="og:title" content="내 배그 반응속도랑 플레이 성향, 어떤 프로랑 제일 닮았을까?">
 <meta property="og:description" content="프로 150~180ms vs 일반 250ms, 나는 몇 ms? 닮은 프로게이머까지 확인">
-<meta property="og:image" content="https://kill.mriacademy.gg/assets/pubg-mbti-og.png?v=3">
+<meta property="og:image" content="https://kill.mriacademy.gg/assets/pubg-mbti-og.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="배그 반응속도 & 배그 MBTI 테스트">
+<meta property="og:image:alt" content="MRI ACADEMY 배그 반응속도 & 배그 MBTI 테스트">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F7F6F2">
 <link rel="canonical" href="https://kill.mriacademy.gg/pubg-mbti.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M4 4h11v24H4z' fill='%23111318'/%3E%3Cpath d='M17 4h11v24H17z' fill='%23FF4655'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M4 4h11v24H4z' fill='%23111318'/%3E%3Cpath d='M17 4h11v24H17z' fill='%234F46E5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
   --paper:#F7F6F2; --ink:#111318; --sub:#565962; --line:#E4E2DA; --edge:#C9C6BB;
+  --mri:#4F46E5; --mast:53px;
   --c:#FF4655; --on:#111318; --t:#C4202F; /* 유형마다 바뀌는 대표색, 그 위 글자색, 종이 위 글자색 */
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--paper);-webkit-text-size-adjust:100%}
+/* 휴대폰 브라우저가 화면 오른쪽에 띄우는 스크롤 막대가 큰 유형 글자 옆에 세로줄처럼 보였다. 손가락으로 넘기는 기기에서는 숨긴다 */
+@media (hover:none) and (pointer:coarse){html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0;height:0}}
 body{background:var(--paper);color:var(--ink);font:500 17px/1.65 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;touch-action:manipulation}
 a{color:inherit;text-decoration:none}
@@ -37,8 +40,12 @@ h1,h2,h3{line-height:1.2;letter-spacing:-.03em;text-wrap:balance}
 h1:focus,h2:focus{outline:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 20px}
-.mast{display:flex;justify-content:space-between;align-items:baseline;width:calc(100% - 40px);max-width:1096px;padding:16px 0 12px;border-bottom:1px solid var(--ink);font-size:14px;font-weight:600}
-.mast b{font-size:21px;font-weight:900;letter-spacing:-.05em}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;width:calc(100% - 40px);max-width:1096px;height:var(--mast);padding:0;border-bottom:1px solid var(--ink)}
+.mast b{font-size:21px;font-weight:900;letter-spacing:-.035em;line-height:1;white-space:nowrap}
+.scan{flex:none;padding:6px 9px;background:var(--mri);color:#fff;font-size:13px;font-weight:800;letter-spacing:.02em;line-height:1;white-space:nowrap}
+.mas{position:relative;flex:none;aspect-ratio:1}
+.mas::before{content:"";position:absolute;inset:5%;border-radius:50%;background:#fff}
+.mas img{position:absolute;inset:0;display:block;width:100%;height:100%}
 .sub{color:var(--sub)}
 .note{font-size:14px;color:var(--sub);line-height:1.55}
 .go{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:64px;padding:18px 22px;background:var(--ink);color:#fff;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.35;transition:background .15s,transform .1s}
@@ -49,7 +56,7 @@ h1:focus,h2:focus{outline:none}
 @media (hover:hover){.go:hover{background:#2B2E36}.line:hover{background:var(--ink);color:#fff}}
 
 /* 첫 화면: 스크롤 없이 측정 패드가 바로 보이고, 첫 터치가 곧 시작 */
-#s-home .wrap{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:470px;padding-top:16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#s-home .wrap{display:flex;flex-direction:column;height:calc(100vh - var(--mast));height:calc(100svh - var(--mast));min-height:430px;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #s-home h1{padding-bottom:10px;border-bottom:2px solid var(--ink);font-size:clamp(22px,7.55vw,56px);font-weight:900;letter-spacing:-.06em;line-height:1.15;white-space:nowrap}
 #s-home .lead{margin-top:9px;font-size:clamp(12.5px,3.75vw,20px);font-weight:600;letter-spacing:-.03em;line-height:1.45;color:var(--sub)}
 #rounds{display:flex;gap:8px;margin:12px 0 10px;list-style:none;font-variant-numeric:tabular-nums}
@@ -88,9 +95,9 @@ h1:focus,h2:focus{outline:none}
 /* 상황 선택 */
 #bar{position:fixed;top:0;left:0;right:0;height:5px;background:var(--line);z-index:4}
 #bar i{display:block;height:100%;background:var(--c);transform-origin:0 50%;transform:scaleX(0);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-#s-quiz{min-height:100vh;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+#s-quiz{min-height:calc(100vh - var(--mast));min-height:calc(100dvh - var(--mast));overflow:hidden;display:flex;flex-direction:column}
 #s-quiz .wrap{max-width:760px}
-.qtop{display:flex;justify-content:space-between;align-items:center;min-height:60px;padding-top:14px}
+.qtop{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding-top:6px}
 #back{min-height:44px;padding:0 14px 0 0;font-size:15px;font-weight:700;color:var(--sub)}
 #back:disabled{visibility:hidden}
 #slide{flex:1;display:flex;flex-direction:column;padding-top:10px;padding-bottom:28px;will-change:transform}
@@ -112,10 +119,16 @@ h1:focus,h2:focus{outline:none}
 /* 결과 */
 #s-result{padding-bottom:44px}
 .hero{background:var(--c);color:var(--on)}
-.hero .wrap{padding-top:20px;padding-bottom:28px}
-#r-code{display:block;font-size:min(35.5vw,300px);font-weight:900;line-height:.84;letter-spacing:-.075em;margin-left:-.045em;white-space:nowrap}
-#r-title{margin:22px 0 14px;font-size:clamp(34px,10vw,66px);font-weight:900;letter-spacing:-.065em;line-height:1.06}
-.pill{display:inline-block;padding:8px 16px;border-radius:99px;background:var(--on);color:var(--c);font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-top:22px;padding-bottom:26px}
+.hero{user-select:none;-webkit-user-select:none;caret-color:transparent}
+.hero *{outline:none}
+/* 마지막 글자까지 글자 상자 안에 들어오게 오른쪽 여백을 둔다. 화면 끝과도 떨어뜨린다 */
+#r-code{display:block;justify-self:start;padding-right:.08em;overflow:visible;font-size:clamp(84px,28vw,132px);font-weight:900;line-height:.86;letter-spacing:-.06em;margin-left:-.04em;white-space:nowrap}
+.who{display:flex;align-items:center;gap:16px}
+#r-mas{width:clamp(136px,43vw,190px)}
+#r-animal{font-size:clamp(28px,9.4vw,44px);font-weight:900;letter-spacing:-.05em;line-height:1.15}
+#r-title{font-size:clamp(30px,9.4vw,60px);font-weight:900;letter-spacing:-.06em;line-height:1.1}
+.pill{display:inline-block;margin-top:14px;padding:7px 14px;border-radius:99px;background:var(--on);color:var(--c);font-size:clamp(14px,4.2vw,18px);font-weight:800;letter-spacing:-.02em;line-height:1.35}
 .four{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
 .four div{padding:12px 4px 12px 10px;border-left:1px solid var(--line);font-size:14px;font-weight:700;line-height:1.35;letter-spacing:-.03em}
 .four div:first-child{border-left:0;padding-left:0}
@@ -144,28 +157,32 @@ h1:focus,h2:focus{outline:none}
 #p-why{font-weight:700;margin-top:12px}
 .quote{font-size:clamp(23px,6vw,34px);font-weight:900;letter-spacing:-.045em;line-height:1.38;text-wrap:pretty}
 #duo{display:flex;align-items:center;gap:16px}
-#d-code{flex:none;padding:16px 14px;font-size:30px;font-weight:900;letter-spacing:-.06em;line-height:1}
+#d-mas{width:116px}
+#d-mas::before{background:var(--d)}
+#d-tag{margin-bottom:4px;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
 #d-title{font-size:21px;font-weight:900;letter-spacing:-.04em;line-height:1.3}
 #shot{margin-top:18px}
 #shot img{display:block;width:min(100%,300px);height:auto;margin:0 auto 10px;border:1px solid var(--edge)}
 #shot p{text-align:center}
 .row{display:block;padding:24px 0;border-bottom:1px solid var(--line)}
-.row h3{font-size:23px;font-weight:900;letter-spacing:-.045em}
+.row h3{font-size:23px;font-weight:900;letter-spacing:-.045em;line-height:1.3}
 .row p{margin:8px 0 16px;color:var(--sub);font-size:16px}
 .row .go{min-height:58px;font-size:17px;padding:14px 18px}
 .row:first-of-type{border-top:2px solid var(--ink)}
-.row:first-of-type .go{background:var(--c);color:var(--on)}
+.row:first-of-type .go{background:var(--mri);color:#fff}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:calc(100% - 32px);width:max-content;padding:13px 18px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;line-height:1.45;opacity:0;pointer-events:none;transition:.2s;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (min-width:900px){
   .wrap{padding-left:32px;padding-right:32px}
   .mast{width:calc(100% - 64px);padding-left:0;padding-right:0}
-  #s-home .wrap{padding-top:28px;padding-bottom:20px}
+  #s-home .wrap{padding-top:22px;padding-bottom:20px}
   #rounds{margin:18px 0 14px}
-  .hero .wrap{display:grid;grid-template-columns:auto 1fr;gap:0 48px;align-items:end;padding-top:40px;padding-bottom:40px}
-  #r-code{font-size:min(23vw,268px)}
-  #r-title{margin-top:0}
+  .hero .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:22px 48px;align-items:center;padding-top:36px;padding-bottom:36px}
+  #r-code{font-size:min(18vw,232px);align-self:end}
+  .ttl{align-self:start}
+  .who{grid-column:2;grid-row:1/3;flex-direction:column;gap:14px;text-align:center}
+  #r-mas{width:300px}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;align-items:start}
   .two>.sec{border-bottom:0}
   .two{border-bottom:1px solid var(--line)}
@@ -182,7 +199,7 @@ h1:focus,h2:focus{outline:none}
 </style>
 </head>
 <body>
-<header class="wrap mast" id="mast" hidden><b>배그 MBTI</b><span>GmI</span></header>
+<header class="wrap mast" id="mast"><b>MRI ACADEMY</b><span class="scan">MRI SCAN</span></header>
 <main>
 
 <section id="s-home">
@@ -205,7 +222,7 @@ h1:focus,h2:focus{outline:none}
     <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
     <div class="btns">
       <button class="go" id="to-quiz" type="button"><span>내 배그 MBTI & 닮은 프로게이머 확인하기&nbsp;→</span></button>
-      <button class="line" id="redo" type="button">반응속도 다시 재기</button>
+      <button class="line" id="redo" type="button">반응속도만 다시 재기</button>
     </div>
   </div>
 </section>
@@ -224,7 +241,8 @@ h1:focus,h2:focus{outline:none}
 <section id="s-result" hidden>
   <div class="hero"><div class="wrap">
     <span id="r-code"></span>
-    <div><h1 id="r-title" tabindex="-1"></h1><p class="pill" id="r-pill"></p></div>
+    <div class="who"><div class="mas" id="r-mas"></div><p id="r-animal"></p></div>
+    <div class="ttl"><h1 id="r-title" tabindex="-1"></h1><p class="pill" id="r-pill"></p></div>
   </div></div>
   <div class="wrap">
     <div class="four" id="r-four"></div>
@@ -261,7 +279,7 @@ h1:focus,h2:focus{outline:none}
     </div>
     <div class="two">
       <div class="sec"><h2>이무리 한마디</h2><p class="quote" id="r-tip"></p></div>
-      <div class="sec"><h2>환상의 깐부</h2><div id="duo"><span id="d-code"></span><div><p id="d-title"></p><p class="note" id="d-axes"></p></div></div></div>
+      <div class="sec"><h2>환상의 깐부</h2><div id="duo"><div class="mas" id="d-mas"></div><div><p id="d-tag"></p><p id="d-title"></p><p class="note" id="d-axes"></p></div></div></div>
     </div>
     <div class="sec" style="border-bottom:0;padding-bottom:0">
       <div class="btns wide" style="margin-top:0">
@@ -274,7 +292,7 @@ h1:focus,h2:focus{outline:none}
     </div>
     <div class="rows" style="padding-top:34px">
       <div class="row">
-        <h3>내 약점 1:1 정밀 진단 / 레슨</h3><p id="c-mri"></p>
+        <h3 id="c-mri-h"></h3><p id="c-mri"></p>
         <a class="go" id="cta-mri" target="_blank" rel="noopener" href="https://mriacademy.gg/?utm_source=mbti_test&amp;utm_medium=viral"><span>MRI 아카데미 확인하기</span></a>
       </div>
       <div class="row">
@@ -357,6 +375,8 @@ var PAL = {
   FSBR: { c: "#17305E", o: "#FFFFFF", t: "#17305E" }, FSBK: { c: "#C8A27A", o: "#111318", t: "#86592B" },
   FSIR: { c: "#FFB3C1", o: "#111318", t: "#B03A57" }, FSIK: { c: "#5F6B2D", o: "#FFFFFF", t: "#5F6B2D" }
 };
+/* 유형별 동물 마스코트: assets/mascots/<유형 소문자>.png */
+var ANIMAL = { CABR: "사자", CABK: "늑대", CAIR: "호랑이", CAIK: "상어", CSBR: "곰", CSBK: "독수리", CSIR: "도베르만", CSIK: "설표", FABR: "매", FABK: "치타", FAIR: "여우", FAIK: "흑표범", FSBR: "올빼미", FSBK: "까마귀", FSIR: "카피바라", FSIK: "턱시도 냥이" };
 var PHOTOS = true; /* 선수 사진을 내려야 하면 false: 전부 이니셜 배지로 바뀐다 */
 var PRO_MS = 165, AVG_MS = 250, URL_ = "https://kill.mriacademy.gg/pubg-mbti.html";
 var TIERS = D.meta.reactionIntro.tiers, KEYS = D.radarAxes.map(function (a) { return a.key; });
@@ -379,22 +399,26 @@ function judge(ans, ms) {
   var order = KEYS.slice().sort(function (a, b) { return raw[b] - raw[a] || KEYS.indexOf(a) - KEYS.indexOf(b); });
   return { code: code, sub: sub.A >= sub.B ? "A" : "B", radar: radar, order: order };
 }
+/* 보기 순서 섞기(피셔 예이츠). 화면 순서만 바꾸고 답은 원래 번호로 저장해서 채점은 그대로다 */
+function shuffle(n) { var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function deal() { return D.questions.map(function (q) { return shuffle(q.options.length); }); }
+/* 제일 낮은 축. 동점이면 order 규칙대로 능력치 목록에서 뒤에 있는 축 */
+function weakLine(r) { var k = r.order[r.order.length - 1]; return "내 최약점 '" + axisOf(k).label + " " + r.radar[k] + "점', 이무리 1:1 정밀 진단으로 바로 끌어올리기"; }
 function axisOf(k) { return D.radarAxes[KEYS.indexOf(k)]; }
 function proOf(code) {
   var p = D.types[code].pro, m = p.name.match(/^(\S+) \((.+)\)$/);
   return { id: m[1], ko: m[2].split(", ")[0], real: m[2], slug: m[1].toLowerCase(), p: p };
 }
-function shareText(code, sub, ms) { return "내 배그 MBTI는 " + code + "-" + sub + " " + D.types[code].title + "! 반응속도는 " + ms + "ms, 닮은 프로는 " + proOf(code).ko + ". 너는 누구랑 닮았어?\n" + URL_; }
+function shareText(code, sub, ms) { return "내 배그 MBTI는 " + code + "-" + sub + " " + ANIMAL[code] + "형, " + D.types[code].title + "! 반응속도는 " + ms + "ms, 닮은 프로는 " + proOf(code).ko + ". 너는 누구랑 닮았어?\n" + URL_; }
 function hexPoint(i, r, cx, cy) { var a = Math.PI / 3 * i - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
 
 /* UI */
 var $ = function (id) { return document.getElementById(id); };
-var S = { rounds: [], avg: 0, ans: [], qi: 0, res: null };
+var S = { rounds: [], avg: 0, ans: [], deck: [], qi: 0, res: null };
 var SCREENS = ["home", "sum", "quiz", "result"];
 function put(id, s) { $(id).textContent = s; }
 function show(name) {
   SCREENS.forEach(function (k) { $("s-" + k).hidden = k !== name; });
-  $("mast").hidden = name === "home" || name === "quiz";
   if (name !== "result") paint1({ c: "#FF4655", o: "#111318", t: "#C4202F" });
   window.scrollTo(0, 0);
   var h = $("s-" + name).querySelector("[tabindex='-1']");
@@ -475,8 +499,8 @@ function drawQ() {
   var q = D.questions[S.qi], box = $("q-o"), had = S.ans[S.qi];
   $("bar-i").style.transform = "scaleX(" + (S.qi + 1) / D.questions.length + ")";
   put("q-s", q.situation); put("q-t", q.prompt); box.innerHTML = "";
-  q.options.forEach(function (o, n) {
-    var b = document.createElement("button");
+  S.deck[S.qi].forEach(function (n) {
+    var o = q.options[n], b = document.createElement("button");
     b.type = "button"; b.className = "opt-btn" + (had === n ? " on" : ""); b.textContent = o.text;
     b.onclick = function () { pick(n, b); };
     box.appendChild(b);
@@ -503,7 +527,7 @@ function pick(n, b) {
   [].forEach.call($("q-o").children, function (x) { x.classList.toggle("on", x === b); });
   setTimeout(forward, 140);
 }
-function startQuiz() { S.ans = []; S.qi = 0; busy = false; $("slide").className = "wrap"; show("quiz"); drawQ(); $("q-t").focus({ preventScroll: true }); }
+function startQuiz() { S.ans = []; S.deck = deal(); S.qi = 0; busy = false; $("slide").className = "wrap"; show("quiz"); drawQ(); $("q-t").focus({ preventScroll: true }); }
 
 /* 결과 */
 function radarSvg(r) {
@@ -522,20 +546,24 @@ function radarSvg(r) {
 function rxCards(el, title, keys, field) {
   el.innerHTML = "<h2>" + title + "</h2>" + keys.map(function (k) { return '<div class="rx"><h3>' + axisOf(k).label + " <b>" + S.res.radar[k] + "</b></h3><p>" + axisOf(k)[field] + "</p></div>"; }).join("");
 }
-var photoCache = {};
-function photo(code) {
-  var slug = proOf(code).slug;
-  if (!PHOTOS) return Promise.resolve(null);
-  return photoCache[slug] || (photoCache[slug] = new Promise(function (ok) {
-    var im = new Image(480, 480);
-    im.onload = function () { ok(im); }; im.onerror = function () { delete photoCache[slug]; ok(null); };
-    im.src = "assets/pros/" + slug + ".webp";
+var imgs = {};
+function load(src) {
+  return imgs[src] || (imgs[src] = new Promise(function (ok) {
+    var im = new Image();
+    im.onload = function () { ok(im); }; im.onerror = function () { delete imgs[src]; ok(null); };
+    im.src = src;
   }));
+}
+function photo(code) { return PHOTOS ? load("assets/pros/" + proOf(code).slug + ".webp") : Promise.resolve(null); }
+function mascot(code) { return load("assets/mascots/" + code.toLowerCase() + ".png"); }
+function putMascot(id, code, r) {
+  $(id).replaceChildren();
+  mascot(code).then(function (im) { if (S.res !== r || !im) return; var c = im.cloneNode(); c.alt = ANIMAL[code] + " 마스코트"; $(id).replaceChildren(c); });
 }
 function paint() {
   var r = S.res, t = D.types[r.code], sb = D.subtypes[r.sub], pr = proOf(r.code), d = D.types[t.bestMatch], dp = PAL[t.bestMatch];
   paint1(PAL[r.code]);
-  put("r-code", r.code); put("r-title", t.title); put("r-pill", r.code + "-" + r.sub + " " + sb.badge);
+  put("r-code", r.code); put("r-title", t.title); put("r-pill", r.code + "-" + r.sub + " " + sb.badge); put("r-animal", ANIMAL[r.code] + "형"); putMascot("r-mas", r.code, r);
   $("r-four").innerHTML = t.koreanAxes.split(" / ").map(function (a, i) { return "<div><b>" + r.code[i] + "</b>" + a + "</div>"; }).join("");
   put("r-sum", t.summary); put("r-ab-h", sb.label); put("r-ab-p", t["subtype" + r.sub]); put("r-ab-s", sb.summary);
   $("r-ms").innerHTML = S.avg + "<small>ms</small>"; reaction("r", S.avg);
@@ -550,21 +578,37 @@ function paint() {
     if (im) { var c = im.cloneNode(); c.alt = "PUBG 프로게이머 " + pr.id + " 공식 프로필 사진"; $("p-face").replaceChildren(c); put("p-credit", "사진 출처: Liquipedia PUBG Esports, © KRAFTON"); }
     else { var m = document.createElement("span"); m.className = "mono"; m.textContent = pr.id.slice(0, 2).toUpperCase(); $("p-face").replaceChildren(m); }
   });
-  put("r-tip", t.muriTip); put("d-code", t.bestMatch); $("d-code").style.cssText = "background:" + dp.c + ";color:" + dp.o; put("d-title", d.title); put("d-axes", d.koreanAxes);
+  put("r-tip", t.muriTip); putMascot("d-mas", t.bestMatch, r); $("d-mas").style.setProperty("--d", dp.c); put("d-tag", t.bestMatch + " " + ANIMAL[t.bestMatch] + "형"); put("d-title", d.title); put("d-axes", d.koreanAxes);
+  put("c-mri-h", weakLine(r));
   $("shot").hidden = true;
 }
 function result() { S.res = judge(S.ans, S.avg); paint(); show("result"); S.card = makeCard(); }
 
 /* 스토리 포스터 1080x1920 */
 var FACE = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function ink(w) {
+  var c = document.createElement("canvas"), x = c.getContext("2d"), n = 0; c.width = 400; c.height = 120;
+  x.font = w + " 100px " + FACE; x.fillText("MRI", 10, 100);
+  for (var d = x.getImageData(0, 0, 400, 120).data, i = 3; i < d.length; i += 4) n += d[i];
+  return n;
+}
 function cardFonts() {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
   var t = D.types[S.res.code], pr = proOf(S.res.code);
-  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + "CFASBIRK배그 MBTI & 테스트 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
-  var all = ["600", "700", "800", "900"].map(function (w) { return document.fonts.load(w + ' 40px "Pretendard Variable"', text); });
-  return Promise.race([Promise.all(all), new Promise(function (r) { setTimeout(r, 4000); })]).catch(function () {});
+  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + ANIMAL[S.res.code] + "MRI ACADEMY SCAN CFASBIRK배그 MBTI & 테스트 나는 형 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
+  function all(name) { return Promise.all(["600", "700", "800", "900"].map(function (w) { return document.fonts.load(w + ' 40px "' + name + '"', text); })); }
+  /* 폭은 굵게 재고 그림은 얇게 그리는 브라우저(웹킷 일부)가 있다. 실제로 칠해진 양을 비교해서 얇으면 굵기별 글꼴 파일로 바꿔 그린다 */
+  function solid() {
+    if (FACE.indexOf("Pretendard,") === 0) return all("Pretendard");
+    if (ink(900) > ink(400) * 1.25) return null;
+    return new Promise(function (ok) {
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.onload = l.onerror = ok;
+      l.href = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"; document.head.appendChild(l);
+    }).then(function () { return all("Pretendard"); }).then(function (got) { if (got[3].length) FACE = 'Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif'; });
+  }
+  return Promise.race([all("Pretendard Variable").then(solid), new Promise(function (r) { setTimeout(r, 6000); })]).catch(function () {});
 }
-function drawCard(im) {
+function drawCard(im, ma) {
   var r = S.res, ms = S.avg, t = D.types[r.code], P = PAL[r.code], pr = proOf(r.code), tier = tierOf(ms);
   var W = 1080, H = 1920, M = 64, INK = "#111318", SUB = "#565962", c = document.createElement("canvas"), x = c.getContext("2d"), boxes = [];
   c.width = W; c.height = H;
@@ -585,32 +629,39 @@ function drawCard(im) {
   rect(0, 0, W, H, "#F7F6F2");
 
   /* 제호 */
-  font(100, 900, -0.06); var ms0 = 100 * (W - M * 2) / x.measureText("배그 MBTI").width;
-  txt("배그 MBTI", M - 6, 70 + ms0 * 0.75, ms0, 900, INK, "left", -0.06);
-  var top = Math.round(70 + ms0 * 0.75 + 44);
+  font(100, 900, -0.045); var ms0 = 100 * (W - M * 2) / x.measureText("MRI ACADEMY").width;
+  txt("MRI ACADEMY", M - 4, 52 + ms0 * 0.73, ms0, 900, INK, "left", -0.045);
+  var top = Math.round(52 + ms0 * 0.73 + 26);
   rect(M, top, W - M * 2, 3, INK);
-  txt("배그 반응속도 & 배그 MBTI 테스트", M, top + 46, 28, 700, INK);
-  txt("@emuri_pubg", W - M, top + 46, 28, 700, INK, "right");
+  font(26, 800, 0.02); var sw = x.measureText("MRI SCAN").width + 32; rect(M, top + 18, sw, 44, "#4F46E5"); txt("MRI SCAN", M + 16, top + 49, 26, 800, "#FFFFFF", "left", 0.02);
+  txt("배그 반응속도 & 배그 MBTI 테스트", M + sw + 18, top + 50, 28, 700, INK);
+  txt("@emuri_pubg", W - M, top + 50, 28, 700, INK, "right");
 
-  /* 표지 색면 */
-  var by = top + 74, bh = 640, bb = by + bh;
+  /* 표지 색면: 왼쪽은 내 동물, 오른쪽은 닮은 프로 */
+  var by = top + 80, bh = 772, bb = by + bh;
+  function area(s, l, t, w, h) { boxes.push({ s: s, l: l, r: l + w, t: t, b: t + h }); }
   rect(0, by, W, bh, P.c);
-  var fs = 560, fx = W - fs + 14, fy = bb - fs;
-  if (im) x.drawImage(im, fx, fy, fs, fs);
-  else txt(pr.id.slice(0, 2).toUpperCase(), fx + fs / 2 + 10, bb - 180, 250, 900, P.o, "center", -0.07);
-  txt(r.code, M - 8, by + 196, 200, 900, P.o, "left", -0.07);
-  var tz = 78, tl = lines(t.title, 480, tz, 900);
-  while (tz > 48 && (tl.length > 3 || tl.some(function (l) { return x.measureText(l).width > 480; }))) { tz -= 2; tl = lines(t.title, 480, tz, 900); }
-  tl.forEach(function (l, i) { txt(l, M, by + 300 + i * tz * 1.13, tz, 900, P.o, "left", -0.055); });
-  var pill = r.code + "-" + r.sub + " " + D.subtypes[r.sub].badge; font(36, 800);
-  var pw = x.measureText(pill).width + 56; x.fillStyle = P.o; x.beginPath(); x.moveTo(M + 34, bb - 112); x.arcTo(M + pw, bb - 112, M + pw, bb - 44, 34); x.arcTo(M + pw, bb - 44, M, bb - 44, 34); x.arcTo(M, bb - 44, M, bb - 112, 34); x.arcTo(M, bb - 112, M + pw, bb - 112, 34); x.closePath(); x.fill();
-  txt(pill, M + 28, bb - 65, 36, 800, P.c);
-  var cap = "닮은 프로 " + pr.id + " " + pr.ko; font(34, 800); var cw = x.measureText(cap).width + 48;
-  rect(W - M - cw, bb - 34, cw, 68, INK); txt(cap, W - M - 24, bb + 12, 34, 800, "#FFFFFF", "right");
-  if (im) txt("사진 출처: Liquipedia PUBG Esports, © KRAFTON", M, bb + 32, 20, 600, SUB, "left", -0.01);
+  var fs = 520, fx = W - fs + 6, fy = bb - fs;
+  if (im) { x.drawImage(im, fx, fy, fs, fs); area("[photo]", fx + 40, fy + 8, 420, fs - 50); }
+  else txt(pr.id.slice(0, 2).toUpperCase(), fx + fs / 2 + 10, bb - 180, 230, 900, P.o, "center", -0.07);
+  txt(r.code, M - 8, by + 190, 200, 900, P.o, "left", -0.06);
+  var pill = r.code + "-" + r.sub + " " + D.subtypes[r.sub].badge; font(34, 800);
+  var pw = x.measureText(pill).width + 52, pl = W - M - pw, pt = by + 50; x.fillStyle = P.o; x.beginPath(); x.moveTo(pl + 33, pt); x.arcTo(pl + pw, pt, pl + pw, pt + 66, 33); x.arcTo(pl + pw, pt + 66, pl, pt + 66, 33); x.arcTo(pl, pt + 66, pl, pt, 33); x.arcTo(pl, pt, pl + pw, pt, 33); x.closePath(); x.fill();
+  txt(pill, pl + 26, pt + 45, 34, 800, P.c);
+  var tz = 72, tl = lines(t.title, 500, tz, 900);
+  while (tz > 44 && (tl.length > 2 || tl.some(function (l) { return x.measureText(l).width > 500; }))) { tz -= 2; tl = lines(t.title, 500, tz, 900); }
+  tl.forEach(function (l, i) { txt(l, M, by + 218 + tz * 0.8 + i * tz * 1.14, tz, 900, P.o, "left", -0.055); });
+  if (ma) {
+    var md = 334, mx = M + 24, my = bb - 48 - md;
+    x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(mx + md / 2, my + md / 2, md * 0.45, 0, Math.PI * 2); x.fill();
+    x.drawImage(ma, mx, my, md, md); area("[mascot]", mx, my, md, md);
+  }
+  function tag(s, right) { font(34, 800); var w = x.measureText(s).width + 48, l = right ? W - M - w : M; rect(l, bb - 34, w, 68, INK); txt(s, l + 24, bb + 12, 34, 800, "#FFFFFF"); }
+  tag("나는 " + ANIMAL[r.code] + "형"); tag("닮은 프로 " + pr.id + " " + pr.ko, true);
+  if (im) txt("사진 출처: Liquipedia PUBG Esports, © KRAFTON", W - M, bb + 66, 20, 600, SUB, "right", -0.01);
 
   /* 6각형 */
-  var cx = 318, cy = bb + 302, R = 158;
+  var cx = 318, cy = bb + 304, R = 150;
   function hex(f, fill, stroke, lw) { x.beginPath(); KEYS.forEach(function (k, i) { var p = hexPoint(i, f(k), cx, cy); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } x.strokeStyle = stroke; x.lineWidth = lw; x.lineJoin = "round"; x.stroke(); }
   hex(function () { return R; }, "#FFFFFF", INK, 2);
   [0.75, 0.5, 0.25].forEach(function (g) { hex(function () { return R * g; }, "", "#D9D6CB", 2); });
@@ -622,7 +673,7 @@ function drawCard(im) {
   });
 
   /* 반응속도 */
-  var rx = 626, rw = W - M - rx, ry = bb + 118;
+  var rx = 626, rw = W - M - rx, ry = bb + 132;
   txt("내 반응속도", rx, ry, 30, 700, SUB);
   var mz = ms > 999 ? 126 : 164, mw = txt(String(ms), rx - 6, ry + 146, mz, 900, INK, "left", -0.065); txt("ms", rx + mw + 2, ry + 146, 54, 900, INK);
   var yy = ry + 200; lines(tier.label, rw, 34, 800).forEach(function (l) { txt(l, rx, yy, 34, 800, P.t); yy += 42; });
@@ -632,19 +683,19 @@ function drawCard(im) {
   rect(rx + pos(ms) * rw - 6, ly - 14, 12, 50, P.c); txt("나", rx + pos(ms) * rw, ly - 24, 27, 900, INK, "center");
 
   /* 본문 */
-  var y = bb + 552; rect(M, y, W - M * 2, 3, INK); y += 54;
-  lines(t["subtype" + r.sub], W - M * 2, 34, 700).forEach(function (l) { txt(l, M, y, 34, 700, INK); y += 48; });
-  y += 16;
+  var y = bb + 544; rect(M, y, W - M * 2, 3, INK); y += 50;
+  lines(t["subtype" + r.sub], W - M * 2, 34, 700).forEach(function (l) { txt(l, M, y, 34, 700, INK); y += 45; });
+  y += 8;
   [["강점", r.order.slice(0, 2)], ["약점", r.order.slice(-2).reverse()]].forEach(function (a) { txt(a[0], M, y, 32, 900, P.t); txt(a[1].map(function (k) { return axisOf(k).label; }).join(", "), M + 88, y, 32, 800, INK); y += 46; });
-  var bottom = y - 46;
-  rect(0, H - 104, W, 104, INK);
-  txt("너는 누구랑 닮았어?", M, H - 40, 34, 800, "#FFFFFF"); txt("kill.mriacademy.gg/pubg-mbti.html", W - M, H - 40, 30, 700, "#FFFFFF", "right");
-  c.boxes = boxes; c.bottom = bottom; c.limit = H - 104;
+  var bottom = y - 46; txt("너는 누구랑 닮았어?", W - M, bottom, 34, 900, INK, "right");
+  rect(0, H - 96, W, 96, INK);
+  txt("MRI ACADEMY", M, H - 34, 42, 900, "#FFFFFF"); txt("kill.mriacademy.gg/pubg-mbti.html", W - M, H - 36, 30, 700, "#FFFFFF", "right");
+  c.boxes = boxes; c.bottom = bottom; c.limit = H - 96;
   return c;
 }
 function makeCard() {
-  return Promise.all([cardFonts(), photo(S.res.code)]).then(function (a) {
-    var c = drawCard(a[1]);
+  return Promise.all([cardFonts(), photo(S.res.code), mascot(S.res.code)]).then(function (a) {
+    var c = drawCard(a[1], a[2]);
     return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error("blob")); }, "image/png"); });
   });
 }
