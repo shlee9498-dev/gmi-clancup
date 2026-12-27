@@ -19,17 +19,20 @@ assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", 
   if (engine === "chrome") await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
   const page = await ctx.newPage(), errors = [];
   // 순위 서버는 흉내만 낸다. 실서버 표에 검사 기록을 남기지 않으려고 요청이 밖으로 나가지 않는다
+  const crowd = { total: 9, limit: false }, stats = () => ({ overall_total: crowd.total, min_threshold: 10, groups: crowd.total < 10 ? [] : [["10s", 3, 182], ["20s", 4, 195], ["30s", 1284, 212], ["40p", 0, null]].map(([age_group, count, avg_ms]) => ({ age_group, count, avg_ms })) });
   if (mode !== "offline") await page.route("**/rest/v1/rpc/**", (r) => {
     const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*, authorization, apikey, content-type", "access-control-allow-methods": "POST, OPTIONS" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+    if (r.request().url().endsWith("/get_pubg_mbti_age_stats")) return r.fulfill({ status: 200, headers, json: stats() });
+    if (crowd.limit) return r.fulfill({ status: 429, headers, json: { code: "PT429", message: "rate_limited", details: null, hint: null } });
     const b = r.request().postDataJSON();
-    return r.fulfill({ status: 200, headers, json: { age_group: b.p_age_group, avg_ms: Math.round((b.p_t1 + b.p_t2 + b.p_t3) / 3), rank: 14, age_total: 1284, top_percent: 1.1 } });
+    return r.fulfill({ status: 200, headers, json: { age_group: b.p_age_group, avg_ms: Math.round((b.p_t1 + b.p_t2 + b.p_t3) / 3), rank: 14, age_total: 1284, top_percent: 1.1, age_stats: stats() } });
   });
   // 순위 서버를 끊는 검사에서는 브라우저가 남기는 연결 실패 기록만 빼고 본다
   if (mode === "offline") { await page.route("**/rest/v1/rpc/**", (r) => r.abort()); await page.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); }); }
-  page.on("console", (m) => m.type() === "error" && !(mode === "offline" && /Failed to load resource|rpc/.test(m.text() + m.location().url)) && errors.push("console " + m.text()));
+  page.on("console", (m) => m.type() === "error" && !(crowd.limit && /429/.test(m.text())) && !(mode === "offline" && /Failed to load resource|rpc/.test(m.text() + m.location().url)) && errors.push("console " + m.text()));
   page.on("pageerror", (e) => errors.push("page " + e.message));
-  page.on("response", (r) => r.status() >= 400 && errors.push(r.status() + " " + r.url()));
+  page.on("response", (r) => r.status() >= 400 && !(crowd.limit && r.status() === 429) && errors.push(r.status() + " " + r.url()));
   const shot = (n) => out && page.screenshot({ path: path.join(out, `${n}_${engine}_${size}.png`), fullPage: n === "result" });
   const fit = async (n) => {
     const r = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.body.innerText + [...document.querySelectorAll("[aria-label],[alt]")].map((e) => e.getAttribute("aria-label") || e.alt).join("\n") + document.title]);
@@ -154,7 +157,7 @@ assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", 
     assert.equal(r.shown, avg); assert.equal(r.tier, r.want); await fit("sum"); await shot("sum");
     // 나이대 순위: 고르면 바로 나오고, 바꾸면 같은 사람이 옮겨 간다
     assert.deepEqual(await page.locator(".age-btn").allInnerTexts(), ["10대", "20대", "30대", "40대 이상"]);
-    const calls = []; page.on("request", (q) => { if (q.url().includes("/rpc/")) calls.push(q.postDataJSON()); });
+    const calls = []; page.on("request", (q) => { if (q.url().includes("/rpc/submit_")) calls.push(q.postDataJSON()); });
     const ranked = (age) => page.waitForFunction((a) => S.rank && S.rank.age_group === a && !document.getElementById("age-r").hidden, age, { timeout: 8000 });
     const badge = async (age) => { await ranked(age); const v = await page.evaluate(() => [document.getElementById("age-big").textContent, document.getElementById("age-sub").textContent, rankBig(S.rank), rankSub(S.rank), S.rank]); assert.equal(v[0], v[2]); assert.ok(v[1].startsWith(v[3])); await fit("rank"); return v[4]; };
     if (mode === "offline") {
@@ -163,6 +166,18 @@ assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", 
     } else {
       await tap(".age-btn[value='20s']"); const a = await badge("20s"); await tap(".age-btn[value='30s']"); const b = await badge("30s");
       assert.equal(await page.locator(".age-btn[aria-pressed=true]").innerText(), "30대"); assert.equal(b.avg_ms, avg); await shot("rank");
+      // 2초 안에 또 누른 경우: 직전 순위와 나이대를 그대로 두고 한 줄만 알린다
+      crowd.limit = true; await tap(".age-btn[value='40p']"); await page.waitForSelector("#age-hint:not([hidden])");
+      assert.equal(await page.locator("#age-hint").innerText(), "잠시 후 다시 눌러 주세요"); assert.equal(await page.locator("#age-hint").evaluate((e) => { const k = document.createRange(); k.selectNodeContents(e); return k.getClientRects().length; }), 1);
+      assert.equal(await page.locator(".age-btn[aria-pressed=true]").innerText(), "30대"); assert.equal(await page.evaluate(() => S.rank.age_group), "30s"); await fit("limited"); await shot("limited");
+      // 직전 순위가 없을 때 걸려도 막히지 않는다
+      await page.evaluate(() => { S.rank = null; }); await tap(".age-btn[value='20s']"); await page.waitForSelector("#age-retry:not([hidden])"); assert.equal(await page.locator("#age-big").innerText(), "잠시 후 다시 눌러 주세요"); assert.equal(await page.locator("#to-quiz").isEnabled(), true);
+      await page.waitForTimeout(150); crowd.limit = false;
+      // 9명까지는 평균 막대가 없고 10명부터 나온다
+      assert.equal(await page.locator("#sum-avgs").isVisible(), false); assert.equal(await page.locator("#sum-avgs").innerHTML(), "");
+      crowd.total = 1291; await tap(".age-btn[value='30s']"); await badge("30s"); await page.waitForSelector("#sum-avgs:not([hidden])");
+      assert.equal((await page.locator("#sum-avgs").innerText()).replace(/\s+/g, " ").trim(), "연령대별 실시간 평균 총 1,291명 참여 10대 182ms 20대 195ms 30대 212ms 40대+ --"); assert.equal(await page.locator("#sum-avgs li.on").count(), 1); assert.match(await page.locator("#sum-avgs li.on").innerText(), /^30대/);
+      await fit("board"); await shot("board");
       if (mobile) assert.ok(await page.evaluate(() => scrollY === 0 && document.getElementById("redo").getBoundingClientRect().bottom <= innerHeight), "rank and both buttons fit one phone screen");
       assert.deepEqual(Object.keys(calls[0]).sort(), ["p_age_group", "p_device_type", "p_session_id", "p_t1", "p_t2", "p_t3"]);
       assert.equal(calls[0].p_session_id, await page.evaluate(() => localStorage.getItem("mri_pubg_mbti_sid_v1"))); assert.equal(calls[0].p_device_type, mobile ? "mobile" : "pc"); report.rank = [a, b];
@@ -200,6 +215,7 @@ assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", 
     assert.ok(await page.locator("#p-face img").evaluate((e) => e.naturalWidth > 0));
     const line = await page.evaluate(() => S.rank && rankBadge(S.rank)); assert.equal(!!line, mode !== "offline");
     assert.equal(await page.locator("#r-rank").isVisible(), !!line); if (line) assert.equal(await page.locator("#r-rank").innerText(), line);
+    assert.equal(await page.locator("#r-avgs").isVisible(), mode !== "offline"); if (mode !== "offline") assert.match(await page.locator("#r-avgs").innerText(), /총 1,291명 참여/);
     await fit("result"); await shot("result");
     const [dl] = await Promise.all([page.waitForEvent("download"), tap("#save")]);
     assert.equal(dl.suggestedFilename(), `pubg-mbti-${res.r.code}-${res.r.sub}-${avg}ms.png`);
