@@ -8,15 +8,23 @@ const pw = require(process.env.PW || "playwright");
 const [url, engine, size, mode, out] = process.argv.slice(2);
 const [width, height] = size.split("x").map(Number);
 const mobile = width < 600;
-const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바이버|30초|\b1분|문항|\b\d+\s*\/\s*\d+\b|총 \d+ ?(?:문항|개|문제)|질문/;
+const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바이버|(?<![\d.])[36]0 ?초|\b1 ?분|문항|\b\d+\s*\/\s*\d+\b|총 \d+ ?(?:문항|개|문제)|질문/;
+
+// 0.13초(대상혁 반응속도)는 허용, 소요시간 힌트는 그대로 금지
+assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", "1분", "18문항", "1/18"]) assert.match(w, BAD);
 
 (async () => {
   const browser = engine === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1, acceptDownloads: true });
   if (engine === "chrome") await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
   const page = await ctx.newPage(), errors = [];
-  // 실서버에 넣은 검사 기록만 골라 지울 수 있게 익명 번호를 남긴다
-  if (process.env.SIDLOG) page.on("request", (q) => q.url().includes("/rpc/submit_pubg") && fs.appendFileSync(process.env.SIDLOG, q.postDataJSON().p_session_id + "\n"));
+  // 순위 서버는 흉내만 낸다. 실서버 표에 검사 기록을 남기지 않으려고 요청이 밖으로 나가지 않는다
+  if (mode !== "offline") await page.route("**/rest/v1/rpc/**", (r) => {
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*, authorization, apikey, content-type", "access-control-allow-methods": "POST, OPTIONS" };
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+    const b = r.request().postDataJSON();
+    return r.fulfill({ status: 200, headers, json: { age_group: b.p_age_group, avg_ms: Math.round((b.p_t1 + b.p_t2 + b.p_t3) / 3), rank: 14, age_total: 1284, top_percent: 1.1 } });
+  });
   // 순위 서버를 끊는 검사에서는 브라우저가 남기는 연결 실패 기록만 빼고 본다
   if (mode === "offline") { await page.route("**/rest/v1/rpc/**", (r) => r.abort()); await page.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); }); }
   page.on("console", (m) => m.type() === "error" && !(mode === "offline" && /Failed to load resource|rpc/.test(m.text() + m.location().url)) && errors.push("console " + m.text()));
@@ -104,6 +112,8 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     const touchPad = async () => (mobile ? page.touchscreen.tap(f.cx, f.cy) : page.mouse.click(f.cx, f.cy));
     const state = (s) => page.waitForFunction((v) => document.getElementById("pad").dataset.s === v, s, { timeout: 8000, polling: "raf" });
     const done = () => page.evaluate(() => S.rounds.length);
+    const notes = await page.locator("#s-home .note").evaluateAll((els) => els.map((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return [e.textContent, r.getClientRects().length, b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight]; }));
+    assert.deepEqual(notes.map((n) => n.slice(1)), [[1, true], [1, true]], JSON.stringify(notes)); assert.equal(notes[1][0], "대상혁(0.13초) 기준 130ms 미만은 예측 터치로 보고 한 번 더 재검수해요");
     await fit("first"); await shot("first");
     await touchPad(); assert.equal(await page.locator("#pad").getAttribute("data-s"), "wait"); await fit("wait"); await shot("wait");
     const g = await fold(); assert.deepEqual([g.top, g.bottom, g.page], [f.top, f.bottom, f.page]);
@@ -114,12 +124,29 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     // 신호 뒤 40ms, 125ms 는 찍은 것으로 보고 그 회차만 다시, 200ms 는 그대로 기록
     const at = (ms) => page.evaluate((w) => new Promise((ok) => {
       const p = document.getElementById("pad");
-      new MutationObserver((_, o) => { if (p.dataset.s !== "go") return; o.disconnect(); const a = performance.now(); while (performance.now() - a < w); p.dispatchEvent(new PointerEvent("pointerdown", { isPrimary: true, cancelable: true })); setTimeout(() => ok([p.dataset.s, S.rounds.slice()]), 0); }).observe(p, { attributes: true, attributeFilter: ["data-s"] });
+      new MutationObserver((_, o) => { if (p.dataset.s !== "go") return; o.disconnect(); const a = performance.now(); while (performance.now() - a < w); const now = performance.now; performance.now = () => t0 + w; /* 129.6 이 130 으로 반올림되지 않게 정확히 w 로 잰다 */ p.dispatchEvent(new PointerEvent("pointerdown", { isPrimary: true, cancelable: true })); performance.now = now; setTimeout(() => ok([p.dataset.s, S.rounds.slice()]), 0); }).observe(p, { attributes: true, attributeFilter: ["data-s"] });
     }), ms);
-    for (const w of [40, 125]) { assert.deepEqual(await at(w), ["early", []]); assert.match(await page.locator("#pad").innerText(), /예측 터치로 보여요!\s+초록불 보고 다시 눌러 주세요/); await fit("guess"); if (w === 125) await shot("guess"); await page.waitForTimeout(400); await touchPad(); await state("wait"); }
+    // 재검수 카드: 사진, 제목, 설명, 버튼이 잘리거나 겹치지 않고 패드 안에 다 들어온다
+    const card = async () => {
+      await page.waitForFunction(() => document.getElementById("pad-pic").naturalWidth > 0);
+      assert.deepEqual(await page.locator("#pad-t, #pad-d, #pad b").allInnerTexts(), ["대상혁도 0.13초(130ms)입니다", "130ms 미만은 인간 한계 초과라 예측 터치 의심으로 한 번 더 재검수합니다! 초록불 보고 진짜 실력으로 다시 툭!", "다시 재기"]);
+      const sizes = mobile ? [[width, 664], [360, 640], [320, 568], [width, height]] : [[1024, 700], [width, height]];
+      for (const [w, h] of sizes) {
+        await page.setViewportSize({ width: w, height: h });
+        const bad = await page.evaluate(() => {
+          const out = [], box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return e.tagName === "IMG" || e.tagName === "B" ? e.getBoundingClientRect() : r.getBoundingClientRect(); }, p = document.getElementById("pad").getBoundingClientRect(), k = [...document.querySelectorAll("#pad img, #pad strong, #pad span, #pad b")].map(box);
+          k.forEach((r, i) => { if (!r.height || r.top < p.top + 4 || r.bottom > p.bottom - 4 || r.left < p.left + 4 || r.right > p.right - 4) out.push("outside " + i + " " + JSON.stringify([r, p])); if (i && r.top < k[i - 1].bottom) out.push("overlap " + i); });
+          if (document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth || p.bottom > innerHeight) out.push("page scroll");
+          return out;
+        });
+        assert.deepEqual(bad, [], "guess card " + w + "x" + h);
+      }
+      await fit("guess");
+    };
+    for (const w of [40, 120, 129]) { assert.deepEqual(await at(w), ["guess", []]); await card(); if (w === 129) await shot("guess"); await page.waitForTimeout(400); if (w === 129) await tap("#pad b"); else await touchPad(); await state("wait"); assert.equal(await page.locator("#pad-pic").isVisible(), false); }
     const known = (await at(200))[1][0];
     // 두 번째 회차에서 찍어도 첫 기록은 남는다
-    await state("wait"); assert.deepEqual(await at(60), ["early", [known]]); await page.waitForTimeout(400); await touchPad(); await state("wait"); assert.ok(Math.abs(known - 200) <= 3, "known 200 got " + known);
+    await state("wait"); assert.deepEqual(await at(129), ["guess", [known]]); await card(); await page.waitForTimeout(400); await touchPad(); await state("wait"); assert.ok(Math.abs(known - 200) <= 3, "known 200 got " + known);
     for (let i = 1; i < 3; i++) { await state("go"); if (i === 1) await shot("go"); await page.waitForTimeout(200); await touchPad(); await state("hit"); assert.equal(await done(), i + 1); if (i === 1) { await touchPad(); assert.equal(await done(), 2); await shot("hit"); } }
     await page.waitForSelector("#s-sum:not([hidden])");
     const r = await page.evaluate(() => ({ rounds: S.rounds, shown: +document.getElementById("sum-ms").textContent, tier: document.getElementById("sum-tier").textContent, want: tierOf(S.avg).label }));

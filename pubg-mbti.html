@@ -75,6 +75,14 @@ h1:focus,h2:focus{outline:none}
 #pad[data-s=go]{background:#22C55E;color:#111318}
 #pad[data-s=early] strong{color:#FF4655;font-size:clamp(36px,10.5vw,88px)}
 #pad[data-s=hit] strong{color:#22C55E;font-size:clamp(72px,22vw,220px)}
+/* 예측 터치 재검수: 증거 사진, 한마디, 다시 재기 */
+#pad img,#pad b{display:none}
+#pad[data-s=guess]{gap:12px;padding:16px;background:#111318}
+#pad[data-s=guess] img{display:block;flex:none;--cut:460px;height:min(32vh,100vh - var(--cut),340px);height:min(32svh,100svh - var(--cut),340px);width:auto;max-width:100%;aspect-ratio:6/5;object-fit:cover;border:2px solid #fff;border-radius:12px;pointer-events:none}
+#pad[data-s=guess] strong{color:#F7BE00;font-size:clamp(19px,6.4vw,48px);line-height:1.2;white-space:nowrap}
+#pad[data-s=guess] span{font-size:clamp(13.5px,3.95vw,20px);line-height:1.5;letter-spacing:-.02em;max-width:26em;word-break:keep-all}
+#pad[data-s=guess] b{display:block;padding:11px 26px;border-radius:99px;background:#22C55E;color:#111318;font-size:17px;font-weight:900;line-height:1.3}
+#s-home .note+.note{margin-top:3px;font-size:clamp(9.5px,3.05vw,14px);letter-spacing:-.045em;white-space:nowrap}
 #s-home .note{margin-top:9px;font-size:clamp(11.5px,3.25vw,14px);letter-spacing:-.03em;text-align:center}
 
 /* 반응속도 결과 */
@@ -210,6 +218,7 @@ h1:focus,h2:focus{outline:none}
   .mast{width:calc(100% - 64px);padding-left:0;padding-right:0}
   #s-home .wrap{padding-top:22px;padding-bottom:20px}
   #rounds{margin:18px 0 14px}
+  #pad[data-s=guess] img{--cut:545px}
   .hero .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:22px 48px;align-items:center;padding-top:36px;padding-bottom:36px}
   #r-code{font-size:min(18vw,232px);align-self:end}
   .ttl{align-self:start}
@@ -239,8 +248,9 @@ h1:focus,h2:focus{outline:none}
     <h1 tabindex="-1">배그 반응속도 & 배그 MBTI</h1>
     <p class="lead">프로 150~180ms vs 일반 250ms, 닮은 프로게이머까지 확인</p>
     <ul id="rounds" aria-label="측정 기록"></ul>
-    <button id="pad" type="button" data-s="idle"><svg viewBox="0 0 92 92" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="46" cy="46" r="30"/><path d="M46 2v26M46 64v26M2 46h26M64 46h26"/><circle cx="46" cy="46" r="4" fill="currentColor" stroke="none"/></svg><strong id="pad-t">여기를 터치하면 바로 시작!</strong><span id="pad-d">빨간 화면에서 기다렸다가 초록불 뜨면 툭!</span></button>
+    <button id="pad" type="button" data-s="idle"><svg viewBox="0 0 92 92" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="46" cy="46" r="30"/><path d="M46 2v26M46 64v26M2 46h26M64 46h26"/><circle cx="46" cy="46" r="4" fill="currentColor" stroke="none"/></svg><img id="pad-pic" src="assets/faker-013s.webp" width="720" height="600" alt="0.13초! Hide on bush 순간 포착 화면" draggable="false"><strong id="pad-t">여기를 터치하면 바로 시작!</strong><span id="pad-d">빨간 화면에서 기다렸다가 초록불 뜨면 툭!</span><b>다시 재기</b></button>
     <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
+    <p class="note">대상혁(0.13초) 기준 130ms 미만은 예측 터치로 보고 한 번 더 재검수해요</p>
   </div>
 </section>
 
@@ -507,7 +517,7 @@ function early() {
   setPad("early", RI.tooEarlyText.slice(0, cut), RI.tooEarlyText.slice(cut + 1) + ". 여기를 누르면 다시 시작해요");
 }
 /* 신호 뒤 130ms 안의 터치는 보고 누른 게 아니라 찍은 것. 앞 기록은 두고 이번 회차만 다시 잰다 */
-function guess() { stop(); lockUntil = performance.now() + 350; setPad("early", "예측 터치로 보여요!", "초록불 보고 다시 눌러 주세요"); }
+function guess() { stop(); lockUntil = performance.now() + 350; setPad("guess", "대상혁도 0.13초(130ms)입니다", "130ms 미만은 인간 한계 초과라 예측 터치 의심으로 한 번 더 재검수합니다! 초록불 보고 진짜 실력으로 다시 툭!"); }
 function hit(now) {
   if (st === "wait") return early();
   if (st === "go") {
@@ -520,7 +530,7 @@ function hit(now) {
     return;
   }
   if (st === "idle") return arm(); /* 첫 터치가 곧 시작 */
-  if ((st === "early" || st === "paused") && now > lockUntil) arm();
+  if ((st === "early" || st === "guess" || st === "paused") && now > lockUntil) arm();
 }
 function press(e) { var now = performance.now(); if (e.cancelable) e.preventDefault(); if (e.isPrimary === false || e.button > 0) return; hit(now); }
 if (window.PointerEvent) pad.addEventListener("pointerdown", press);
