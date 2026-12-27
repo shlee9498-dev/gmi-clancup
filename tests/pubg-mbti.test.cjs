@@ -1,5 +1,5 @@
 "use strict";
-// 배그 MBTI v3: 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 선수 사진, 전환 링크
+// 배그 MBTI v4: 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 보기 섞기, 마스코트, 선수 사진, 전환 링크
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -81,6 +81,50 @@ test("every pro has a square photo file", () => {
   assert.ok(JS.includes("사진 출처: Liquipedia PUBG Esports"));
 });
 
+test("every type has its animal and a small transparent square mascot", () => {
+  const want = { CABR: "사자", CABK: "늑대", CAIR: "호랑이", CAIK: "상어", CSBR: "곰", CSBK: "독수리", CSIR: "도베르만", CSIK: "설표", FABR: "매", FABK: "치타", FAIR: "여우", FAIK: "흑표범", FSBR: "올빼미", FSBK: "까마귀", FSIR: "카피바라", FSIK: "턱시도 냥이" };
+  assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(ANIMAL)", P)), want);
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, "assets/mascots")).sort(), CODES.map((c) => c.toLowerCase() + ".png").sort());
+  for (const c of CODES) {
+    const b = fs.readFileSync(path.join(ROOT, "assets/mascots", c.toLowerCase() + ".png")), w = b.readUInt32BE(16);
+    assert.equal(b.toString("latin1", 1, 4), "PNG"); assert.equal(w, b.readUInt32BE(20)); assert.ok(w >= 380 && w <= 512, c + " " + w);
+    assert.ok(b.includes("tRNS") || b[25] === 6, c + " alpha"); assert.ok(b.length < 120000, c);
+    assert.ok(P.shareText(c, "A", 187).includes(want[c] + "형"));
+  }
+});
+
+test("options are dealt by Fisher-Yates: fair, complete, and always pressing the top never locks one type", () => {
+  const n = 24000, seen = {}, box = vm.createContext({}); let x = 4242;
+  vm.runInContext(JS.slice(JS.indexOf("/* DATA"), JS.indexOf("/* UI */")), box);
+  box.rnd = () => { x = (x + 0x6d2b79f5) | 0; let t = Math.imul(x ^ (x >>> 15), 1 | x); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  vm.runInContext("Math.random = rnd", box);
+  for (let i = 0; i < n; i++) { const s = box.shuffle(4).join(""); seen[s] = (seen[s] || 0) + 1; }
+  assert.equal(Object.keys(seen).length, 24);
+  for (const [k, v] of Object.entries(seen)) { assert.equal([...k].sort().join(""), "0123"); assert.ok(Math.abs(v - n / 24) < 160, k + " " + v); }
+  const types = new Set();
+  for (let i = 0; i < 20; i++) { const d = box.deal(); assert.equal(d.length, 18); types.add(box.judge(d.map((o) => o[0]), 200).code); }
+  assert.ok(types.size >= 4, [...types].join());
+  assert.match(JS, /function startQuiz\(\) \{ S\.ans = \[\]; S\.deck = deal\(\);/);
+});
+
+test("lesson headline names the lowest axis with its exact score", () => {
+  let x = 5;
+  for (let n = 0; n < 2000; n++) {
+    const r = P.judge(D.questions.map(() => ((x = (Math.imul(x, 1103515245) + 12345) >>> 0) >>> 16) & 3), 200), low = Math.min(...Object.values(r.radar));
+    const m = P.weakLine(r).match(/^내 최약점 '(.+) (\d+)점', 이무리 1:1 정밀 진단으로 바로 끌어올리기$/);
+    assert.equal(+m[2], low); assert.equal(r.radar[D.radarAxes.find((a) => a.label === m[1]).key], low);
+  }
+  const tie = P.judge(D.questions.map(() => 0), 200); assert.equal(P.weakLine(tie), P.weakLine(P.judge(D.questions.map(() => 0), 200)));
+});
+
+test("MRI ACADEMY is the brand, GmI stays on the clan card only", () => {
+  assert.match(HTML, /<header class="wrap mast" id="mast"><b>MRI ACADEMY<\/b><span class="scan">MRI SCAN<\/span><\/header>/);
+  assert.ok(HTML.includes("--mri:#4F46E5") && HTML.includes('og:site_name" content="MRI ACADEMY"') && HTML.includes("pubg-mbti-og.png?v=4"));
+  assert.equal(JS.split('txt("MRI ACADEMY"').length, 3); assert.ok(JS.includes('txt("MRI SCAN"'));
+  const rest = HTML.replace(/<h3>GmI 클랜 46기<\/h3>[\s\S]*?<\/a>/, "").replace(/"cta":\{[^\n]*/, "");
+  assert.ok(!rest.includes("GmI")); assert.ok(HTML.includes('id="redo" type="button">반응속도만 다시 재기<'));
+});
+
 test("measurement path: pointerdown, rAF, performance.now, false start and 80ms guard", () => {
   assert.match(JS, /requestAnimationFrame\(function \(\) \{ setPad\("go"[^}]*t0 = performance\.now\(\)/);
   assert.ok(JS.includes('pad.addEventListener("pointerdown", press)'));
@@ -94,6 +138,12 @@ test("first screen is the reaction pad and its first press starts round one", ()
   assert.equal(home.split("<button").length, 2);
   for (const w of ['id="pad"', 'id="rounds"', "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!", "모바일 터치는 PC 마우스보다"]) assert.ok(home.includes(w), w);
   assert.ok(JS.includes('if (st === "idle") return arm();'));
+});
+
+test("big type code cannot get a bar beside it", () => {
+  assert.match(HTML, /@media \(hover:none\) and \(pointer:coarse\)\{html\{scrollbar-width:none\}html::-webkit-scrollbar\{display:none/);
+  assert.match(HTML, /\.hero\{user-select:none;-webkit-user-select:none;caret-color:transparent\}\n\.hero \*\{outline:none\}/);
+  assert.match(HTML, /#r-code\{[^}]*padding-right:\.08em;overflow:visible;font-size:clamp\(/);
 });
 
 test("option cards keep one box model in every state", () => {
