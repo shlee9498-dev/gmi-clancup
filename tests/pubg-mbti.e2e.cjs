@@ -8,7 +8,7 @@ const pw = require(process.env.PW || "playwright");
 const [url, engine, size, mode, out] = process.argv.slice(2);
 const [width, height] = size.split("x").map(Number);
 const mobile = width < 600;
-const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바이버|30초|문항|\b\d+\s*\/\s*\d+\b|총 \d|질문/;
+const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바이버|30초|\b1분|문항|\b\d+\s*\/\s*\d+\b|총 \d|질문/;
 
 (async () => {
   const browser = engine === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
@@ -60,18 +60,24 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     }, BAD.source);
     assert.deepEqual(all.fails, []); assert.equal(all.n, 32); assert.equal(all.photos, 16);
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const s of ["home", "sum", "quiz", "result"]) { await page.evaluate((v) => { if (v === "sum") { S.rounds = [1234, 999, 1001]; summary(); } else if (v === "quiz") startQuiz(); else show(v); }, s); await fit(s + " 320"); }
+    for (const s of ["home", "sum", "quiz", "result"]) { await page.evaluate((v) => { if (v === "home") home(); else if (v === "sum") { S.rounds = [1234, 999, 1001]; summary(); } else if (v === "quiz") startQuiz(); else show(v); }, s); await fit(s + " 320"); }
     Object.assign(report, all);
   } else {
     const tap = async (sel) => { const l = page.locator(sel); return mobile ? l.tap() : l.click(); };
-    const touchPad = async () => (mobile ? page.touchscreen.tap(width / 2, height / 2) : page.mouse.click(width / 2, height / 2));
+    // 첫 화면: 스크롤 없이 패드 전체가 보인다. 주소창이 화면을 가린 휴대폰 높이(664)도 본다
+    const fold = () => page.evaluate(() => { const r = document.getElementById("pad").getBoundingClientRect(); return { y: scrollY, page: document.documentElement.scrollHeight, view: innerHeight, top: r.top, bottom: r.bottom, share: r.height / innerHeight, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; });
+    if (mobile) { await page.setViewportSize({ width, height: 664 }); const s = await fold(); assert.ok(s.top >= 0 && s.bottom <= 664 && s.page <= 664, JSON.stringify(s)); await page.setViewportSize({ width, height }); }
+    const f = await fold(); report.fold = f;
+    assert.ok(f.y === 0 && f.top >= 0 && f.bottom <= f.view && f.page <= f.view && f.share > 0.5, JSON.stringify(f));
+    assert.equal(await page.locator("#rounds").innerText().then((t) => t.replace(/\s+/g, " ").trim()), "1차 -- 2차 -- 3차 --");
+    const touchPad = async () => (mobile ? page.touchscreen.tap(f.cx, f.cy) : page.mouse.click(f.cx, f.cy));
     const state = (s) => page.waitForFunction((v) => document.getElementById("pad").dataset.s === v, s, { timeout: 8000, polling: "raf" });
     const done = () => page.evaluate(() => S.rounds.length);
-    await fit("intro"); await shot("intro");
-    await tap("#start"); await state("wait"); await fit("wait"); await shot("wait");
-    const box = await page.locator("#pad").boundingBox(); assert.deepEqual([box.width, box.height], [width, height]);
+    await fit("first"); await shot("first");
+    await touchPad(); assert.equal(await page.locator("#pad").getAttribute("data-s"), "wait"); await fit("wait"); await shot("wait");
+    const g = await fold(); assert.deepEqual([g.top, g.bottom, g.page], [f.top, f.bottom, f.page]);
     await touchPad(); await state("early"); assert.equal(await done(), 0); await shot("early");
-    assert.match(await page.locator("#pad").innerText(), /성급한 프리파이어/);
+    assert.match(await page.locator("#pad").innerText(), /어허 너무 빨라요!/);
     await page.waitForTimeout(4200); assert.equal(await page.locator("#pad").getAttribute("data-s"), "early");
     await touchPad(); await state("wait");
     // 신호 뒤 40ms 는 찍은 것으로 보고 다시, 200ms 는 그대로 기록
@@ -90,13 +96,15 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
 
     await tap("#to-quiz");
     const N = await page.evaluate(() => D.questions.length), still = () => page.waitForFunction(() => !busy && document.getElementById("slide").className === "wrap");
-    const plan = (i) => (i * 7 + 2) % 4;
+    const plan = (i) => (i * 7 + 1) % 4;
     for (let i = 0; i < N; i++) {
       await page.waitForFunction((n) => S.qi === n, i); await still(); await fit("q" + i);
-      assert.equal(await page.locator(".opt").count(), 4); assert.equal(await page.locator("#back").isDisabled(), i === 0);
-      if (i === 3) { await tap("#back"); await page.waitForFunction(() => S.qi === 2); await still(); assert.equal(await page.locator(".opt.on").count(), 1); await tap("#next"); await page.waitForFunction(() => S.qi === 3); await still(); }
-      if (i === 5) await shot("question");
-      await tap(`.opt:nth-child(${plan(i) + 1})`);
+      const cards = await page.locator(".opt-btn").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [r.x, r.width, s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth, s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor, s.backgroundColor, s.outlineStyle].join(" "); }));
+      assert.equal(cards.length, 4); assert.equal(await page.evaluate(() => document.activeElement.classList.contains("opt-btn")), false);
+      if (mobile) assert.equal(new Set(cards).size, 1, "q" + i + "\n" + cards.join("\n")); else assert.equal(new Set(cards.map((c) => c.split(" rgb(255, 2")[0])).size, 1, "q" + i);
+      if (i === 1) { report.q2cards = cards; await shot("question"); } assert.equal(await page.locator("#back").isDisabled(), i === 0);
+      if (i === 3) { await tap("#back"); await page.waitForFunction(() => S.qi === 2); await still(); assert.equal(await page.locator(".opt-btn.on").count(), 1); await tap("#next"); await page.waitForFunction(() => S.qi === 3); await still(); }
+      await tap(`.opt-btn:nth-child(${plan(i) + 1})`);
     }
     await page.waitForSelector("#s-result:not([hidden])"); await page.waitForSelector("#p-face img");
     const res = await page.evaluate(() => ({ r: S.res, again: judge(S.ans, S.avg), ans: S.ans }));
