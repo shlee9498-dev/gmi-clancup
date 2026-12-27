@@ -24,6 +24,9 @@ test("banned copy never appears anywhere in the file", () => {
 
 test("no question count or duration hints", () => {
   assert.doesNotMatch(HTML, /\d+\s*문항|총\s*\d+\s*(문항|개|문제)|\d+\s*개\s*(의\s*)?질문|질문\s*\d|Q\s*\d+\s*\/|\b\d+\s*\/\s*18\b|\b1분\b|aria-value/);
+  // 0.13초(대상혁 반응속도)는 허용, 30초 / 1분 같은 소요시간 힌트는 금지
+  const TIME = /(?<![\d.])[36]0\s*초|(?<![\d.])1\s*분/;
+  assert.doesNotMatch(HTML, TIME); assert.doesNotMatch("0.13초", TIME); assert.match("30초", TIME); assert.match("1분", TIME); assert.ok(HTML.includes("0.13초"));
   assert.doesNotMatch(JS, /S\.qi \+ 1\)? ?\+ ?["']/);
 });
 
@@ -136,7 +139,7 @@ test("measurement path: pointerdown, rAF, performance.now, false start and 130ms
 test("first screen is the reaction pad and its first press starts round one", () => {
   const home = HTML.match(/<section id="s-home">[\s\S]*?<\/section>/)[0];
   assert.equal(home.split("<button").length, 2);
-  for (const w of ['id="pad"', 'id="rounds"', "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!", "모바일 터치는 PC 마우스보다"]) assert.ok(home.includes(w), w);
+  for (const w of ['id="pad"', 'id="rounds"', "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!", "모바일 터치는 PC 마우스보다", "대상혁(0.13초) 기준 130ms 미만은 예측 터치로 보고 한 번 더 재검수해요", ">다시 재기</b>"]) assert.ok(home.includes(w), w);
   assert.ok(JS.includes('if (st === "idle") return arm();'));
 });
 
@@ -171,7 +174,15 @@ test("only human times go to the ranking: 129 out, 130 in", () => {
   assert.equal(P.rankable([129, 300, 300]), false); assert.equal(P.rankable([130, 130, 130]), true);
   assert.equal(P.rankable([2000, 1250, 1250]), true); assert.equal(P.rankable([2001, 200, 200]), false);
   assert.equal(P.rankable([1600, 1600, 1600]), false); assert.equal(P.rankable([200, 200]), false);
-  assert.ok(JS.includes('"예측 터치로 보여요!", "초록불 보고 다시 눌러 주세요"'));
+});
+
+test("a guessed tap shows the 0.13 second proof card and keeps earlier rounds", () => {
+  const g = JS.match(/function guess\(\) \{.*\}/)[0];
+  assert.ok(g.includes('setPad("guess", "대상혁도 0.13초(130ms)입니다", "130ms 미만은 인간 한계 초과라 예측 터치 의심으로 한 번 더 재검수합니다! 초록불 보고 진짜 실력으로 다시 툭!")'));
+  assert.doesNotMatch(g, /S\.rounds/); assert.ok(JS.includes('st === "guess" ||'));
+  const b = fs.readFileSync(path.join(ROOT, "assets/faker-013s.webp"));
+  assert.equal(b.toString("latin1", 8, 12), "WEBP"); assert.ok(b.length > 5000 && b.length <= 80 * 1024);
+  assert.equal(HTML.split('src="assets/faker-013s.webp"').length, 2);
 });
 
 test("ranking call sends only the anonymous id, age band, times and device, with a public key", () => {
