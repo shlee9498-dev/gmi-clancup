@@ -1,6 +1,6 @@
 "use strict";
 // 브라우저 검사. 단위 테스트와 달리 Playwright가 필요해서 .test 이름을 쓰지 않는다
-// PW=<playwright 경로> node tests/pubg-mbti.e2e.cjs <주소> <chrome|webkit> <가로x세로> <flow|sweep> [스크린샷 폴더]
+// PW=<playwright 경로> node tests/pubg-mbti.e2e.cjs <주소> <chrome|webkit> <가로x세로> <flow|sweep|offline> [스크린샷 폴더]
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -8,14 +8,18 @@ const pw = require(process.env.PW || "playwright");
 const [url, engine, size, mode, out] = process.argv.slice(2);
 const [width, height] = size.split("x").map(Number);
 const mobile = width < 600;
-const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바이버|30초|\b1분|문항|\b\d+\s*\/\s*\d+\b|총 \d|질문/;
+const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바이버|30초|\b1분|문항|\b\d+\s*\/\s*\d+\b|총 \d+ ?(?:문항|개|문제)|질문/;
 
 (async () => {
   const browser = engine === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1, acceptDownloads: true });
   if (engine === "chrome") await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
   const page = await ctx.newPage(), errors = [];
-  page.on("console", (m) => m.type() === "error" && errors.push("console " + m.text()));
+  // 실서버에 넣은 검사 기록만 골라 지울 수 있게 익명 번호를 남긴다
+  if (process.env.SIDLOG) page.on("request", (q) => q.url().includes("/rpc/submit_pubg") && fs.appendFileSync(process.env.SIDLOG, q.postDataJSON().p_session_id + "\n"));
+  // 순위 서버를 끊는 검사에서는 브라우저가 남기는 연결 실패 기록만 빼고 본다
+  if (mode === "offline") { await page.route("**/rest/v1/rpc/**", (r) => r.abort()); await page.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); }); }
+  page.on("console", (m) => m.type() === "error" && !(mode === "offline" && /Failed to load resource|rpc/.test(m.text() + m.location().url)) && errors.push("console " + m.text()));
   page.on("pageerror", (e) => errors.push("page " + e.message));
   page.on("response", (r) => r.status() >= 400 && errors.push(r.status() + " " + r.url()));
   const shot = (n) => out && page.screenshot({ path: path.join(out, `${n}_${engine}_${size}.png`), fullPage: n === "result" });
@@ -32,10 +36,11 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
       const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
       show("result");
       let n = 0;
+      const RANKS = [null, { age_group: "20s", rank: 9643, age_total: 12480, top_percent: 77.3 }, { age_group: "40p", rank: 119643, age_total: 1112480, top_percent: 10.8 }, { age_group: "30s", rank: 1, age_total: 3, top_percent: 33.3 }];
       for (const code of Object.keys(D.types)) for (const sub of ["A", "B"]) {
         const id = code + sub, order = KEYS.map((_, i) => KEYS[(i + n) % 6]), radar = {};
         order.forEach((k, i) => { radar[k] = [98, 88, 71, 60, 44, 25][i]; });
-        S.avg = [98, 168, 252, 1234][n++ % 4]; S.res = { code, sub, radar, order }; paint();
+        S.avg = [98, 168, 252, 1234][n++ % 4]; S.res = { code, sub, radar, order }; S.rank = RANKS[1]; paint();
         const im = await photo(code), pet = await mascot(code); await mascot(D.types[code].bestMatch); await cardFonts(); await new Promise((r) => setTimeout(r, 0));
         const el = document.querySelector("#p-face img");
         if (!im || !el || !el.naturalWidth) fails.push(id + " photo"); else photos.add(el.src);
@@ -48,9 +53,10 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
         for (const e of document.querySelectorAll("#s-result *")) { const r = e.getBoundingClientRect(); if (r.width && (r.right > W + 1 || r.left < -1)) { fails.push(id + " clipped " + e.id + e.className); break; } }
         const txt = document.getElementById("s-result").innerText;
         if (BAD.test(txt)) fails.push(id + " copy " + txt.match(BAD)[0]);
-        for (const need of [code + "-" + sub, D.types[code].title, D.types[code]["subtype" + sub], proOf(code).id, ANIMAL[code] + "형"]) if (!txt.includes(need)) fails.push(id + " missing " + need);
-        for (const pic of [im, null]) {
-          const c = drawCard(pic, pet), tag = id + (pic ? "" : " badge");
+        for (const need of ["20대 중 9,643위 (총 12,480명, 상위 77.3%)", code + "-" + sub, D.types[code].title, D.types[code]["subtype" + sub], proOf(code).id, ANIMAL[code] + "형"]) if (!txt.includes(need)) fails.push(id + " missing " + need);
+        for (const pic of [im, null]) for (const k of RANKS) for (const ms of [130, 168, 270, 1234]) {
+          S.rank = k; S.avg = ms; const c = drawCard(pic, pet), tag = id + (pic ? "" : " badge") + " rank" + RANKS.indexOf(k) + " " + ms;
+          if (k && !(c.boxes.some((b) => b.s === rankBig(k)) && c.boxes.some((b) => b.s === rankSub(k)))) fails.push(tag + " no rank");
           bottoms.push(Math.round(c.bottom));
           if (c.width !== 1080 || c.height !== 1920) fails.push(tag + " size");
           if (c.bottom > c.limit - 24) fails.push(tag + " bottom " + c.bottom);
@@ -105,28 +111,46 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     assert.match(await page.locator("#pad").innerText(), /어허 너무 빨라요!/);
     await page.waitForTimeout(4200); assert.equal(await page.locator("#pad").getAttribute("data-s"), "early");
     await touchPad(); await state("wait");
-    // 신호 뒤 40ms 는 찍은 것으로 보고 다시, 200ms 는 그대로 기록
+    // 신호 뒤 40ms, 125ms 는 찍은 것으로 보고 그 회차만 다시, 200ms 는 그대로 기록
     const at = (ms) => page.evaluate((w) => new Promise((ok) => {
       const p = document.getElementById("pad");
       new MutationObserver((_, o) => { if (p.dataset.s !== "go") return; o.disconnect(); const a = performance.now(); while (performance.now() - a < w); p.dispatchEvent(new PointerEvent("pointerdown", { isPrimary: true, cancelable: true })); setTimeout(() => ok([p.dataset.s, S.rounds.slice()]), 0); }).observe(p, { attributes: true, attributeFilter: ["data-s"] });
     }), ms);
-    assert.deepEqual(await at(40), ["early", []]);
-    await page.waitForTimeout(400); await touchPad(); await state("wait");
-    const known = (await at(200))[1][0]; assert.ok(Math.abs(known - 200) <= 3, "known 200 got " + known);
-    for (let i = 1; i < 3; i++) { await state("go"); if (i === 1) await shot("go"); await page.waitForTimeout(130); await touchPad(); await state("hit"); assert.equal(await done(), i + 1); if (i === 1) { await touchPad(); assert.equal(await done(), 2); await shot("hit"); } }
+    for (const w of [40, 125]) { assert.deepEqual(await at(w), ["early", []]); assert.match(await page.locator("#pad").innerText(), /예측 터치로 보여요!\s+초록불 보고 다시 눌러 주세요/); await fit("guess"); if (w === 125) await shot("guess"); await page.waitForTimeout(400); await touchPad(); await state("wait"); }
+    const known = (await at(200))[1][0];
+    // 두 번째 회차에서 찍어도 첫 기록은 남는다
+    await state("wait"); assert.deepEqual(await at(60), ["early", [known]]); await page.waitForTimeout(400); await touchPad(); await state("wait"); assert.ok(Math.abs(known - 200) <= 3, "known 200 got " + known);
+    for (let i = 1; i < 3; i++) { await state("go"); if (i === 1) await shot("go"); await page.waitForTimeout(200); await touchPad(); await state("hit"); assert.equal(await done(), i + 1); if (i === 1) { await touchPad(); assert.equal(await done(), 2); await shot("hit"); } }
     await page.waitForSelector("#s-sum:not([hidden])");
     const r = await page.evaluate(() => ({ rounds: S.rounds, shown: +document.getElementById("sum-ms").textContent, tier: document.getElementById("sum-tier").textContent, want: tierOf(S.avg).label }));
     let avg = Math.round(r.rounds.reduce((a, b) => a + b, 0) / 3);
     assert.equal(r.shown, avg); assert.equal(r.tier, r.want); await fit("sum"); await shot("sum");
+    // 나이대 순위: 고르면 바로 나오고, 바꾸면 같은 사람이 옮겨 간다
+    assert.deepEqual(await page.locator(".age-btn").allInnerTexts(), ["10대", "20대", "30대", "40대 이상"]);
+    const calls = []; page.on("request", (q) => { if (q.url().includes("/rpc/")) calls.push(q.postDataJSON()); });
+    const ranked = (age) => page.waitForFunction((a) => S.rank && S.rank.age_group === a && !document.getElementById("age-r").hidden, age, { timeout: 8000 });
+    const badge = async (age) => { await ranked(age); const v = await page.evaluate(() => [document.getElementById("age-big").textContent, document.getElementById("age-sub").textContent, rankBig(S.rank), rankSub(S.rank), S.rank]); assert.equal(v[0], v[2]); assert.ok(v[1].startsWith(v[3])); await fit("rank"); return v[4]; };
+    if (mode === "offline") {
+      await tap(".age-btn[value='30s']"); await page.waitForSelector("#age-retry:not([hidden])"); await fit("rank error"); await shot("offline");
+      await tap("#age-retry"); await page.waitForSelector("#age-retry:not([hidden])"); assert.equal(calls.length, 2); assert.equal(calls[0].p_session_id, calls[1].p_session_id);
+    } else {
+      await tap(".age-btn[value='20s']"); const a = await badge("20s"); await tap(".age-btn[value='30s']"); const b = await badge("30s");
+      assert.equal(await page.locator(".age-btn[aria-pressed=true]").innerText(), "30대"); assert.equal(b.avg_ms, avg); await shot("rank");
+      if (mobile) assert.ok(await page.evaluate(() => scrollY === 0 && document.getElementById("redo").getBoundingClientRect().bottom <= innerHeight), "rank and both buttons fit one phone screen");
+      assert.deepEqual(Object.keys(calls[0]).sort(), ["p_age_group", "p_device_type", "p_session_id", "p_t1", "p_t2", "p_t3"]);
+      assert.equal(calls[0].p_session_id, await page.evaluate(() => localStorage.getItem("mri_pubg_mbti_sid_v1"))); assert.equal(calls[0].p_device_type, mobile ? "mobile" : "pc"); report.rank = [a, b];
+    }
 
     // 반응속도만 다시: 기록만 지우고 첫 화면에서 세 번 다시 잰다
     await tap("#redo"); await page.waitForSelector("#s-home:not([hidden])");
     assert.deepEqual(await page.evaluate(() => [S.rounds.length, document.getElementById("pad").dataset.s]), [0, "idle"]);
     await touchPad(); await state("wait");
-    for (let i = 0; i < 3; i++) { await state("go"); await page.waitForTimeout(110); await touchPad(); await state("hit"); assert.equal(await done(), i + 1); }
+    for (let i = 0; i < 3; i++) { await state("go"); await page.waitForTimeout(190); await touchPad(); await state("hit"); assert.equal(await done(), i + 1); }
     await page.waitForSelector("#s-sum:not([hidden])");
     r.rounds = await page.evaluate(() => S.rounds.slice()); const first = avg; avg = Math.round(r.rounds.reduce((a, b) => a + b, 0) / 3);
-    assert.equal(await page.locator("#sum-ms").innerText(), String(avg)); report.redo = [first, avg];
+    assert.equal(await page.locator("#sum-ms").innerText(), String(avg));
+    if (mode === "offline") await page.waitForSelector("#age-retry:not([hidden])"); else assert.equal((await badge("30s")).avg_ms, avg);
+    assert.equal(new Set(calls.map((c) => c.p_session_id)).size, 1); report.redo = [first, avg];
 
     await tap("#to-quiz");
     const N = await page.evaluate(() => D.questions.length), still = () => page.waitForFunction(() => !busy && document.getElementById("slide").className === "wrap");
@@ -147,6 +171,8 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     assert.equal(await page.locator("#radar polygon#radar-me").count(), 1);
     assert.equal(await page.locator(".rx").count(), 4);
     assert.ok(await page.locator("#p-face img").evaluate((e) => e.naturalWidth > 0));
+    const line = await page.evaluate(() => S.rank && rankBadge(S.rank)); assert.equal(!!line, mode !== "offline");
+    assert.equal(await page.locator("#r-rank").isVisible(), !!line); if (line) assert.equal(await page.locator("#r-rank").innerText(), line);
     await fit("result"); await shot("result");
     const [dl] = await Promise.all([page.waitForEvent("download"), tap("#save")]);
     assert.equal(dl.suggestedFilename(), `pubg-mbti-${res.r.code}-${res.r.sub}-${avg}ms.png`);
@@ -155,7 +181,7 @@ const BAD = /[\u00b7\u2022\u30fb\u318d\u2219]|회비|무료|조건 ?없|서바�
     assert.equal(b.subarray(1, 4).toString(), "PNG"); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1080, 1920]); assert.ok(b.length > 50000);
     await page.locator("#shot img").waitFor(); await fit("shot");
     await tap("#copy"); await page.waitForSelector("#toast.on");
-    if (engine === "chrome") { const s = await page.evaluate(() => navigator.clipboard.readText()); assert.ok(s.includes(avg + "ms") && s.includes(res.r.code)); assert.doesNotMatch(s, BAD); }
+    if (engine === "chrome") { const s = await page.evaluate(() => navigator.clipboard.readText()); assert.ok(s.includes(avg + "ms") && s.includes(res.r.code)); assert.equal(/30대 중 [\d,]+위/.test(s), mode !== "offline"); assert.doesNotMatch(s, BAD); }
     for (const [id, h] of [["mri", "https://mriacademy.gg/?utm_source=mbti_test&utm_medium=viral"], ["yt", "https://www.youtube.com/@MRIacademy-w6v/join"], ["gmi", "https://discord.gg/YfZD8d22wJ"]]) assert.equal(await page.locator("#cta-" + id).getAttribute("href"), h);
     // 맨 위 보기만 누르기 20번: 처음부터 다시 하기로 새로 섞이고, 결과가 한 유형에 묶이지 않는다
     const before = JSON.stringify(res.deck); await tap("#again"); await page.waitForSelector("#s-home:not([hidden])");
