@@ -90,6 +90,38 @@ h1:focus,h2:focus{outline:none}
 .ruler i.me{top:26px;width:9px;height:36px;margin-left:-4px;background:var(--c)}
 .ruler span.me{top:0;color:var(--ink);font-size:16px;font-weight:900}
 .btns{display:grid;gap:10px;margin-top:22px}
+#age{margin-top:24px;padding:20px 18px 18px;background:#fff;border:1.5px solid var(--ink)}
+#age h2{font-size:27px;font-weight:900;letter-spacing:-.05em}
+#age .sub{margin-top:4px;font-size:15.5px;letter-spacing:-.025em;line-height:1.5}
+#age-b{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.age-btn{min-height:56px;padding:6px 2px;background:var(--paper);border:1.5px solid var(--ink);font-size:clamp(14px,4.1vw,18px);font-weight:800;letter-spacing:-.05em;line-height:1.2;text-align:center;white-space:nowrap;transition:transform .1s}
+.age-btn:active{transform:scale(.96)}
+.age-btn[aria-pressed=true]{background:var(--ink);color:#fff}
+#age-r{display:flex;flex-direction:column;justify-content:center;min-height:92px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#age-big{font-size:clamp(30px,10vw,46px);font-weight:900;letter-spacing:-.055em;line-height:1.12;font-variant-numeric:tabular-nums}
+#age-big.wait{font-size:19px;letter-spacing:-.03em;color:var(--sub)}
+#age-sub{margin-top:5px;font-size:16px;font-weight:700;letter-spacing:-.025em;line-height:1.45;color:var(--sub)}
+#age-retry{align-self:flex-start;min-height:44px;padding:4px 0;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#r-rank{display:table;margin-top:18px;padding:9px 14px;background:var(--c);color:var(--on);font-size:clamp(16px,4.7vw,21px);font-weight:900;letter-spacing:-.04em;line-height:1.35;font-variant-numeric:tabular-nums}
+#r-rank+.tier{margin-top:10px}
+/* 휴대폰에서는 순위와 두 버튼까지 한 화면에 들어오게 줄인다 */
+@media (max-width:899px){
+  #s-sum .wrap{padding-top:18px;padding-bottom:28px}
+  #s-sum .ms{font-size:clamp(84px,26vw,170px)}
+  #s-sum .tier{margin:14px 0 6px}
+  #sum-say{font-size:16px;line-height:1.55}
+  #s-sum .each{margin-top:8px}
+  #s-sum .ruler{margin:8px 0 0;height:90px}
+  #age{margin-top:10px;padding:14px 16px}
+  #age h2{font-size:23px}
+  #age .sub{margin-top:2px;font-size:14.5px}
+  #age-b{margin-top:10px}
+  .age-btn{min-height:50px}
+  #age-r{min-height:78px;margin-top:10px;padding-top:10px}
+  #s-sum .btns{margin-top:10px}
+  #s-sum .note{margin-top:12px}
+}
+@media (max-width:359px){#age-b{grid-template-columns:repeat(2,1fr)}}
 #to-quiz{justify-content:center;padding:18px 10px;font-size:clamp(15px,4.6vw,19px);letter-spacing:-.045em}
 
 /* 상황 선택 */
@@ -219,11 +251,17 @@ h1:focus,h2:focus{outline:none}
     <p id="sum-say"></p>
     <p class="each" id="sum-each"></p>
     <div class="ruler" id="sum-ruler"></div>
-    <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
+    <div id="age">
+      <h2>당신의 나이대는?</h2>
+      <p class="sub">나이대를 고르면 실시간 누적 순위가 바로 나와요</p>
+      <div id="age-b" role="group" aria-label="나이대"></div>
+      <div id="age-r" role="status" hidden><p id="age-big"></p><p id="age-sub"></p><button id="age-retry" type="button" hidden>순위 다시 불러오기</button></div>
+    </div>
     <div class="btns">
       <button class="go" id="to-quiz" type="button"><span>내 배그 MBTI & 닮은 프로게이머 확인하기&nbsp;→</span></button>
       <button class="line" id="redo" type="button">반응속도만 다시 재기</button>
     </div>
+    <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
   </div>
 </section>
 
@@ -254,6 +292,7 @@ h1:focus,h2:focus{outline:none}
       <div class="sec">
         <h2>내 반응속도</h2>
         <p class="ms" id="r-ms"></p>
+        <p id="r-rank" hidden></p>
         <p class="tier" id="r-tier"></p>
         <p id="r-say"></p>
         <div class="ruler" id="r-ruler"></div>
@@ -409,12 +448,22 @@ function proOf(code) {
   var p = D.types[code].pro, m = p.name.match(/^(\S+) \((.+)\)$/);
   return { id: m[1], ko: m[2].split(", ")[0], real: m[2], slug: m[1].toLowerCase(), p: p };
 }
-function shareText(code, sub, ms) { return "내 배그 MBTI는 " + code + "-" + sub + " " + ANIMAL[code] + "형, " + D.types[code].title + "! 반응속도는 " + ms + "ms, 닮은 프로는 " + proOf(code).ko + ". 너는 누구랑 닮았어?\n" + URL_; }
+/* 나이대 순위. 서버가 돌려준 값만 쓰고, 화면과 포스터와 공유 문구가 같은 함수를 쓴다 */
+var AGES = { "10s": "10대", "20s": "20대", "30s": "30대", "40p": "40대 이상" };
+function num(n) { return Number(n).toLocaleString("ko-KR"); }
+function rankBig(k) { return AGES[k.age_group] + " 중 " + num(k.rank) + "위"; }
+function rankTop(k) { return "상위 " + num(Math.max(0.1, k.top_percent)) + "%"; }
+function rankSub(k) { return k.age_total <= 5 ? "총 " + num(k.age_total) + "명 참여 중" : "총 " + num(k.age_total) + "명 중 " + rankTop(k); }
+function rankBadge(k) { return rankBig(k) + " (" + (k.age_total <= 5 ? rankSub(k) : "총 " + num(k.age_total) + "명, " + rankTop(k)) + ")"; }
+/* 서버(submit_pubg_mbti_reaction)와 같은 기준: 한 번에 130~2000ms, 평균 130~1500ms 만 순위에 들어간다 */
+var HUMAN_MIN = 130, SLOW_MAX = 2000, AVG_MAX = 1500;
+function rankable(r) { return r.length === 3 && r.every(function (v) { return v >= HUMAN_MIN && v <= SLOW_MAX; }) && average(r) <= AVG_MAX; }
+function shareText(code, sub, ms, rank) { return "내 배그 MBTI는 " + code + "-" + sub + " " + ANIMAL[code] + "형, " + D.types[code].title + "! 반응속도는 " + ms + "ms" + (rank ? "로 " + rankBig(rank) : "") + ", 닮은 프로는 " + proOf(code).ko + ". 너는 누구랑 닮았어?\n" + URL_; }
 function hexPoint(i, r, cx, cy) { var a = Math.PI / 3 * i - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
 
 /* UI */
 var $ = function (id) { return document.getElementById(id); };
-var S = { rounds: [], avg: 0, ans: [], deck: [], qi: 0, res: null };
+var S = { rounds: [], avg: 0, ans: [], deck: [], qi: 0, res: null, age: "", rank: null };
 var SCREENS = ["home", "sum", "quiz", "result"];
 function put(id, s) { $(id).textContent = s; }
 function show(name) {
@@ -440,7 +489,6 @@ function ruler(el, me) {
 
 /* 반응속도 측정 */
 var pad = $("pad"), st = "idle", t0 = 0, timer = 0, raf = 0, lockUntil = 0, RI = D.meta.reactionIntro;
-var HUMAN_MIN = 80; /* 신호 뒤 80ms 안의 터치는 보고 누른 게 아니라 찍은 것 */
 function setPad(s, t, d) { st = s; pad.dataset.s = s; $("pad-t").textContent = t; $("pad-d").textContent = d; }
 function drawRounds() {
   $("rounds").innerHTML = [0, 1, 2].map(function (i) { return '<li class="' + (S.rounds[i] ? "done" : i === S.rounds.length && st !== "idle" ? "now" : "") + '">' + (i + 1) + "차 <b>" + (S.rounds[i] ? S.rounds[i] + "ms" : "--") + "</b></li>"; }).join("");
@@ -458,11 +506,13 @@ function early() {
   var cut = RI.tooEarlyText.indexOf("! ") + 1;
   setPad("early", RI.tooEarlyText.slice(0, cut), RI.tooEarlyText.slice(cut + 1) + ". 여기를 누르면 다시 시작해요");
 }
+/* 신호 뒤 130ms 안의 터치는 보고 누른 게 아니라 찍은 것. 앞 기록은 두고 이번 회차만 다시 잰다 */
+function guess() { stop(); lockUntil = performance.now() + 350; setPad("early", "예측 터치로 보여요!", "초록불 보고 다시 눌러 주세요"); }
 function hit(now) {
   if (st === "wait") return early();
   if (st === "go") {
     var ms = Math.round(now - t0);
-    if (ms < HUMAN_MIN) return early();
+    if (ms < HUMAN_MIN) return guess();
     S.rounds.push(ms); drawRounds();
     var last = S.rounds.length === RI.rounds;
     setPad("hit", ms + "ms", last ? "평균을 계산하고 있어요" : "바로 이어서 한 번 더!");
@@ -481,7 +531,7 @@ document.addEventListener("visibilitychange", function () {
   if (document.hidden && (st === "wait" || st === "go")) { stop(); setPad("paused", "잠깐 멈췄어요", "여기를 누르면 다시 시작해요"); }
 });
 function home() {
-  stop(); S.rounds = [];
+  stop(); dropRank(); S.rounds = [];
   setPad("idle", "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!"); drawRounds();
   show("home");
 }
@@ -490,8 +540,52 @@ function summary() {
   st = "end"; S.avg = average(S.rounds);
   put("sum-ms", S.avg); reaction("sum", S.avg);
   $("sum-each").innerHTML = S.rounds.map(function (v) { return "<span>" + v + "ms</span>"; }).join("");
-  show("sum");
+  dropRank(); show("sum");
+  if (S.age) askRank();
 }
+
+/* 나이대 실시간 누적 순위. 이름, 연락처, IP는 보내지도 저장하지도 않는다. 아래 키는 공개용이고 표에는 직접 접근할 수 없다 */
+var RPC = "https://narqnruwjrymkjcarkjd.supabase.co/rest/v1/rpc/submit_pubg_mbti_reaction", PUB = "sb_publishable_z-MwCFZhxY7DTFYXRq3cwQ_sgpxSSWQ";
+var SID_KEY = "mri_pubg_mbti_sid_v1", sidMem = "", rankSeq = 0, rankCtl = null;
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  return [].map.call(b, function (v, i) { return (i === 4 || i === 6 || i === 8 || i === 10 ? "-" : "") + (v + 256).toString(16).slice(1); }).join("");
+}
+function sid() {
+  if (sidMem) return sidMem;
+  try { sidMem = localStorage.getItem(SID_KEY) || ""; } catch (e) {}
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(sidMem)) { sidMem = uuid(); try { localStorage.setItem(SID_KEY, sidMem); } catch (e) {} }
+  return sidMem;
+}
+function deviceType() { return window.matchMedia && matchMedia("(hover:none) and (pointer:coarse)").matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? "mobile" : "pc"; }
+function ageBox(big, sub, wait, retry) { put("age-big", big); $("age-big").className = wait ? "wait" : ""; put("age-sub", sub); $("age-retry").hidden = !retry; $("age-r").hidden = false; if (!wait || retry) $("age").scrollIntoView({ block: "nearest" }); }
+function drawAges() { [].forEach.call($("age-b").children, function (b) { b.setAttribute("aria-pressed", String(b.value === S.age)); }); }
+function drawRank() { $("r-rank").hidden = !S.rank; put("r-rank", S.rank ? rankBadge(S.rank) : ""); }
+function dropRank() { rankSeq++; if (rankCtl) rankCtl.abort(); rankCtl = null; S.rank = null; $("age-r").hidden = true; drawRank(); }
+function askRank() {
+  dropRank(); drawAges();
+  if (!rankable(S.rounds)) return ageBox("이번 기록은 순위에 넣지 않았어요", "너무 늦게 누른 기록이 섞여 있어요. 다시 재면 순위가 나와요", true, false);
+  var my = rankSeq, age = S.age, ms = S.avg, ctl = window.AbortController ? new AbortController() : null, t;
+  rankCtl = ctl; ageBox("순위를 계산하고 있어요", AGES[age] + " 기록이랑 비교하는 중", true, false);
+  Promise.race([
+    fetch(RPC, { method: "POST", signal: ctl ? ctl.signal : undefined, headers: { "Content-Type": "application/json", apikey: PUB, Authorization: "Bearer " + PUB }, body: JSON.stringify({ p_session_id: sid(), p_age_group: age, p_t1: S.rounds[0], p_t2: S.rounds[1], p_t3: S.rounds[2], p_device_type: deviceType() }) })
+      .then(function (r) { if (!r.ok) throw new Error("rank"); return r.json(); }),
+    new Promise(function (ok, no) { t = setTimeout(function () { no(new Error("timeout")); if (ctl) ctl.abort(); }, 5000); })
+  ]).then(function (k) {
+    if (my !== rankSeq) return;
+    if (!k || k.age_group !== age || k.avg_ms !== ms || !(k.rank >= 1) || !(k.age_total >= k.rank)) throw new Error("shape");
+    S.rank = k; ageBox(rankBig(k), rankSub(k) + (k.age_total <= 5 ? " (실시간 누적)" : ""), false, false); drawRank();
+    if (S.res && !$("s-result").hidden) S.card = makeCard(); /* 결과 화면에 먼저 넘어간 뒤 순위가 오면 포스터도 다시 그린다 */
+  }).catch(function () {
+    if (my === rankSeq) ageBox("순위를 불러오지 못했어요", "아래 테스트는 그대로 이어서 할 수 있어요", true, true);
+  }).then(function () { clearTimeout(t); });
+}
+Object.keys(AGES).forEach(function (k) {
+  var b = document.createElement("button"); b.type = "button"; b.className = "age-btn"; b.value = k; b.textContent = AGES[k]; b.setAttribute("aria-pressed", "false");
+  b.onclick = function () { S.age = k; askRank(); }; $("age-b").appendChild(b);
+});
+$("age-retry").onclick = askRank;
 
 /* 상황 선택 */
 var busy = false, CALM = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -566,7 +660,7 @@ function paint() {
   put("r-code", r.code); put("r-title", t.title); put("r-pill", r.code + "-" + r.sub + " " + sb.badge); put("r-animal", ANIMAL[r.code] + "형"); putMascot("r-mas", r.code, r);
   $("r-four").innerHTML = t.koreanAxes.split(" / ").map(function (a, i) { return "<div><b>" + r.code[i] + "</b>" + a + "</div>"; }).join("");
   put("r-sum", t.summary); put("r-ab-h", sb.label); put("r-ab-p", t["subtype" + r.sub]); put("r-ab-s", sb.summary);
-  $("r-ms").innerHTML = S.avg + "<small>ms</small>"; reaction("r", S.avg);
+  $("r-ms").innerHTML = S.avg + "<small>ms</small>"; reaction("r", S.avg); drawRank();
   $("radar").innerHTML = radarSvg(r.radar);
   $("radar").setAttribute("aria-label", "6각형 능력치: " + KEYS.map(function (k) { return axisOf(k).label + " " + r.radar[k]; }).join(", "));
   rxCards($("r-strong"), "강점 극대화", r.order.slice(0, 2), "strengthGuide");
@@ -595,7 +689,7 @@ function ink(w) {
 function cardFonts() {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
   var t = D.types[S.res.code], pr = proOf(S.res.code);
-  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + ANIMAL[S.res.code] + "MRI ACADEMY SCAN CFASBIRK배그 MBTI & 테스트 나는 형 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
+  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + ANIMAL[S.res.code] + "0대 이상 중 위 (총 명, 상위 %) 참여 MRI ACADEMY SCAN CFASBIRK배그 MBTI & 테스트 나는 형 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
   function all(name) { return Promise.all(["600", "700", "800", "900"].map(function (w) { return document.fonts.load(w + ' 40px "' + name + '"', text); })); }
   /* 폭은 굵게 재고 그림은 얇게 그리는 브라우저(웹킷 일부)가 있다. 실제로 칠해진 양을 비교해서 얇으면 굵기별 글꼴 파일로 바꿔 그린다 */
   function solid() {
@@ -673,17 +767,23 @@ function drawCard(im, ma) {
   });
 
   /* 반응속도 */
-  var rx = 626, rw = W - M - rx, ry = bb + 132;
+  var k = S.rank, rx = 626, rw = W - M - rx, ry = bb + (k ? 112 : 132), mb = ry + (k ? 124 : 146);
+  function fitTo(s, size, w, ls, max) { font(size, w, ls); while (size > 18 && x.measureText(s).width > max) font(--size, w, ls); return size; }
   txt("내 반응속도", rx, ry, 30, 700, SUB);
-  var mz = ms > 999 ? 126 : 164, mw = txt(String(ms), rx - 6, ry + 146, mz, 900, INK, "left", -0.065); txt("ms", rx + mw + 2, ry + 146, 54, 900, INK);
-  var yy = ry + 200; lines(tier.label, rw, 34, 800).forEach(function (l) { txt(l, rx, yy, 34, 800, P.t); yy += 42; });
-  var ly = ry + 326;
+  var mz = ms > 999 ? 126 : k ? 140 : 164, mw = txt(String(ms), rx - 6, mb, mz, 900, INK, "left", -0.065); txt("ms", rx + mw + 2, mb, 54, 900, INK);
+  if (k) {
+    txt(tier.label, rx, ry + 172, fitTo(tier.label, 32, 800, undefined, rw), 800, P.t);
+    var kb = rankBig(k), ks = rankSub(k); rect(rx, ry + 194, rw, 96, INK);
+    txt(kb, rx + 18, ry + 238, fitTo(kb, 42, 900, -0.045, rw - 36), 900, "#FFFFFF", "left", -0.045);
+    txt(ks, rx + 18, ry + 274, fitTo(ks, 26, 700, undefined, rw - 36), 700, "#FFFFFF");
+  } else { var yy = ry + 200; lines(tier.label, rw, 34, 800).forEach(function (l) { txt(l, rx, yy, 34, 800, P.t); yy += 42; }); }
+  var ly = ry + (k ? 350 : 326);
   for (var v = LO; v <= HI; v += 10) rect(rx + pos(v) * rw - 1, ly + (v % 50 ? 12 : 0), 2, v % 50 ? 16 : 28, "#A9A699");
   [[PRO_MS, "프로 "], [AVG_MS, "평균 "]].forEach(function (m) { var px = rx + pos(m[0]) * rw; rect(px - 2, ly - 6, 4, 38, INK); txt(m[1] + m[0], px, ly + 64, 25, 700, SUB, "center"); });
   rect(rx + pos(ms) * rw - 6, ly - 14, 12, 50, P.c); txt("나", rx + pos(ms) * rw, ly - 24, 27, 900, INK, "center");
 
   /* 본문 */
-  var y = bb + 544; rect(M, y, W - M * 2, 3, INK); y += 50;
+  var y = bb + (k ? 562 : 544); rect(M, y, W - M * 2, 3, INK); y += 50;
   lines(t["subtype" + r.sub], W - M * 2, 34, 700).forEach(function (l) { txt(l, M, y, 34, 700, INK); y += 45; });
   y += 8;
   [["강점", r.order.slice(0, 2)], ["약점", r.order.slice(-2).reverse()]].forEach(function (a) { txt(a[0], M, y, 32, 900, P.t); txt(a[1].map(function (k) { return axisOf(k).label; }).join(", "), M + 88, y, 32, 800, INK); y += 46; });
@@ -719,7 +819,7 @@ function oldCopy(s) {
   var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
 }
 function copy() {
-  var s = shareText(S.res.code, S.res.sub, S.avg);
+  var s = shareText(S.res.code, S.res.sub, S.avg, S.rank);
   var done = function (ok) { toast(ok ? "링크를 복사했어요. 친구한테 붙여넣기!" : "복사가 막혀 있어요. 주소창 링크를 보내주세요"); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { done(true); }, function () { done(oldCopy(s)); });
   else done(oldCopy(s));

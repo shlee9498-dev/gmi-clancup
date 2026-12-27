@@ -1,5 +1,5 @@
 "use strict";
-// 배그 MBTI v4: 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 보기 섞기, 마스코트, 선수 사진, 전환 링크
+// 배그 MBTI v5: 나이대 순위, 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 보기 섞기, 마스코트, 선수 사진, 전환 링크
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -125,11 +125,11 @@ test("MRI ACADEMY is the brand, GmI stays on the clan card only", () => {
   assert.ok(!rest.includes("GmI")); assert.ok(HTML.includes('id="redo" type="button">반응속도만 다시 재기<'));
 });
 
-test("measurement path: pointerdown, rAF, performance.now, false start and 80ms guard", () => {
+test("measurement path: pointerdown, rAF, performance.now, false start and 130ms guard", () => {
   assert.match(JS, /requestAnimationFrame\(function \(\) \{ setPad\("go"[^}]*t0 = performance\.now\(\)/);
   assert.ok(JS.includes('pad.addEventListener("pointerdown", press)'));
   assert.doesNotMatch(JS, /pad\.onclick|pad\.addEventListener\("click"/);
-  assert.ok(JS.includes("1500 + Math.random() * 2500") && JS.includes("HUMAN_MIN = 80") && JS.includes("if (ms < HUMAN_MIN) return early()"));
+  assert.ok(JS.includes("1500 + Math.random() * 2500") && JS.includes("HUMAN_MIN = 130") && JS.includes("if (ms < HUMAN_MIN) return guess()"));
   assert.doesNotMatch(HTML.match(/#pad\{[^}]*\}/)[0], /transition/);
 });
 
@@ -153,6 +153,34 @@ test("option cards keep one box model in every state", () => {
   for (const m of css.matchAll(/\.opt-btn[.:][^{]*\{([^}]*)\}/g)) assert.doesNotMatch(m[1], /border(-width)?:|transform|width:|margin|padding/);
   assert.doesNotMatch(css, /\.opt-btn:(focus|active)[{,]/);
   assert.match(JS, /function turn\(rev\) \{\n {2}dropFocus\(\);/);
+});
+
+test("age rank wording: commas, small and large crowds, share text", () => {
+  const k = (age_group, rank, age_total, top_percent) => ({ age_group, rank, age_total, top_percent });
+  assert.equal(P.rankBadge(k("30s", 1, 3, 33.3)), "30대 중 1위 (총 3명 참여 중)");
+  assert.equal(P.rankSub(k("30s", 5, 5, 100)), "총 5명 참여 중");
+  assert.equal(P.rankSub(k("30s", 1, 6, 16.7)), "총 6명 중 상위 16.7%");
+  assert.equal(P.rankBadge(k("30s", 14, 1284, 1.1)), "30대 중 14위 (총 1,284명, 상위 1.1%)");
+  assert.equal(P.rankBig(k("40p", 9643, 12480, 77.3)), "40대 이상 중 9,643위");
+  assert.equal(P.rankSub(k("20s", 1, 12480, 0)), "총 12,480명 중 상위 0.1%");
+  assert.ok(P.shareText("CABR", "A", 187, k("30s", 14, 1284, 1.1)).includes("반응속도는 187ms로 30대 중 14위, 닮은 프로는"));
+  assert.ok(P.shareText("CABR", "A", 187).includes("반응속도는 187ms, 닮은 프로는"));
+});
+
+test("only human times go to the ranking: 129 out, 130 in", () => {
+  assert.equal(P.rankable([129, 300, 300]), false); assert.equal(P.rankable([130, 130, 130]), true);
+  assert.equal(P.rankable([2000, 1250, 1250]), true); assert.equal(P.rankable([2001, 200, 200]), false);
+  assert.equal(P.rankable([1600, 1600, 1600]), false); assert.equal(P.rankable([200, 200]), false);
+  assert.ok(JS.includes('"예측 터치로 보여요!", "초록불 보고 다시 눌러 주세요"'));
+});
+
+test("ranking call sends only the anonymous id, age band, times and device, with a public key", () => {
+  assert.deepEqual([...new Set(JS.match(/\bp_[a-z0-9_]+(?=:)/g))].sort(), ["p_age_group", "p_device_type", "p_session_id", "p_t1", "p_t2", "p_t3"]);
+  assert.doesNotMatch(HTML, /service_role|sb_secret|eyJ[A-Za-z0-9_-]{10}|sbp_/); assert.equal(HTML.match(/sb_publishable_/g).length, 1);
+  assert.equal(HTML.match(/supabase\.co[^"]*/g).join(), "supabase.co/rest/v1/rpc/submit_pubg_mbti_reaction");
+  assert.ok(JS.includes('"mri_pubg_mbti_sid_v1"') && JS.includes("}, 5000)"));
+  const sum = HTML.match(/<section id="s-sum"[\s\S]*?<\/section>/)[0];
+  assert.ok(sum.includes("당신의 나이대는?") && sum.includes("나이대를 고르면 실시간 누적 순위가 바로 나와요"));
 });
 
 // 정본 JSON과 대조: MBTI_CANON=<정본데이터.json> 을 주면 실행
