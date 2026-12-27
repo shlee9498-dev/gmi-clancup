@@ -122,7 +122,7 @@ test("lesson headline names the lowest axis with its exact score", () => {
 
 test("MRI ACADEMY is the brand, GmI stays on the clan card only", () => {
   assert.match(HTML, /<header class="wrap mast" id="mast"><b>MRI ACADEMY<\/b><span class="scan">MRI SCAN<\/span><\/header>/);
-  assert.ok(HTML.includes("--mri:#4F46E5") && HTML.includes('og:site_name" content="MRI ACADEMY"') && HTML.includes("pubg-mbti-og.png?v=4"));
+  assert.ok(HTML.includes("--mri:#4F46E5") && HTML.includes('og:site_name" content="MRI ACADEMY"') && HTML.includes("pubg-mbti-og.png?v=52"));
   assert.equal(JS.split('txt("MRI ACADEMY"').length, 3); assert.ok(JS.includes('txt("MRI SCAN"'));
   const rest = HTML.replace(/<h3>GmI 클랜 46기<\/h3>[\s\S]*?<\/a>/, "").replace(/"cta":\{[^\n]*/, "");
   assert.ok(!rest.includes("GmI")); assert.ok(HTML.includes('id="redo" type="button">반응속도만 다시 재기<'));
@@ -188,10 +188,30 @@ test("a guessed tap shows the 0.13 second proof card and keeps earlier rounds", 
 test("ranking call sends only the anonymous id, age band, times and device, with a public key", () => {
   assert.deepEqual([...new Set(JS.match(/\bp_[a-z0-9_]+(?=:)/g))].sort(), ["p_age_group", "p_device_type", "p_session_id", "p_t1", "p_t2", "p_t3"]);
   assert.doesNotMatch(HTML, /service_role|sb_secret|eyJ[A-Za-z0-9_-]{10}|sbp_/); assert.equal(HTML.match(/sb_publishable_/g).length, 1);
-  assert.equal(HTML.match(/supabase\.co[^"]*/g).join(), "supabase.co/rest/v1/rpc/submit_pubg_mbti_reaction");
+  assert.equal(HTML.match(/supabase\.co[^"]*/g).join(), "supabase.co/rest/v1/rpc/");
+  assert.deepEqual(JS.match(/\brpc\("[a-z_]+"/g), ['rpc("get_pubg_mbti_age_stats"', 'rpc("submit_pubg_mbti_reaction"']);
   assert.ok(JS.includes('"mri_pubg_mbti_sid_v1"') && JS.includes("}, 5000)"));
   const sum = HTML.match(/<section id="s-sum"[\s\S]*?<\/section>/)[0];
   assert.ok(sum.includes("당신의 나이대는?") && sum.includes("나이대를 고르면 실시간 누적 순위가 바로 나와요"));
+});
+
+test("age average board: hidden under 10 people, exact server numbers from 10, -- for an empty band", () => {
+  const g = (age_group, count, avg_ms) => ({ age_group, count, avg_ms }), four = [g("10s", 3, 182), g("20s", 4, 195), g("30s", 3, 212), g("40p", 2, 238)];
+  for (const bad of [null, undefined, {}, { overall_total: 9, groups: four }, { overall_total: 12 }, { overall_total: 12, groups: [] }, { overall_total: 12, groups: [g("10s", 0, null)] }]) assert.equal(P.ageStats(bad), null, JSON.stringify(bad));
+  const cells = (s) => P.ageStats(s).cells.map((c) => c.label + " " + c.ms).join(" | ");
+  assert.equal(cells({ overall_total: 12, groups: four }), "10대 182ms | 20대 195ms | 30대 212ms | 40대+ 238ms");
+  assert.equal(cells({ overall_total: 10, groups: [g("30s", 10, 1212), g("40p", 0, null)] }), "10대 -- | 20대 -- | 30대 1,212ms | 40대+ --");
+  assert.equal(P.ageStats({ overall_total: 12480, groups: four }).total, "총 12,480명 참여");
+  for (const id of ["sum-avgs", "r-avgs"]) assert.ok(HTML.includes(`<div class="avgs" id="${id}" hidden></div>`), id);
+  assert.ok(JS.includes("연령대별 실시간 평균") && JS.includes('"잠시 후 다시 눌러 주세요"'));
+});
+
+test("share image is a light 1200x630 PNG and both tags point at the same version", () => {
+  const b = fs.readFileSync(path.join(ROOT, "assets/pubg-mbti-og.png"));
+  assert.equal(b.toString("latin1", 1, 4), "PNG"); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630]); assert.ok(b.length <= 250 * 1024, String(b.length));
+  const url = "https://kill.mriacademy.gg/assets/pubg-mbti-og.png?v=52";
+  for (const t of ['property="og:image"', 'name="twitter:image"']) assert.ok(HTML.includes(`<meta ${t} content="${url}">`), t);
+  assert.ok(HTML.includes('og:image:width" content="1200"') && HTML.includes('og:image:height" content="630"'));
 });
 
 // 정본 JSON과 대조: MBTI_CANON=<정본데이터.json> 을 주면 실행
