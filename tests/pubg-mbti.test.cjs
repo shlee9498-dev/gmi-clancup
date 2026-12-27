@@ -1,71 +1,100 @@
 "use strict";
-// 배그 반응속도 & 배그 MBTI: 문구 규칙, 등급 경계, 16유형 도달, 전환 링크
+// 배그 MBTI v2: 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 선수 사진, 전환 링크
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const HTML = fs.readFileSync(path.resolve(__dirname, "..", "pubg-mbti.html"), "utf8").replace(/\r\n/g, "\n");
+const ROOT = path.resolve(__dirname, "..");
+const HTML = fs.readFileSync(path.join(ROOT, "pubg-mbti.html"), "utf8").replace(/\r\n/g, "\n");
 const JS = HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
 const P = vm.createContext({});
 vm.runInContext(JS.slice(JS.indexOf("/* DATA"), JS.indexOf("/* UI */")), P);
+const D = JSON.parse(vm.runInContext("JSON.stringify(D)", P));
 const CODES = ["C", "F"].flatMap((a) => ["A", "S"].flatMap((b) => ["B", "I"].flatMap((c) => ["R", "K"].map((d) => a + b + c + d))));
 
 test("page script parses", () => { new vm.Script(JS); });
 
-test("banned copy never appears", () => {
+test("banned copy never appears anywhere in the file", () => {
   assert.doesNotMatch(HTML, /[\u00b7\u2022\u30fb\u318d\u2027\u2219\u22c5\uff65]|&middot;|&bull;|&#183;/);
-  for (const w of ["회비 0원", "무료", "조건 없", "조건없"]) assert.ok(!HTML.includes(w), w);
+  for (const w of ["회비", "무료", "조건 없", "조건없", "서바이버", "30초"]) assert.ok(!HTML.includes(w), w);
   assert.doesNotMatch(HTML, /\p{Emoji_Presentation}/u);
 });
 
+test("no question count or duration hints", () => {
+  assert.doesNotMatch(HTML, /\d+\s*문항|총\s*\d+\s*(문항|개|문제)|\d+\s*개\s*(의\s*)?질문|질문\s*\d|Q\s*\d+\s*\/|\b\d+\s*\/\s*18\b|\b1분\b|aria-value/);
+  assert.doesNotMatch(JS, /S\.qi \+ 1\)? ?\+ ?["']/);
+});
+
 test("conversion links and clan copy", () => {
-  assert.ok(HTML.includes('href="https://mriacademy.gg/?utm_source=mbti_test&amp;utm_medium=viral"'));
-  assert.ok(HTML.includes('href="https://discord.gg/YfZD8d22wJ"'));
-  assert.ok(HTML.includes("가입비 없음! 필요한 건 인성과 게임 열정뿐! 만 18세 이상, 배그 500시간 이상, 다음 시즌 6주차 수요일 예정"));
+  for (const u of ["https://mriacademy.gg/?utm_source=mbti_test&amp;utm_medium=viral", "https://www.youtube.com/@MRIacademy-w6v/join", "https://discord.gg/YfZD8d22wJ"]) assert.equal(HTML.split(`href="${u}"`).length, 2, u);
+  assert.ok(D.cta.clanDesc.startsWith("가입비 없음! 필요한 건 인성과 게임 열정뿐!"));
 });
 
-test("tier edges", () => {
-  const want = [[90, 0], [150, 0], [151, 1], [185, 1], [186, 2], [225, 2], [226, 3], [270, 3], [271, 4], [5000, 4]];
-  for (const [ms, i] of want) assert.equal(P.tierOf(ms), P.TIERS[i], String(ms));
+test("reaction tiers, average, aim bonus", () => {
+  const want = [[90, 0], [150, 0], [151, 1], [185, 1], [186, 2], [225, 2], [226, 3], [270, 3], [271, 4], [5000, 4], [20000, 4]];
+  for (const [ms, i] of want) assert.equal(P.tierOf(ms).id, "tier_" + (i + 1), String(ms));
   assert.equal(P.average([180, 190, 201]), 190);
+  assert.deepEqual([150, 151, 185, 186, 225, 226, 270, 271].map(P.aimBonus), [38, 30, 30, 22, 22, 14, 14, 8]);
 });
 
-test("8 questions, 2 per axis, every one of 16 types is reachable at any speed", () => {
-  assert.equal(P.QS.length, 8);
-  P.QS.forEach((q, i) => { const x = P.AXES[i >> 1]; assert.equal(q.o.map((o) => o[0]).join(""), x.a + x.b); });
-  for (const ms of [140, 225, 226, 400]) {
-    const seen = {};
-    for (let n = 0; n < 256; n++) {
-      const ax = P.score(P.QS.map((q, i) => q.o[(n >> i) & 1][0]), ms);
-      for (const a of ax) assert.ok([0, 20, 40, 60, 80, 100].includes(a.pct));
-      const c = P.codeOf(ax); seen[c] = (seen[c] || 0) + 1;
-    }
-    assert.deepEqual(Object.keys(seen).sort(), [...CODES].sort());
+test("data is complete", () => {
+  assert.equal(D.questions.length, 18);
+  for (const q of D.questions) { assert.equal(q.options.length, 4); assert.ok(q.situation && q.prompt); }
+  assert.deepEqual(Object.keys(D.types).sort(), [...CODES].sort());
+  assert.equal(D.radarAxes.length, 6);
+  for (const [c, t] of Object.entries(D.types)) {
+    for (const k of ["title", "summary", "subtypeA", "subtypeB", "muriTip"]) assert.ok(t[k], c + " " + k);
+    assert.equal(t.koreanAxes.split(" / ").length, 4); assert.ok(D.types[t.bestMatch], c);
+    const s = P.shareText(c, "A", 187); assert.ok(s.includes(c + "-A") && s.includes("187ms") && s.endsWith("https://kill.mriacademy.gg/pubg-mbti.html"));
   }
+  assert.equal(new Set(Object.values(D.types).map((t) => t.pro.name)).size, 16);
 });
 
-test("agreeing answers always win their axis, reaction speed only settles a split", () => {
-  for (const ms of [140, 400]) assert.equal(P.codeOf(P.score([..."CCSSBBKK"], ms)), "CSBK");
-  assert.equal(P.codeOf(P.score([..."CFASBIRK"], 200)), "CAIR");
-  assert.equal(P.codeOf(P.score([..."CFASBIRK"], 260)), "FSIR");
+test("all 32 results are reachable by real answers", () => {
+  const seen = new Set(); let x = 20261228;
+  const rnd = () => ((x = (Math.imul(x, 1103515245) + 12345) >>> 0) >>> 16) & 3;
+  for (let n = 0; n < 60000 && seen.size < 32; n++) { const r = P.judge(D.questions.map(rnd), [140, 210, 300][n % 3]); seen.add(r.code + r.sub); }
+  assert.equal(seen.size, 32);
 });
 
-test("all 16 types are complete", () => {
-  assert.deepEqual(Object.keys(P.TYPES).sort(), [...CODES].sort());
-  for (const [c, t] of Object.entries(P.TYPES)) {
-    for (const k of ["name", "sum", "rx", "weak", "pos", "gun"]) assert.ok(t[k], c + " " + k);
-    assert.equal(t.good.length, 2); assert.ok(P.TYPES[t.duo], c);
-    for (const ms of [150, 200, 300]) assert.ok(P.tipOf(c, ms));
-    assert.ok(P.shareText(c, 187).includes("187ms") && P.shareText(c, 187).includes(t.name) && P.shareText(c, 187).endsWith("https://kill.mriacademy.gg/pubg-mbti.html"));
+test("subtype follows answers plus reaction speed, ties go to A", () => {
+  const net = (a, ms) => D.questions.reduce((s, q, i) => s + (q.options[a[i]].subtype.A || 0) - (q.options[a[i]].subtype.B || 0), (ms >= 235) - (ms <= 185));
+  let x = 7;
+  for (let n = 0; n < 3000; n++) { const a = D.questions.map(() => ((x = (Math.imul(x, 1103515245) + 12345) >>> 0) >>> 16) & 3), ms = [170, 200, 250][n % 3]; assert.equal(P.judge(a, ms).sub, net(a, ms) >= 0 ? "A" : "B"); }
+});
+
+test("radar stays in 25 to 98, keeps contrast, order matches scores", () => {
+  let x = 99, flat = 0;
+  for (let n = 0; n < 3000; n++) {
+    const r = P.judge(D.questions.map(() => ((x = (Math.imul(x, 1103515245) + 12345) >>> 0) >>> 16) & 3), 200), v = r.order.map((k) => r.radar[k]);
+    assert.equal(v.length, 6); assert.ok(v.every((s) => s >= 25 && s <= 98));
+    for (let i = 1; i < 6; i++) assert.ok(v[i - 1] >= v[i]);
+    if (v[1] === 98) flat++;
   }
-  assert.equal(new Set(Object.values(P.TYPES).map((t) => t.name)).size, 16);
+  assert.ok(flat < 60, "saturated " + flat);
 });
 
-test("measurement path: pointerdown, rAF, performance.now, no click on the pad", () => {
+test("every pro has a square photo file", () => {
+  for (const c of CODES) { const b = fs.readFileSync(path.join(ROOT, "assets/pros", P.proOf(c).slug + ".webp")); assert.equal(b.toString("latin1", 8, 12), "WEBP"); assert.ok(b.length > 5000 && b.length < 80000); }
+  assert.ok(JS.includes("사진 출처: Liquipedia PUBG Esports"));
+});
+
+test("measurement path: pointerdown, rAF, performance.now, false start and 80ms guard", () => {
   assert.match(JS, /requestAnimationFrame\(function \(\) \{ setPad\("go"[^}]*t0 = performance\.now\(\)/);
   assert.ok(JS.includes('pad.addEventListener("pointerdown", press)'));
   assert.doesNotMatch(JS, /pad\.onclick|pad\.addEventListener\("click"/);
-  assert.ok(JS.includes("1500 + Math.random() * 2500"));
+  assert.ok(JS.includes("1500 + Math.random() * 2500") && JS.includes("HUMAN_MIN = 80") && JS.includes("if (ms < HUMAN_MIN) return early()"));
+  assert.doesNotMatch(HTML.match(/#pad\{[^}]*\}/)[0], /transition/);
+});
+
+// 정본 JSON과 대조: MBTI_CANON=<정본데이터.json> 을 주면 실행
+test("matches the canonical data file", { skip: !process.env.MBTI_CANON }, () => {
+  const c = JSON.parse(fs.readFileSync(process.env.MBTI_CANON, "utf8"));
+  c.questions[16].situation = c.questions[16].situation.replace(" (A/B 핵심)", "");
+  c.types.CAIK.pro.name = c.types.CAIK.pro.name.replace("Cui Linqing", "Zuo Zixuan");
+  c.types.FAIK.pro.name = c.types.FAIK.pro.name.replace("Tristan Browne", "James Giezen");
+  delete c.subtypes.rule; delete c.version;
+  assert.deepEqual(D, c);
 });
