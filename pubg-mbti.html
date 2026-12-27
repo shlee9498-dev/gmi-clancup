@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>배그 반응속도 & 배그 MBTI 30초 진단</title>
+<meta name="description" content="프로 평균 150~180ms, 일반 유저 250ms. 10초 반응속도 측정과 20초 배그 성향 질문으로 내 배그 MBTI까지 바로 확인!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GmI">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://kill.mriacademy.gg/pubg-mbti.html">
+<meta property="og:title" content="내 배그 반응속도, 프로게이머급일까 일반인일까?">
+<meta property="og:description" content="10초 반응속도 측정 + 20초 배그 성향 질문으로 내 배그 MBTI까지 바로 확인!">
+<meta property="og:image" content="https://kill.mriacademy.gg/assets/pubg-mbti-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111214">
+<link rel="canonical" href="https://kill.mriacademy.gg/pubg-mbti.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111214'/%3E%3Cpath d='M4 4h11v24H4z' fill='%23FF4655'/%3E%3Cpath d='M17 4h11v24H17z' fill='%2322C55E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#111214; --surface:#181B20; --line:#262B34; --edge:#3A414D;
+  --ink:#F3F4F6; --sub:#A9B0BC;
+  --red:#FF4655; --green:#22C55E; --gold:#F59E0B; --dark:#111214;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;
+  font-variant-numeric:tabular-nums;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1:focus,h2:focus{outline:none}
+
+.app{
+  min-height:100vh;min-height:100dvh;max-width:560px;margin:0 auto;
+  display:flex;flex-direction:column;
+  padding:0 20px calc(20px + env(safe-area-inset-bottom));
+}
+.bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(14px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--line);
+  font-size:14px;font-weight:600;color:var(--sub);
+}
+.bar b{color:var(--ink);font-weight:700}
+.bar span{white-space:nowrap}
+.screen{flex:1;display:flex;flex-direction:column}
+
+.btn{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;
+  padding:14px 18px;border:1px solid var(--edge);border-radius:4px;
+  font-size:17px;font-weight:700;line-height:1.35;text-align:center;text-decoration:none;
+}
+.btn.go{background:var(--green);border-color:var(--green);color:var(--dark)}
+.btn:active{background:var(--line)}
+.btn.go:active{background:#1DAF53}
+@media (hover:hover){.btn:hover{border-color:var(--sub)}.btn.go:hover{background:#2BD369;border-color:#2BD369}}
+.stack{display:grid;gap:10px}
+
+/* 시작 */
+.intro{padding:40px 0 28px}
+.intro h1{font-size:clamp(32px,9.4vw,44px);font-weight:800;line-height:1.22;letter-spacing:-.03em}
+.intro .fact{margin-top:18px;font-size:18px;font-weight:700}
+.intro .how{margin-top:8px;color:var(--sub)}
+.push{margin-top:auto}
+.sig{flex:1;min-height:104px;max-height:240px;display:grid;grid-template-columns:1fr 1fr;margin-bottom:24px;border-radius:4px;overflow:hidden;color:var(--dark);font-size:20px;font-weight:800}
+.sig p{display:grid;place-content:center;text-align:center;line-height:1.35}
+.sig p:first-child{background:var(--red)}
+.sig p:last-child{background:var(--green)}
+
+/* ms 눈금자 */
+.ruler{position:relative;height:104px;margin:0 2px}
+.ruler svg{position:absolute;left:0;top:44px;width:100%;height:20px;overflow:visible}
+.ruler i{position:absolute;top:36px;width:3px;height:28px;margin-left:-1.5px;background:var(--sub)}
+.ruler i.me{width:5px;height:38px;top:30px;margin-left:-2.5px;background:var(--green)}
+.ruler span{position:absolute;top:72px;transform:translateX(-50%);font-size:14px;font-weight:600;color:var(--sub);white-space:nowrap}
+.ruler span.me{top:0;font-size:16px;font-weight:800;color:var(--green)}
+
+/* 반응속도 */
+.rounds{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin:18px 0 12px}
+.rounds li{list-style:none;padding:10px 12px;font-size:14px;color:var(--sub);background:var(--surface)}
+.rounds li+li{border-left:1px solid var(--line)}
+.rounds strong{display:block;font-size:20px;font-weight:800;line-height:1.3;color:var(--ink)}
+.rounds li.now{box-shadow:inset 0 -3px 0 var(--ink)}
+.pad{
+  flex:1;width:100%;min-height:max(280px,52vh);border-radius:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:24px;text-align:center;touch-action:none;transition:none;
+  -webkit-touch-callout:none;background:var(--surface);border:1px solid var(--line);
+}
+.pad b{font-size:clamp(34px,10.5vw,54px);font-weight:800;line-height:1.15;letter-spacing:-.03em}
+.pad span{font-size:18px;font-weight:700;max-width:18em}
+.pad[data-s=wait]{background:var(--red);border-color:var(--red);color:var(--dark)}
+.pad[data-s=go]{background:var(--green);border:12px solid #fff;color:var(--dark)}
+.pad[data-s=early]{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.pad:focus-visible{outline-offset:-6px}
+.note{margin-top:12px;font-size:14px;color:var(--sub)}
+
+/* 반응속도 요약 */
+.ms{font-size:clamp(84px,27vw,132px);font-weight:800;line-height:1;letter-spacing:-.05em}
+.ms small{font-size:.34em;letter-spacing:-.02em;margin-left:.08em;color:var(--sub)}
+.tier{font-size:22px;font-weight:800;line-height:1.35}
+.tier.top{color:var(--gold)}
+.say{margin-top:8px}
+.sum{padding:28px 0 20px}
+.sum h2{font-size:16px;font-weight:600;color:var(--sub);margin-bottom:8px}
+.sum .tier{margin-top:14px}
+
+/* 문항 */
+.prog{display:flex;align-items:center;gap:14px;padding:18px 0 0;font-weight:700}
+.prog div{flex:1;height:4px;background:var(--line)}
+.prog div i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transition:transform .2s ease-out}
+.q{padding:28px 0 24px;font-size:clamp(23px,6.5vw,28px);font-weight:800;line-height:1.4;letter-spacing:-.02em}
+.opts{margin-top:auto;display:grid;gap:12px}
+.opt{
+  min-height:116px;padding:20px;text-align:left;font-size:18px;font-weight:600;line-height:1.5;
+  background:var(--surface);border:1px solid var(--edge);border-radius:4px;
+}
+.opt:active,.opt.on{background:var(--ink);border-color:var(--ink);color:var(--dark)}
+@media (hover:hover){.opt:hover{border-color:var(--ink)}}
+.back{align-self:flex-start;min-height:48px;margin-top:10px;padding:0 4px;font-weight:600;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.back:disabled{visibility:hidden}
+.in{animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+
+/* 결과 */
+.hero{padding:28px 0 24px}
+.hero .lab{color:var(--sub);font-weight:600}
+.code{font-size:clamp(76px,25vw,124px);font-weight:800;line-height:1.02;letter-spacing:-.03em;color:var(--gold)}
+.hero h2{margin-top:10px;font-size:clamp(25px,7.2vw,32px);font-weight:800;line-height:1.3;letter-spacing:-.02em}
+.hero p:last-child{margin-top:8px;font-size:17px}
+.sec{padding:24px 0;border-top:1px solid var(--line)}
+.sec h3{font-size:18px;font-weight:800;margin-bottom:12px}
+.sec .ms{font-size:clamp(60px,18vw,84px);margin-bottom:10px}
+.splits{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;color:var(--sub);font-size:15px}
+.splits b{color:var(--ink)}
+.rx{background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:4px;margin-bottom:24px}
+.rx h3{font-size:16px;font-weight:700;color:var(--gold);margin-bottom:6px}
+.rx p{font-size:18px;font-weight:700;line-height:1.55}
+.axis+.axis{margin-top:16px}
+.axis p{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--sub)}
+.axis p b{color:var(--ink)}
+.axis div{display:flex;gap:3px;height:10px;margin-top:6px}
+.axis div i{background:var(--line)}
+.axis div i.w{background:var(--ink)}
+.list{list-style:none;display:grid;gap:8px}
+.list li{padding-left:22px;position:relative}
+.list li::before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;background:var(--green)}
+.weak h3{color:var(--red)}
+.weak p{font-size:18px;font-weight:700}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
+.kv dt{color:var(--sub)}
+.kv dd{font-weight:700}
+.duo b{color:var(--gold);font-weight:800;margin-right:6px}
+.duo p{font-size:18px;font-weight:700}
+.duo p+p{font-size:16px;font-weight:400;margin-top:4px;color:var(--sub)}
+.shot{margin-top:18px;text-align:center}
+.shot img{width:min(62%,240px);height:auto;border:1px solid var(--edge);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.shot p{margin-top:8px;font-size:15px;color:var(--sub)}
+.cta p{margin-bottom:14px;color:var(--sub)}
+.cta h3{font-size:20px;line-height:1.4;margin-bottom:6px}
+.again{margin-top:4px}
+.toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:max-content;max-width:calc(100% - 40px);padding:14px 18px;border-radius:4px;
+  background:var(--ink);color:var(--dark);font-weight:700;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .15s;
+}
+.toast.on{opacity:1}
+@media (min-width:700px){.push{margin-top:0}.opts{margin-top:8px}.sig{flex:0 0 200px}}
+@media (max-height:700px){.intro{padding-top:26px}.opt{min-height:96px}.q{padding:20px 0 16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="bar"><b>배그 반응속도 & 배그 MBTI</b><span id="step">30초 진단</span></div>
+
+  <section class="screen" id="s-home">
+    <div class="intro">
+      <h1 tabindex="-1">내 배그 반응속도, 프로게이머급일까 일반인일까?</h1>
+      <p class="fact">프로 평균 150~180ms / 일반 유저 250ms</p>
+      <p class="how">10초 반응속도 측정 + 20초 배그 성향 질문으로 내 배그 MBTI까지 바로 확인!</p>
+    </div>
+    <div class="sig"><p>빨간색이면<br>기다리기</p><p>초록색이면<br>바로 터치</p></div>
+    <div class="push">
+      <div class="ruler" id="ruler-home"></div>
+      <div class="stack" style="margin-top:20px"><button class="btn go" id="start" type="button">30초 테스트 바로 시작</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-react" hidden>
+    <ol class="rounds" id="rounds"></ol>
+    <button class="pad" id="pad" type="button" data-s="idle"><b id="pad-t"></b><span id="pad-d"></span></button>
+    <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
+  </section>
+
+  <section class="screen" id="s-sum" hidden>
+    <div class="sum">
+      <h2 tabindex="-1">3회 평균 반응속도</h2>
+      <p class="ms"><span id="sum-ms"></span><small>ms</small></p>
+      <p class="tier" id="sum-tier"></p>
+      <p class="say" id="sum-say"></p>
+      <p class="splits" id="sum-splits"></p>
+    </div>
+    <div class="ruler" id="ruler-sum"></div>
+    <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
+    <div class="stack push" style="padding-top:24px">
+      <button class="btn go" id="to-quiz" type="button">배그 MBTI 8문항 시작</button>
+      <button class="btn" id="redo" type="button">반응속도 다시 재기</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-quiz" hidden>
+    <div class="prog"><span id="q-no"></span><div><i id="q-bar"></i></div></div>
+    <h2 class="q" id="q-t" tabindex="-1"></h2>
+    <div class="opts" id="q-o"></div>
+    <button class="back" id="back" type="button">이전 질문</button>
+  </section>
+
+  <section class="screen" id="s-result" hidden>
+    <div class="hero">
+      <p class="lab">내 배그 MBTI</p>
+      <p class="code" id="r-code"></p>
+      <h2 id="r-name" tabindex="-1"></h2>
+      <p id="r-sum"></p>
+    </div>
+    <div class="rx"><h3>이무리 1줄 처방</h3><p id="r-rx"></p></div>
+    <div class="sec">
+      <h3>내 반응속도</h3>
+      <p class="ms"><span id="r-ms"></span><small>ms</small></p>
+      <p class="tier" id="r-tier"></p>
+      <p class="splits" id="r-splits"></p>
+      <div class="ruler" id="ruler-result" style="margin-top:20px"></div>
+    </div>
+    <div class="sec"><h3>반응속도와 성향을 합치면</h3><p id="r-tip"></p></div>
+    <div class="sec"><h3>성향 4축</h3><div id="r-axes"></div></div>
+    <div class="sec"><h3>강점 2가지</h3><ul class="list" id="r-good"></ul></div>
+    <div class="sec weak"><h3>치명적 약점</h3><p id="r-weak"></p></div>
+    <div class="sec"><h3>추천 포지션과 무기 조합</h3><dl class="kv"><dt>포지션</dt><dd id="r-pos"></dd><dt>무기</dt><dd id="r-gun"></dd></dl></div>
+    <div class="sec duo"><h3>환상의 깐부</h3><p><b id="r-duo-code"></b><span id="r-duo-name"></span></p><p id="r-duo-sum"></p></div>
+    <div class="sec">
+      <h3>결과 공유하기</h3>
+      <div class="stack">
+        <button class="btn go" id="save" type="button">내 결과 이미지 저장해서 스토리 공유하기</button>
+        <button class="btn" id="copy" type="button">친구한테 링크 보내고 반응속도 대결하기</button>
+        <button class="btn" id="native" type="button" hidden>다른 앱으로 보내기</button>
+      </div>
+      <div class="shot" id="shot" hidden><div id="shot-box"></div><p>저장이 안 되면 이미지를 길게 눌러 저장하세요</p></div>
+    </div>
+    <div class="sec cta">
+      <h3>내 실제 리플레이로 이무리식 1:1 정밀 진단 받아보기</h3>
+      <p>1:1 레벨테스트(20,000원)로 성향과 약점부터 정확히 잡거나 정규 레슨으로 바로 시작할 수 있어요!</p>
+      <a class="btn" id="cta-mri" href="https://mriacademy.gg/?utm_source=mbti_test&amp;utm_medium=viral" target="_blank" rel="noopener">MRI 아카데미 확인하기</a>
+    </div>
+    <div class="sec cta">
+      <h3>내 성향이랑 딱 맞는 GmI 클랜 46기 미리 보기</h3>
+      <p>가입비 없음! 필요한 건 인성과 게임 열정뿐! 만 18세 이상, 배그 500시간 이상, 다음 시즌 6주차 수요일 예정</p>
+      <a class="btn" id="cta-gmi" href="https://discord.gg/YfZD8d22wJ" target="_blank" rel="noopener">GmI 클랜 디코 입장하기</a>
+    </div>
+    <button class="btn again" id="again" type="button">처음부터 다시 하기</button>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* DATA: 문항, 유형, 등급 문구의 정본은 기획 문서(2026-12-28 카피 정본). 여기서 말을 바꾸지 않는다 */
+var URL_SHARE = "https://kill.mriacademy.gg/pubg-mbti.html";
+var PRO_MS = 165, AVG_MS = 250;
+var TIERS = [
+  { max: 150, name: "인간 에임핵 (프로 최상위급)", say: "손가락에 모터 달았나요? 피지컬은 이미 완성형, 이제 운영만 얹으면 서바이버 갑니다!", top: true },
+  { max: 185, name: "프로게이머 컷 통과 (상위 3%)", say: "반응속도만 보면 스크림 나가도 될 수준! 초탄 각만 잡히면 교전 씹어먹는 타입입니다", top: true },
+  { max: 225, name: "빡겜 상위권 피지컬 (상위 15%)", say: "반응속도 아주 탄탄해요! 여기서 더 올라가려면 에임보다 자리 선점이 훨씬 빠릅니다" },
+  { max: 270, name: "대한민국 배그 평균 (전형적 실전파)", say: "배그는 반응속도 게임이 아니라 먼저 보고 쏘는 게임! 운영 개념 잡으면 180ms 유저도 이깁니다" },
+  { max: Infinity, name: "여유만만 뇌지컬 후보 (운영 필수형)", say: "정면 맞대결은 손해! 연막, 고지대, 타이밍으로 이기는 서바이버 운영이 딱 맞아요" }
+];
+var AXES = [
+  { name: "운영 템포", a: "C", an: "교전주도", b: "F", bn: "서클선점" },
+  { name: "교전 포지션", a: "A", an: "1선 엔트리", b: "S", bn: "포탑/백업" },
+  { name: "소통 스타일", a: "B", an: "메인 오더", b: "I", bn: "정밀 브리핑" },
+  { name: "승리 가치관", a: "R", an: "치킨주의", b: "K", bn: "교전쾌감" }
+];
+var QS = [
+  { q: "3페이즈 외곽 이동 중, 바로 앞에서 두 팀이 치열하게 싸우고 있다!", o: [["C", "지금이 타이밍! 바로 끼어들어 킬 줍고 외곽 싹 정리한다"], ["F", "싸우든 말든 패스! 그 틈에 차 타고 서클 정중앙 좋은 집 먼저 먹는다"]] },
+  { q: "다음 자기장이 크게 튀었을 때 내 머릿속 첫 생각은?", o: [["C", "어차피 길목에 애들 있을 텐데, 한 팀 뚫고 킬 먹으면서 들어가자"], ["F", "지금 바로 차량 시동! 남들 눈치채기 전에 빈 능선부터 선점하자"]] },
+  { q: "적 스쿼드가 버티고 있는 집을 뚫어야 하는 순간, 내 손에 먼저 드는 건?", o: [["A", "베릴 장전 완료! 내가 1선 계단 뚫고 들어가서 초탄 기절 만든다"], ["S", "창문 각 잠그고 수류탄 먼저! 팀원 들어갈 때 연막이랑 포탑 커버 깔아준다"]] },
+  { q: "교전 중 팀원이 1명 기절했다! 내가 본능적으로 택하는 플레이는?", o: [["A", "상대도 피 깠다! 바로 각 벌려서 맞교전으로 1명 눕히고 판 뒤집는다"], ["S", "일단 연막 2개부터 투척! 기절한 팀원 살리면서 상대 진입 각만 막는다"]] },
+  { q: "스쿼드 이동 타이밍, 마이크가 3초간 조용할 때 나는?", o: [["B", "\"다 차 타! 여기 핑 찍은 능선 먹으러 가자\" 내가 동선 찍고 바로 오더한다"], ["I", "오더는 팀원에게 맡기고 \"오른쪽 차 소리 1대, 2층 빨간집 2명\" 팩트만 깔끔히 콜한다"]] },
+  { q: "5페이즈 난전 상황, 팀원 브리핑이 꼬이기 시작하면?", o: [["B", "\"잠깐 다 조용! 왼쪽 정리하고 오른쪽 보자\" 바로 교통정리 들어간다"], ["I", "흥분 안 하고 내 시야에 보이는 적 위치랑 기절 수만 짧고 정확하게 전달한다"]] },
+  { q: "오늘 마지막 판, 제일 기분 좋게 배그 끄는 엔딩은?", o: [["R", "킬은 3킬이어도 완벽한 자리 운영으로 깔끔하게 먹는 치킨!"], ["K", "아쉽게 2등으로 끝나도 팀 합 맞춰서 20킬 트럭 몰고 쓸어 담은 판!"]] },
+  { q: "초반 파밍 구역을 고를 때 내 취향은?", o: [["R", "차량 확보 확실하고 싸움 덜 꼬이는 안정적인 거점 파밍"], ["K", "사람 좀 떨어져야 제맛! 초전박살 교전으로 손 풀고 시작"]] }
+];
+/* name, sum, rx, duo 는 정본 그대로. good, weak, pos, gun 은 이 페이지에서 덧붙인 풀이 */
+var TYPES = {
+  CABR: { name: "치킨 설계 야전사령관", sum: "싸울 각은 내가 열고, 판의 마무리까지 직접 설계하는 육각형 리더", rx: "피지컬이랑 오더 다 좋은데 가끔 혼자 너무 깊게 들어갈 때만 참으면 서바이버 직행!", duo: "FSIR",
+    good: ["진입과 오더가 한 사람 입에서 동시에 나온다", "이긴 교전을 다음 자리로 바로 연결한다"], weak: "콜하면서 뛰다 보니 팀원은 아직 출발도 안 했다", pos: "1선 메인 오더", gun: "베릴 M762 + 미니14" },
+  CABK: { name: "무자비한 트럭 사령관", sum: "총소리 나면 스쿼드 통째로 끌고 가서 쓸어버리는 공격형 대장", rx: "화력은 최상급! 4페이즈 이후엔 킬 욕심 딱 한 번만 눌러주면 치킨 확률이 두 배로 뜁니다", duo: "CSIR",
+    good: ["망설임 없는 돌격 콜로 상대가 정비할 틈을 안 준다", "4명이 한 덩어리로 움직이는 화력 집중"], weak: "킬로그 보느라 자기장 시계를 안 본다", pos: "돌격 오더", gun: "베릴 M762 + DBS" },
+  CAIR: { name: "침착한 1선 해결사", sum: "말은 짧고 샷은 매섭게, 오더대로 뚫어주고 치킨까지 챙기는 에이스", rx: "가장 팀운이 좋을 타입! 1선 진입 전에 상대 SR 위치만 체크하는 습관 붙이면 완벽해요", duo: "FSBR",
+    good: ["맡긴 방 하나는 확실하게 비워 준다", "흥분하지 않아서 브리핑이 끝까지 정확하다"], weak: "오더가 끊기면 같이 멈춘다", pos: "1선 엔트리", gun: "M416 + 미니14" },
+  CAIK: { name: "본능형 여포 엔트리", sum: "복잡한 생각보다 내 손목을 믿고 각 벌려 뚫는 순수 교전광", rx: "교전 센스는 타고났어요! 대신 불리한 각에서 재피킹하는 습관만 고치면 평균딜이 확 뜁니다", duo: "CSBK",
+    good: ["남들이 고민할 때 이미 각을 벌리고 있다", "근접전 첫 발이 빠르고 과감하다"], weak: "맞았던 각에 또 머리를 내민다", pos: "선봉 엔트리", gun: "베릴 M762 + S12K" },
+  CSBR: { name: "냉철한 외곽 청소부", sum: "포탑 각 잠그고 투척물로 외곽 팀 하나씩 지우며 치킨까지 이끄는 지휘관", rx: "운영 밸런스가 아주 좋아요! 유리한 점서클에서 상대 물자 말리는 타이밍만 익히면 끝판왕!", duo: "CAIR",
+    good: ["등 뒤 정리를 끝내고 들어가 양각을 안 당한다", "투척물로 피 안 섞고 이기는 법을 안다"], weak: "외곽을 너무 꼼꼼히 닦다가 서클에 늦는다", pos: "2선 오더 겸 투척 담당", gun: "M416 + SLR" },
+  CSBK: { name: "화력 지휘 포탑 대장", sum: "DMR로 적 피 깎고 팀원 돌격 콜 때리는 공격형 백업 리더", rx: "포탑 화력이 든든한 타입! 팀원 진입 직전에 낚시 각만 미리 콜해주면 팀 합이 미쳐 날뜁니다", duo: "CAIK",
+    good: ["상대 피가 빠진 순간을 돌격 콜로 바꾼다", "멀리서도 전장 전체를 보고 말한다"], weak: "콜은 돌격인데 정작 내 몸은 뒤에 있다", pos: "2선 포탑 오더", gun: "ACE32 + SLR" },
+  CSIR: { name: "철벽 백업 브리퍼", sum: "적 위치 팩트 콜과 연막 커버로 스쿼드 생존율을 끌어올리는 숨은 MVP", rx: "모든 스쿼드가 모셔 가고 싶어 하는 유형! 가끔은 과감하게 먼저 킬각 여는 연습도 해보세요", duo: "CABK",
+    good: ["연막과 콜이 필요한 순간에 정확히 나온다", "팀원이 뒤를 안 보고 싸우게 만든다"], weak: "확실한 킬각에서도 콜만 하고 안 쏜다", pos: "커버 전담 2선", gun: "M416 + 미니14" },
+  CSIK: { name: "딜량 폭발 저격 서포터", sum: "후방에서 끝없이 기절 띄우며 교전 쾌감을 즐기는 스나이퍼 성향", rx: "중거리 샷이 강점! 기절 띄운 뒤 노힐 폭 진입 타이밍만 팀이랑 맞추면 킬이 두 배로 늡니다", duo: "FABK",
+    good: ["중거리에서 먼저 한 명 눕히고 시작한다", "딜이 꾸준해서 상대 회복템이 먼저 마른다"], weak: "기절만 띄워 놓고 마무리를 못 해서 상대가 다시 일어난다", pos: "후방 DMR 사수", gun: "M416 + Mk12" },
+  FABR: { name: "서클 선점 돌파 리더", sum: "좋은 자리부터 찜해 두고 필요한 집은 내가 앞장서 뚫어내는 완성형 치킨 오더", rx: "대회 메타에 제일 가까운 유형! 차량 보존이랑 인원 역산 습관만 더하면 상위 1% 운영 가능해요", duo: "FSIR",
+    good: ["좋은 자리를 먼저 보고 먼저 출발한다", "꼭 필요한 집 하나는 직접 뚫어낸다"], weak: "자리 욕심에 차부터 터뜨린다", pos: "선점 오더 겸 1선", gun: "베릴 M762 + 미니14" },
+  FABK: { name: "선점 후 역습 사냥꾼", sum: "요충지 먼저 먹어 두고 들어오는 적들을 전부 잡아먹는 스마트 전투광", rx: "자리 감각이 탁월해요! 초반 거점전 뚫을 때 투척물 분배만 신경 쓰면 패배 없는 스쿼드 완성!", duo: "CSIK",
+    good: ["유리한 자리에서만 싸움을 건다", "들어오는 팀의 동선을 미리 읽는다"], weak: "다 잡은 자리 놔두고 킬 주우러 뛰쳐나간다", pos: "거점 역습 오더", gun: "ACE32 + SLR" },
+  FAIR: { name: "믿음직한 치킨 행동대장", sum: "오더에 맞춰 요충지로 꽂아 들어가고 결정적 교전을 이겨주는 1선 핵심", rx: "군더더기 없는 실전파! 이동 중 하차 타이밍이랑 엄폐물 각도만 다듬으면 티어 수직 상승합니다", duo: "FSBR",
+    good: ["오더를 가장 빨리 행동으로 옮긴다", "꼭 이겨야 하는 교전에서 안 흔들린다"], weak: "차에서 내리는 순간이 제일 위험하다", pos: "거점 진입 1선", gun: "M416 + SKS" },
+  FAIK: { name: "예측불가 기습 닌자", sum: "남들 없는 빈 자리로 파고들어 옆구리 1선 각을 터뜨리는 변수 메이커", rx: "변수 창출 능력 최상! 다만 팀원 커버가 닿는 거리까지만 나가야 고립사를 막을 수 있어요", duo: "FSBK",
+    good: ["상대가 안 보는 옆구리를 기가 막히게 찾는다", "혼자서도 교전 구도를 뒤집는다"], weak: "내가 어디 있는지 팀원도 모른다", pos: "측면 침투조", gun: "AUG + UMP45" },
+  FSBR: { name: "서클 설계 총사령관", sum: "다음 자기장부터 차량, 물자, 연막 동선까지 체스 두듯 설계하는 뇌지컬 끝판왕", rx: "이미 서바이버 마인드! 오더를 3초 브리핑으로 더 짧게 압축하면 팀원 반응속도가 확 빨라집니다", duo: "CAIR",
+    good: ["두 페이즈 앞을 보고 동선을 짠다", "물자와 차량이 끝까지 남아 있다"], weak: "설명이 끝나기 전에 교전이 끝난다", pos: "메인 오더", gun: "M416 + 미니14" },
+  FSBK: { name: "전략적 요새 설계자", sum: "최고 고지대를 선점한 뒤 사방에서 들어오는 적을 전부 녹여버리는 지략가", rx: "고지대 정보전 이해도가 높아요! 밀리는 서클에서 차량 돌진 결단만 조금 더 빠르게 내려보세요", duo: "FAIK",
+    good: ["고지대에서 들어오는 길목을 전부 잠근다", "사격 순서까지 정해 주는 화력 배분"], weak: "정든 고지대를 못 버리고 자기장에 진다", pos: "고지대 포탑 오더", gun: "M416 + SLR" },
+  FSIR: { name: "치킨 수호 포탑 (완벽 깐부)", sum: "흔들리지 않는 멘탈, 완벽한 연막과 정밀 콜로 팀을 치킨까지 데려가는 수호신", rx: "팀에 한 명 있으면 승률이 달라지는 보석! 교전 시 나도 1인분 딜 넣는 타이밍만 잡으면 완벽해요", duo: "CABR",
+    good: ["연막 한 개로 팀 전체를 살린다", "마지막 서클까지 멘탈과 콜이 그대로다"], weak: "살리는 건 1등인데 딜량 칸이 조용하다", pos: "후방 수호 포탑", gun: "AUG + 미니14" },
+  FSIK: { name: "고지대 킬수확 저격수", sum: "먼저 자리 잡고 들어오는 적들 머리만 노리는 침착한 킬 수확가", rx: "각 잡는 눈이 좋아요! 자리 바꿀 타이밍 놓치지 않게 차량 위치만 항상 체크해 두세요", duo: "CABR",
+    good: ["좋은 각을 먼저 잡고 끝까지 기다린다", "한 발의 값을 아는 침착한 조준"], weak: "스코프 보느라 이동 콜을 놓친다", pos: "고지대 저격수", gun: "M416 + Kar98k" }
+};
+/* 반응속도 구간(빠름 185 이하, 중간 225 이하, 그 외) x 템포와 포지션 */
+var TIPS = {
+  CA: ["손도 빠르고 먼저 들어가는 타입. 첫 교전은 내가 열되, 들어가기 전 팀원 위치만 한 번 확인하세요.", "1선으로 충분한 손입니다. 섬광이나 수류탄을 먼저 넣고 들어가면 체감 반응속도가 한 단계 빨라져요.", "돌격 성향인데 정면 맞대결은 손해 보는 손입니다. 투척물로 상대를 움직이게 만든 다음 들어가세요."],
+  CS: ["뒤에 두기 아까운 손입니다. 커버 위치에서 한 발만 앞으로 나와 먼저 쏘는 횟수를 늘려보세요.", "커버 교전에 딱 맞는 속도입니다. 팀원이 맞은 순간 바로 되받아치는 각을 미리 잡아두세요.", "미리 조준해 둔 각에서는 반응속도가 필요 없습니다. 길목 하나를 정해 놓고 기다렸다 쏘세요."],
+  FA: ["자리도 먼저, 손도 먼저. 선점한 집에서 들어오는 상대를 첫 발로 끊는 플레이가 가장 강합니다.", "자리 이득이 손 차이를 덮어줍니다. 도착하면 파밍보다 진입로 조준부터 잡아두세요.", "먼저 도착한 쪽이 먼저 쏩니다. 남들보다 30초 일찍 출발하는 게 에임 연습보다 빠른 길이에요."],
+  FS: ["침착한 운영에 빠른 손까지. 후방에만 있지 말고 결정적인 한 번은 직접 끝내보세요.", "운영과 손의 균형이 좋습니다. 고지대에서 중거리 교전 위주로 풀면 실수가 거의 없어요.", "정면 반응 싸움을 안 하는 게 정답인 유형입니다. 연막과 고지대로 상대가 나를 못 보게 하세요."]
+};
+/* LOGIC */
+function tierOf(ms) { for (var i = 0; i < TIERS.length; i++) if (ms <= TIERS[i].max) return TIERS[i]; }
+function average(r) { return Math.round(r.reduce(function (a, b) { return a + b; }, 0) / r.length); }
+/* 축마다 문항 40점씩, 결정표 20점. 1대1로 갈리면 결정표가 정한다.
+   템포와 포지션은 반응속도(225ms 이하면 공격 쪽), 소통은 6번, 가치관은 7번 답 */
+function score(ans, ms) {
+  return AXES.map(function (x, i) {
+    var fast = ms <= 225 ? x.a : x.b;
+    var decide = [fast, fast, ans[5], ans[6]][i];
+    var p = [ans[i * 2], ans[i * 2 + 1]].filter(function (v) { return v === x.a; }).length * 40 + (decide === x.a ? 20 : 0);
+    return { win: p > 50 ? x.a : x.b, pct: p };
+  });
+}
+function codeOf(ax) { return ax.map(function (a) { return a.win; }).join(""); }
+function tipOf(code, ms) { return TIPS[code.slice(0, 2)][ms <= 185 ? 0 : ms <= 225 ? 1 : 2]; }
+function shareText(code, ms) { return "내 반응속도 " + ms + "ms / 배그 MBTI " + code + " " + TYPES[code].name + "\n나보다 빠른지 30초만 해보자!\n" + URL_SHARE; }
+/* UI */
+var $ = function (id) { return document.getElementById(id); };
+var S = { rounds: [], avg: 0, ans: [], qi: 0, axes: null, code: "" };
+var SCREENS = { home: "30초 진단", react: "1단계 반응속도", sum: "1단계 완료", quiz: "2단계 성향 질문", result: "진단 결과" };
+
+function show(name) {
+  Object.keys(SCREENS).forEach(function (k) { $("s-" + k).hidden = k !== name; });
+  $("step").textContent = SCREENS[name];
+  window.scrollTo(0, 0);
+  var h = $("s-" + name).querySelector("[tabindex='-1']");
+  if (h) h.focus({ preventScroll: true });
+}
+var LO = 100, HI = 400;
+function pos(ms) { return Math.max(0, Math.min(1, (ms - LO) / (HI - LO))); }
+function ruler(el, me) {
+  var t = "";
+  for (var v = LO; v <= HI; v += 10) t += '<line x1="' + pos(v) * 100 + '%" x2="' + pos(v) * 100 + '%" y1="' + (v % 50 ? 10 : 0) + '" y2="20" stroke="#4A5260"/>';
+  function mark(ms, label, c) {
+    var p = pos(ms) * 100, shift = c && p < 15 ? "0" : c && p > 85 ? "-100%" : "-50%";
+    return '<i class="' + c + '" style="left:' + p + '%"></i><span class="' + c + '" style="left:' + p + '%;transform:translateX(' + shift + ')">' + label + " " + ms + "ms</span>";
+  }
+  el.innerHTML = '<svg aria-hidden="true">' + t + "</svg>" + mark(PRO_MS, "프로", "") + mark(AVG_MS, "평균", "") + (me ? mark(me, "나", "me") : "");
+}
+function splits(el) { el.innerHTML = S.rounds.map(function (v, i) { return "<span>" + (i + 1) + "차 <b>" + v + "ms</b></span>"; }).join(""); }
+function tierInto(el, t) { el.textContent = t.name; el.classList.toggle("top", !!t.top); }
+
+/* 반응속도 측정 */
+var pad = $("pad"), st = "idle", t0 = 0, timer = 0, raf = 0, lockUntil = 0;
+var HUMAN_MIN = 80; /* 신호 뒤 80ms 안의 터치는 보고 누른 게 아니라 찍은 것 */
+function setPad(s, t, d) { st = s; pad.dataset.s = s; $("pad-t").textContent = t; $("pad-d").textContent = d; }
+function drawRounds() {
+  $("rounds").innerHTML = [0, 1, 2].map(function (i) {
+    return '<li class="' + (i === S.rounds.length ? "now" : "") + '">' + (i + 1) + "차<strong>" + (S.rounds[i] ? S.rounds[i] + "ms" : "--") + "</strong></li>";
+  }).join("");
+}
+function stop() { clearTimeout(timer); cancelAnimationFrame(raf); }
+function arm() {
+  stop(); drawRounds();
+  setPad("wait", "기다리세요...", "화면이 초록색으로 바뀌는 순간 바로 터치!");
+  timer = setTimeout(function () {
+    raf = requestAnimationFrame(function () { setPad("go", "지금 터치!", ""); t0 = performance.now(); });
+  }, 1500 + Math.random() * 2500);
+}
+function early(d) {
+  stop(); lockUntil = performance.now() + 350;
+  setPad("early", "어허! 성급한 프리파이어!", d + " 화면을 누르면 " + (S.rounds.length + 1) + "차를 다시 재요");
+}
+function hit(now) {
+  if (st === "wait") return early("초록색 뜨고 눌러주세요.");
+  if (st === "go") {
+    var ms = Math.round(now - t0);
+    if (ms < HUMAN_MIN) return early("초록색을 보고 눌러주세요.");
+    S.rounds.push(ms); drawRounds();
+    var last = S.rounds.length === 3;
+    setPad("hit", ms + "ms", last ? "평균을 계산하고 있어요" : S.rounds.length + 1 + "차가 바로 이어져요");
+    timer = setTimeout(last ? summary : arm, 900);
+    return;
+  }
+  if ((st === "early" || st === "paused") && now > lockUntil) arm();
+}
+function press(e) { var now = performance.now(); if (e.cancelable) e.preventDefault(); if (e.isPrimary === false || e.button > 0) return; hit(now); }
+if (window.PointerEvent) pad.addEventListener("pointerdown", press);
+else { pad.addEventListener("touchstart", press, { passive: false }); pad.addEventListener("mousedown", press); }
+pad.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) press(e); });
+pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden && (st === "wait" || st === "go")) { stop(); setPad("paused", "잠깐 멈췄어요", "화면을 누르면 " + (S.rounds.length + 1) + "차를 다시 재요"); }
+});
+function startReact() { S.rounds = []; show("react"); arm(); pad.focus({ preventScroll: true }); }
+function summary() {
+  st = "idle"; S.avg = average(S.rounds);
+  var t = tierOf(S.avg);
+  $("sum-ms").textContent = S.avg; tierInto($("sum-tier"), t); $("sum-say").textContent = t.say;
+  splits($("sum-splits")); ruler($("ruler-sum"), S.avg); show("sum");
+}
+
+/* 문항 */
+var busy = false;
+function drawQ() {
+  var q = QS[S.qi];
+  $("q-no").textContent = S.qi + 1 + " / " + QS.length;
+  $("q-bar").style.transform = "scaleX(" + (S.qi + 1) / QS.length + ")";
+  $("q-t").textContent = q.q;
+  $("q-o").innerHTML = "";
+  q.o.forEach(function (o) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt" + (S.ans[S.qi] === o[0] ? " on" : ""); b.textContent = o[1]; b.dataset.v = o[0];
+    b.onclick = function () { pick(o[0], b); };
+    $("q-o").appendChild(b);
+  });
+  $("back").disabled = S.qi === 0;
+  [$("q-t"), $("q-o")].forEach(function (el) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); });
+  $("q-t").focus({ preventScroll: true });
+}
+function pick(v, b) {
+  if (busy) return;
+  busy = true; S.ans[S.qi] = v;
+  [].forEach.call($("q-o").children, function (x) { x.classList.toggle("on", x === b); });
+  setTimeout(function () { busy = false; if (S.qi < QS.length - 1) { S.qi++; drawQ(); } else result(); }, 130);
+}
+function startQuiz() { S.ans = []; S.qi = 0; show("quiz"); drawQ(); }
+
+/* 결과 */
+function result() {
+  S.axes = score(S.ans, S.avg); S.code = codeOf(S.axes);
+  var t = TYPES[S.code], tier = tierOf(S.avg), d = TYPES[t.duo];
+  var put = { "r-code": S.code, "r-name": t.name, "r-sum": t.sum, "r-rx": t.rx, "r-ms": S.avg, "r-tip": tipOf(S.code, S.avg), "r-weak": t.weak, "r-pos": t.pos, "r-gun": t.gun, "r-duo-code": t.duo, "r-duo-name": duoName(t.duo), "r-duo-sum": d.sum };
+  Object.keys(put).forEach(function (k) { $(k).textContent = put[k]; });
+  tierInto($("r-tier"), tier); splits($("r-splits")); ruler($("ruler-result"), S.avg);
+  $("r-good").innerHTML = t.good.map(function (g) { return "<li>" + g + "</li>"; }).join("");
+  $("r-axes").innerHTML = AXES.map(function (x, i) {
+    var a = S.axes[i], first = a.win === x.a, l = x.a + " " + x.an, r = x.b + " " + x.bn;
+    return '<div class="axis"><p><span>' + (first ? "<b>" + l + " " + a.pct + "%</b>" : l) + "</span><span>" + (first ? r : "<b>" + r + " " + (100 - a.pct) + "%</b>") + '</span></p><div role="img" aria-label="' + x.name + '"><i class="' + (first ? "w" : "") + '" style="width:' + a.pct + '%"></i><i class="' + (first ? "" : "w") + '" style="width:' + (100 - a.pct) + '%"></i></div></div>';
+  }).join("");
+  $("shot").hidden = true;
+  show("result"); cardFonts();
+}
+function duoName(c) { return TYPES[c].name.replace(/ \(.*\)$/, ""); }
+
+/* 결과 카드 1080x1920 */
+var FACE = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function cardFonts() {
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  var t = TYPES[S.code], d = TYPES[t.duo];
+  var text = t.name + t.sum + t.good.join("") + t.weak + d.name + tierOf(S.avg).name + S.code + t.duo + "내 반응속도 배그 MBTI & 프로 평균 나 강점 치명적 약점 환상의 깐부 너는 몇 나와? 0123456789ms@emuri_pubgkill.mriacademy.gg/pubg-mbti.html";
+  var all = ["600", "700", "800"].map(function (w) { return document.fonts.load(w + ' 40px "Pretendard Variable"', text); });
+  return Promise.race([Promise.all(all), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
+}
+function drawCard(code, ms) {
+  var W = 1080, H = 1920, M = 84, c = document.createElement("canvas"), x = c.getContext("2d"), t = TYPES[code], tier = tierOf(ms), y;
+  c.width = W; c.height = H;
+  var widest = 0;
+  function txt(s, px, py, size, w, color, align) {
+    x.font = w + " " + size + "px " + FACE; x.fillStyle = color; x.textAlign = align || "left"; x.textBaseline = "alphabetic"; x.fillText(s, px, py);
+    if (!align) widest = Math.max(widest, px + x.measureText(s).width);
+  }
+  function wrap(s, px, py, size, w, color, lh) {
+    x.font = w + " " + size + "px " + FACE;
+    var line = "", lines = [], max = W - M - px;
+    s.split(" ").forEach(function (word) { var n = line ? line + " " + word : word; if (line && x.measureText(n).width > max) { lines.push(line); line = word; } else line = n; });
+    lines.push(line);
+    /* 마지막 줄에 한 단어만 남으면 앞줄에서 하나 내린다 */
+    var k = lines.length;
+    if (k > 1 && lines[k - 1].indexOf(" ") < 0) { var p = lines[k - 2].split(" "); if (p.length > 2) { lines[k - 1] = p.pop() + " " + lines[k - 1]; lines[k - 2] = p.join(" "); } }
+    lines.forEach(function (l, i) { txt(l, px, py + i * lh, size, w, color); });
+    return py + (lines.length - 1) * lh;
+  }
+  function rule(py) { x.fillStyle = "#262B34"; x.fillRect(M, py, W - M * 2, 2); }
+  x.fillStyle = "#111214"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "#262B34"; x.lineWidth = 2; x.strokeRect(36, 36, W - 72, H - 72);
+  txt("배그 반응속도 & 배그 MBTI", M, 150, 36, 700, "#F3F4F6");
+  txt("@emuri_pubg", W - M, 150, 36, 600, "#A9B0BC", "right");
+  rule(186);
+
+  txt("내 반응속도", M, 268, 40, 600, "#A9B0BC");
+  txt(String(ms), M - 8, 478, 236, 800, "#F3F4F6");
+  var mw = x.measureText(String(ms)).width; txt("ms", M + mw + 8, 478, 88, 800, "#A9B0BC");
+  txt(tier.name, M, 556, 46, 800, tier.top ? "#F59E0B" : "#F3F4F6");
+  var RW = W - M * 2, ry = 640;
+  for (var v = LO; v <= HI; v += 10) { x.fillStyle = "#4A5260"; x.fillRect(M + pos(v) * RW - 1, ry + (v % 50 ? 14 : 0), 2, v % 50 ? 18 : 32); }
+  [[PRO_MS, "프로 "], [AVG_MS, "평균 "]].forEach(function (m) { var px = M + pos(m[0]) * RW; x.fillStyle = "#A9B0BC"; x.fillRect(px - 2, ry - 10, 5, 42); txt(m[1] + m[0] + "ms", px, ry + 74, 30, 600, "#A9B0BC", "center"); });
+  x.fillStyle = "#22C55E"; x.fillRect(M + pos(ms) * RW - 5, ry - 24, 10, 60);
+  txt("나", M + pos(ms) * RW, ry - 34, 30, 800, "#22C55E", "center");
+  rule(752);
+
+  txt("배그 MBTI", M, 832, 40, 600, "#A9B0BC");
+  txt(code, M - 6, 1012, 200, 800, "#F59E0B");
+  txt(t.name, M, 1096, 58, 800, "#F3F4F6");
+  y = wrap(t.sum, M, 1158, 36, 600, "#A9B0BC", 50);
+  y += 44; rule(y);
+  y += 60; txt("강점", M, y, 34, 700, "#22C55E");
+  y = wrap(t.good[0], M + 170, y, 36, 700, "#F3F4F6", 48);
+  y = wrap(t.good[1], M + 170, y + 56, 36, 700, "#F3F4F6", 48);
+  y += 72; txt("약점", M, y, 34, 700, "#FF4655");
+  y = wrap(t.weak, M + 170, y, 36, 700, "#F3F4F6", 48);
+  y += 72; txt("깐부", M, y, 34, 700, "#F59E0B");
+  y = wrap(t.duo + " " + duoName(t.duo), M + 170, y, 36, 700, "#F3F4F6", 48);
+  rule(1690);
+  txt("너는 몇 ms 나와?", M, 1762, 44, 800, "#F3F4F6");
+  txt("kill.mriacademy.gg/pubg-mbti.html", M, 1822, 38, 700, "#22C55E");
+  c.bottom = y; c.widest = widest;
+  return c;
+}
+function toBlob(c) { return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error("blob")); }, "image/png"); }); }
+function save() {
+  $("save").disabled = true;
+  cardFonts().then(function () {
+    var c = drawCard(S.code, S.avg);
+    var im = new Image(1080, 1920); im.alt = "내 배그 반응속도와 배그 MBTI 결과 카드"; im.src = c.toDataURL("image/png");
+    $("shot-box").replaceChildren(im); $("shot").hidden = false;
+    return toBlob(c);
+  }).then(function (b) {
+    var a = document.createElement("a"), u = URL.createObjectURL(b);
+    a.href = u; a.download = "pubg-mbti-" + S.code + "-" + S.avg + "ms.png";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+    toast("결과 카드 이미지를 만들었어요");
+  }).catch(function () { toast("이미지를 만들지 못했어요. 다시 눌러주세요"); }).then(function () { $("save").disabled = false; });
+}
+var toastT = 0;
+function toast(m) { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { $("toast").classList.remove("on"); }, 2400); }
+function oldCopy(s) {
+  var a = document.createElement("textarea"); a.value = s; a.readOnly = true; a.style.cssText = "position:fixed;top:0;left:0;opacity:0;-webkit-user-select:text;user-select:text";
+  document.body.appendChild(a); a.select(); a.setSelectionRange(0, s.length);
+  var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
+}
+function copy() {
+  var s = shareText(S.code, S.avg);
+  var done = function (ok) { toast(ok ? "링크를 복사했어요. 친구한테 붙여넣기!" : "복사가 막혀 있어요. 주소창 링크를 보내주세요"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { done(true); }, function () { done(oldCopy(s)); });
+  else done(oldCopy(s));
+}
+if (navigator.share) { $("native").hidden = false; $("native").onclick = function () { navigator.share({ text: shareText(S.code, S.avg) }).catch(function () {}); }; }
+
+ruler($("ruler-home"));
+$("start").onclick = startReact;
+$("redo").onclick = startReact;
+$("to-quiz").onclick = startQuiz;
+$("back").onclick = function () { if (S.qi && !busy) { S.qi--; drawQ(); } };
+$("save").onclick = save;
+$("copy").onclick = copy;
+$("again").onclick = function () { show("home"); };
+</script>
+</body>
+</html>
