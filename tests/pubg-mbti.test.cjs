@@ -1,5 +1,5 @@
 "use strict";
-// 배그 MBTI v2: 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 선수 사진, 전환 링크
+// 배그 MBTI v3: 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 선수 사진, 전환 링크
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -89,12 +89,25 @@ test("measurement path: pointerdown, rAF, performance.now, false start and 80ms 
   assert.doesNotMatch(HTML.match(/#pad\{[^}]*\}/)[0], /transition/);
 });
 
+test("first screen is the reaction pad and its first press starts round one", () => {
+  const home = HTML.match(/<section id="s-home">[\s\S]*?<\/section>/)[0];
+  assert.equal(home.split("<button").length, 2);
+  for (const w of ['id="pad"', 'id="rounds"', "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!", "모바일 터치는 PC 마우스보다"]) assert.ok(home.includes(w), w);
+  assert.ok(JS.includes('if (st === "idle") return arm();'));
+});
+
+test("option cards keep one box model in every state", () => {
+  const css = HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const base = css.match(/\.opt-btn\{([^}]*)\}/)[1];
+  for (const p of ["display:block", "width:100%", "margin:0", "box-sizing:border-box", "border:1.5px solid #DDDAD0", "appearance:none", "outline:none", "text-align:left"]) assert.ok(base.includes(p), p);
+  for (const m of css.matchAll(/\.opt-btn[.:][^{]*\{([^}]*)\}/g)) assert.doesNotMatch(m[1], /border(-width)?:|transform|width:|margin|padding/);
+  assert.doesNotMatch(css, /\.opt-btn:(focus|active)[{,]/);
+  assert.match(JS, /function turn\(rev\) \{\n {2}dropFocus\(\);/);
+});
+
 // 정본 JSON과 대조: MBTI_CANON=<정본데이터.json> 을 주면 실행
 test("matches the canonical data file", { skip: !process.env.MBTI_CANON }, () => {
   const c = JSON.parse(fs.readFileSync(process.env.MBTI_CANON, "utf8"));
-  c.questions[16].situation = c.questions[16].situation.replace(" (A/B 핵심)", "");
-  c.types.CAIK.pro.name = c.types.CAIK.pro.name.replace("Cui Linqing", "Zuo Zixuan");
-  c.types.FAIK.pro.name = c.types.FAIK.pro.name.replace("Tristan Browne", "James Giezen");
   delete c.subtypes.rule; delete c.version;
   assert.deepEqual(D, c);
 });

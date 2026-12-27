@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>배그 반응속도 & 배그 MBTI 정밀 진단</title>
-<meta name="description" content="프로 평균 150~180ms, 일반 유저 250ms. 실전 판단으로 나의 배그 MBTI와 6각형 능력치, 닮은 프로게이머까지 한 번에 확인하세요">
+<title>배그 반응속도 & 배그 MBTI 테스트</title>
+<meta name="description" content="프로 평균 150~180ms vs 일반 유저 250ms! 반응속도 체크하고 배그 성향이랑 6각 능력치까지 바로 뽑아 보세요">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GmI">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://kill.mriacademy.gg/pubg-mbti.html">
-<meta property="og:title" content="내 배그 반응속도와 플레이 성향, 어떤 프로게이머와 닮았을까?">
-<meta property="og:description" content="실전 판단으로 나의 배그 MBTI와 6각형 능력치까지 한 번에 확인하세요">
-<meta property="og:image" content="https://kill.mriacademy.gg/assets/pubg-mbti-og.png?v=2">
+<meta property="og:title" content="내 배그 반응속도랑 플레이 성향, 어떤 프로랑 제일 닮았을까?">
+<meta property="og:description" content="프로 150~180ms vs 일반 250ms, 나는 몇 ms? 닮은 프로게이머까지 확인">
+<meta property="og:image" content="https://kill.mriacademy.gg/assets/pubg-mbti-og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="배그 반응속도 & 배그 MBTI 정밀 진단">
+<meta property="og:image:alt" content="배그 반응속도 & 배그 MBTI 테스트">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F7F6F2">
 <link rel="canonical" href="https://kill.mriacademy.gg/pubg-mbti.html">
@@ -48,29 +48,27 @@ h1:focus,h2:focus{outline:none}
 .line:active{background:var(--ink);color:#fff}
 @media (hover:hover){.go:hover{background:#2B2E36}.line:hover{background:var(--ink);color:#fff}}
 
-/* 첫 화면 */
-#s-home .wrap{padding-top:26px;padding-bottom:28px}
-#s-home h1{font-size:clamp(33px,9.2vw,68px);font-weight:900;letter-spacing:-.055em;line-height:1.12;text-wrap:initial}
-#s-home .lead{margin:16px 0 20px;font-size:16px;color:var(--sub);line-height:1.6}
-.swatch{display:grid;grid-template-columns:repeat(4,1fr);margin:22px -20px 0}
-.swatch span{display:flex;align-items:flex-end;aspect-ratio:1.42;padding:8px 9px;font-weight:900;font-size:clamp(20px,6vw,34px);line-height:1;letter-spacing:-.05em}
-#s-home .note{margin-top:14px}
-
-/* 반응속도: 화면 전체가 버튼 */
-#s-react{position:fixed;inset:0;z-index:5;background:#111318}
-#pad{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 24px 120px;text-align:center;color:#fff;background:#111318;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 첫 화면: 스크롤 없이 측정 패드가 바로 보이고, 첫 터치가 곧 시작 */
+#s-home .wrap{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:470px;padding-top:16px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#s-home h1{padding-bottom:10px;border-bottom:2px solid var(--ink);font-size:clamp(22px,7.55vw,56px);font-weight:900;letter-spacing:-.06em;line-height:1.15;white-space:nowrap}
+#s-home .lead{margin-top:9px;font-size:clamp(12.5px,3.75vw,20px);font-weight:600;letter-spacing:-.03em;line-height:1.45;color:var(--sub)}
+#rounds{display:flex;gap:8px;margin:12px 0 10px;list-style:none;font-variant-numeric:tabular-nums}
+#rounds li{flex:1;display:flex;gap:8px;align-items:baseline;border-top:4px solid var(--edge);padding-top:6px;font-size:14px;font-weight:700;line-height:1.4;color:var(--sub)}
+#rounds b{font-size:17px;font-weight:900;letter-spacing:-.03em}
+#rounds li.now{border-color:var(--c)}
+#rounds li.done{border-color:var(--ink);color:var(--ink)}
+#pad{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff;background:#111318;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #pad:focus-visible{outline-color:#fff;outline-offset:-8px}
-#pad strong{font-size:clamp(46px,14vw,132px);font-weight:900;line-height:1.05;letter-spacing:-.05em}
-#pad span{font-size:clamp(18px,4.9vw,24px);font-weight:700;line-height:1.5;max-width:20em}
+#pad svg{width:92px;height:92px;margin-bottom:8px;color:#F7BE00}
+#pad:not([data-s=idle]) svg{display:none}
+#pad strong{font-size:clamp(44px,13.5vw,132px);font-weight:900;line-height:1.08;letter-spacing:-.05em}
+#pad span{font-size:clamp(17px,4.6vw,24px);font-weight:700;line-height:1.5;max-width:20em;text-wrap:balance}
+#pad[data-s=idle] strong{color:#F7BE00;font-size:clamp(36px,10.6vw,80px);text-wrap:balance}
 #pad[data-s=wait]{background:#FF4655;color:#111318}
 #pad[data-s=go]{background:#22C55E;color:#111318}
 #pad[data-s=early] strong{color:#FF4655;font-size:clamp(36px,10.5vw,88px)}
-#pad[data-s=hit] strong{color:#22C55E;font-size:clamp(76px,24vw,220px)}
-#rounds{position:absolute;left:24px;right:24px;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:560px;margin:0 auto;list-style:none;pointer-events:none;color:#fff}
-#rounds li{flex:1;border-top:4px solid rgba(255,255,255,.35);padding-top:8px;height:42px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
-#rounds li.done{border-color:currentColor}
-#pad[data-s=wait]+#rounds,#pad[data-s=go]+#rounds{color:#111318}
-#pad[data-s=wait]+#rounds li:not(.done),#pad[data-s=go]+#rounds li:not(.done){border-color:rgba(17,19,24,.3)}
+#pad[data-s=hit] strong{color:#22C55E;font-size:clamp(72px,22vw,220px)}
+#s-home .note{margin-top:9px;font-size:clamp(11.5px,3.25vw,14px);letter-spacing:-.03em;text-align:center}
 
 /* 반응속도 결과 */
 #s-sum .wrap{max-width:760px;padding-top:34px;padding-bottom:40px}
@@ -85,6 +83,7 @@ h1:focus,h2:focus{outline:none}
 .ruler i.me{top:26px;width:9px;height:36px;margin-left:-4px;background:var(--c)}
 .ruler span.me{top:0;color:var(--ink);font-size:16px;font-weight:900}
 .btns{display:grid;gap:10px;margin-top:22px}
+#to-quiz{justify-content:center;padding:18px 10px;font-size:clamp(15px,4.6vw,19px);letter-spacing:-.045em}
 
 /* 상황 선택 */
 #bar{position:fixed;top:0;left:0;right:0;height:5px;background:var(--line);z-index:4}
@@ -103,10 +102,11 @@ h1:focus,h2:focus{outline:none}
 #q-s{align-self:flex-start;padding:5px 11px;background:var(--c);color:var(--on);font-weight:800;font-size:15px;letter-spacing:-.02em}
 #q-t{margin:16px 0 26px;font-size:clamp(25px,6.7vw,40px);font-weight:900;letter-spacing:-.045em;line-height:1.3;text-wrap:pretty}
 #q-o{flex:1;display:grid;grid-auto-rows:1fr;gap:10px;max-height:600px}
-.opt{width:100%;min-height:80px;padding:16px 18px;background:#fff;border:1px solid var(--edge);font-size:17px;font-weight:600;line-height:1.48;letter-spacing:-.015em;transition:background .12s,color .12s,transform .1s,border-color .12s}
-@media (hover:hover){.opt:hover{border-color:var(--ink);background:#FFFDF6;transform:translateX(4px)}}
-.opt:active{transform:scale(.98)}
-.opt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 카드 네 장은 어떤 상태에서도 테두리 두께와 자리가 같다. 손가락이 닿은 자리에 다음 카드가 그려져도 표시가 남지 않게 색만 바꾼다 */
+.opt-btn{display:block;width:100%;min-height:80px;margin:0;padding:16px 18px;box-sizing:border-box;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;background:#fff;border:1.5px solid #DDDAD0;border-radius:0;outline:none;text-align:left;font-size:17px;font-weight:600;line-height:1.48;letter-spacing:-.015em}
+@media (hover:hover) and (pointer:fine){.opt-btn:hover{background:#FFF9E3}}
+.opt-btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 #next{margin-top:14px}
 
 /* 결과 */
@@ -114,7 +114,7 @@ h1:focus,h2:focus{outline:none}
 .hero{background:var(--c);color:var(--on)}
 .hero .wrap{padding-top:20px;padding-bottom:28px}
 #r-code{display:block;font-size:min(35.5vw,300px);font-weight:900;line-height:.84;letter-spacing:-.075em;margin-left:-.045em;white-space:nowrap}
-#r-title{margin:22px 0 14px;font-size:clamp(40px,11.4vw,76px);font-weight:900;letter-spacing:-.065em;line-height:1.06}
+#r-title{margin:22px 0 14px;font-size:clamp(34px,10vw,66px);font-weight:900;letter-spacing:-.065em;line-height:1.06}
 .pill{display:inline-block;padding:8px 16px;border-radius:99px;background:var(--on);color:var(--c);font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
 .four{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
 .four div{padding:12px 4px 12px 10px;border-left:1px solid var(--line);font-size:14px;font-weight:700;line-height:1.35;letter-spacing:-.03em}
@@ -161,10 +161,8 @@ h1:focus,h2:focus{outline:none}
 @media (min-width:900px){
   .wrap{padding-left:32px;padding-right:32px}
   .mast{width:calc(100% - 64px);padding-left:0;padding-right:0}
-  #s-home .wrap{display:grid;grid-template-columns:1.08fr 1fr;grid-template-rows:auto 1fr;gap:0 56px;padding-top:56px;align-items:start}
-  .swatch{grid-column:2;grid-row:1/3;margin:0}
-  .swatch span{aspect-ratio:.94;padding:12px}
-  #s-home .lead{font-size:19px;margin:26px 0 30px}
+  #s-home .wrap{padding-top:28px;padding-bottom:20px}
+  #rounds{margin:18px 0 14px}
   .hero .wrap{display:grid;grid-template-columns:auto 1fr;gap:0 48px;align-items:end;padding-top:40px;padding-bottom:40px}
   #r-code{font-size:min(23vw,268px)}
   #r-title{margin-top:0}
@@ -184,26 +182,17 @@ h1:focus,h2:focus{outline:none}
 </style>
 </head>
 <body>
-<header class="wrap mast" id="mast"><b>배그 MBTI</b><span>GmI</span></header>
+<header class="wrap mast" id="mast" hidden><b>배그 MBTI</b><span>GmI</span></header>
 <main>
 
 <section id="s-home">
   <div class="wrap">
-    <div>
-      <h1 tabindex="-1" id="h-head"></h1>
-      <p class="lead" id="h-sub"></p>
-    </div>
-    <div class="swatch" id="swatch" aria-hidden="true"></div>
-    <div>
-      <button class="go" id="start" type="button" style="margin-top:20px"><span id="h-go"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg></button>
-      <p class="note">반응속도부터 재고, 실전 상황 판단으로 넘어가요. 모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
-    </div>
+    <h1 tabindex="-1">배그 반응속도 & 배그 MBTI</h1>
+    <p class="lead">프로 150~180ms vs 일반 250ms, 닮은 프로게이머까지 확인</p>
+    <ul id="rounds" aria-label="측정 기록"></ul>
+    <button id="pad" type="button" data-s="idle"><svg viewBox="0 0 92 92" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="46" cy="46" r="30"/><path d="M46 2v26M46 64v26M2 46h26M64 46h26"/><circle cx="46" cy="46" r="4" fill="currentColor" stroke="none"/></svg><strong id="pad-t">여기를 터치하면 바로 시작!</strong><span id="pad-d">빨간 화면에서 기다렸다가 초록불 뜨면 툭!</span></button>
+    <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
   </div>
-</section>
-
-<section id="s-react" hidden aria-label="반응속도 측정">
-  <button id="pad" type="button" data-s="ready"><strong id="pad-t"></strong><span id="pad-d"></span></button>
-  <ul id="rounds" aria-hidden="true"></ul>
 </section>
 
 <section id="s-sum" hidden>
@@ -215,7 +204,7 @@ h1:focus,h2:focus{outline:none}
     <div class="ruler" id="sum-ruler"></div>
     <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
     <div class="btns">
-      <button class="go" id="to-quiz" type="button"><span>내 배그 성향 이어서 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg></button>
+      <button class="go" id="to-quiz" type="button"><span>내 배그 MBTI & 닮은 프로게이머 확인하기&nbsp;→</span></button>
       <button class="line" id="redo" type="button">반응속도 다시 재기</button>
     </div>
   </div>
@@ -304,56 +293,56 @@ h1:focus,h2:focus{outline:none}
 
 <script>
 "use strict";
-/* DATA: 정본은 기획 폴더의 배그MBTI v2 정본데이터 JSON. 말과 점수를 여기서 바꾸지 않는다 */
+/* DATA: 정본은 기획 폴더의 배그MBTI 정본데이터 JSON(v3). 말과 점수를 여기서 바꾸지 않는다 */
 var D = {
-"meta":{"title":"배그 반응속도 & 배그 MBTI 정밀 진단","heroHeadline":"내 배그 반응속도와 플레이 성향, 어떤 프로게이머와 닮았을까?","heroSub":"프로 평균 150~180ms vs 일반 유저 250ms! 실전 판단으로 나의 배그 MBTI와 6각형 능력치까지 한 번에 확인하세요","startButton":"진단 시작하기","nextButton":"다음 상황으로","reactionIntro":{"waitText":"화면이 초록색으로 바뀌는 순간 바로 터치하세요!","tooEarlyText":"어허! 성급한 프리파이어! 초록색이 뜬 뒤에 눌러주세요","goText":"지금 터치!","rounds":3,"tiers":[{"id":"tier_1","maxMs":150,"label":"인간 에임핵 (최상위 반응)","comment":"손가락에 모터 달았나요? 순간 반응은 이미 완성형입니다! 여기에 자리 판단만 얹으면 교전 승률이 미쳐 날뜁니다"},{"id":"tier_2","maxMs":185,"label":"프로게이머 컷 통과 (상위 3%)","comment":"반응속도만 보면 프로 스크림 무대에 서도 밀리지 않을 수준! 먼저 각만 열면 초탄 싸움은 거의 이기고 들어갑니다"},{"id":"tier_3","maxMs":225,"label":"상위권 빡겜 피지컬 (상위 15%)","comment":"실전에서 충분히 날카로운 반응속도입니다! 여기서 티어를 확 올리려면 무리한 맞샷보다 유리한 각 선점이 훨씬 빠릅니다"},{"id":"tier_4","maxMs":270,"label":"배그 실전 평균대","comment":"배그는 순수 반응속도 게임이 아니라 먼저 보고 쏘는 정보전입니다! 동선과 타이밍만 잡으면 170ms 유저도 충분히 이깁니다"},{"id":"tier_5","maxMs":9999,"label":"뇌지컬 승부형 (운영 최적화)","comment":"정면 반응 싸움은 손해입니다! 연막과 고지대, 선점 타이밍으로 판을 유리하게 만드는 플레이가 훨씬 높은 승률을 뽑아줍니다"}]}},
-"axes":{"CF":{"pos":"C","neg":"F","posName":"교전 주도형","negName":"서클 선점형"},"AS":{"pos":"A","neg":"S","posName":"1선 돌파형","negName":"포탑 백업형"},"BI":{"pos":"B","neg":"I","posName":"메인 오더형","negName":"정밀 브리핑형"},"RK":{"pos":"R","neg":"K","posName":"치킨 지향형","negName":"교전 쾌감형"}},
-"subtypes":{"A":{"code":"A","label":"A타입 (침착 계산형)","badge":"침착 계산형","summary":"위기 순간에도 흥분하지 않고 확률 높은 각과 안전한 변수를 먼저 계산하는 스타일입니다. 기복이 적고 후반 서클로 갈수록 판단력이 빛납니다."},"B":{"code":"B","label":"B타입 (직감 폭발형)","badge":"직감 폭발형","summary":"찰나의 타이밍을 동물적 직감으로 캐치해 과감하게 승부수를 던지는 스타일입니다. 불리한 판을 한 번에 뒤집는 폭발력이 강점입니다."}},
+"meta":{"title":"배그 반응속도 & 배그 MBTI 테스트","heroHeadline":"내 배그 반응속도랑 플레이 성향, 어떤 프로랑 제일 닮았을까?","heroSub":"프로 평균 150~180ms vs 일반 유저 250ms! 반응속도 체크하고 배그 성향이랑 6각 능력치까지 바로 뽑아 보세요","startButton":"테스트 시작하기","nextButton":"다음 상황","reactionIntro":{"waitText":"화면이 초록색으로 바뀌면 바로 터치!","tooEarlyText":"어허 너무 빨라요! 초록색 뜨고 눌러 주세요","goText":"지금 터치!","rounds":3,"tiers":[{"id":"tier_1","maxMs":150,"label":"반응속도 괴물 (최상위 1%)","comment":"손가락에 모터 달았나요? 순간 반응은 이미 1티어급! 여기에 자리 먹는 눈만 얹으면 교전 승률 미칩니다"},{"id":"tier_2","maxMs":185,"label":"프로 컷 통과 (상위 3%)","comment":"반응속도만 보면 프로 스크림 나가도 안 밀릴 수준! 각 먼저 열고 초탄 꽂으면 웬만한 맞샷은 다 이깁니다"},{"id":"tier_3","maxMs":225,"label":"탄탄한 빡겜 피지컬 (상위 15%)","comment":"실전에서 충분히 날카로운 반응속도예요! 여기서 티어 확 올리려면 무리한 맞샷보다 자리 선점이 훨씬 빠릅니다"},{"id":"tier_4","maxMs":270,"label":"배그 실전 평균대","comment":"배그는 순수 반응속도 게임이 아니라 먼저 보고 쏘는 게임! 회전각이랑 타이밍만 잡으면 170ms 유저도 충분히 잡습니다"},{"id":"tier_5","maxMs":9999,"label":"뇌지컬 승부형","comment":"정면 반응 싸움은 굳이 안 붙어도 돼요! 연막, 고지대, 선점 타이밍으로 판을 유리하게 짜면 승률이 확 올라갑니다"}]}},
+"axes":{"CF":{"pos":"C","neg":"F","posName":"교전 지향","negName":"자리 선점"},"AS":{"pos":"A","neg":"S","posName":"1선 진입","negName":"포탑 백업"},"BI":{"pos":"B","neg":"I","posName":"메인 오더","negName":"깔끔 브리핑"},"RK":{"pos":"R","neg":"K","posName":"치킨 최우선","negName":"킬 본능"}},
+"subtypes":{"A":{"code":"A","label":"A타입 (침착 계산형)","badge":"침착 계산형","summary":"급한 상황에서도 안 말리고 확률 높은 각이랑 변수부터 챙기는 스타일이에요. 기복이 적고 후반 서클로 갈수록 뇌지컬이 빛납니다."},"B":{"code":"B","label":"B타입 (노빠꾸 승부형)","badge":"노빠꾸 승부형","summary":"타이밍 보이면 고민 없이 바로 승부수 던지는 스타일이에요. 불리한 판도 한 방에 뒤집어 버리는 클러치 폭발력이 강점입니다."}},
 "radarAxes":[
-{"key":"reactionAim","label":"반응과 에임","strengthGuide":"초탄 반응이 무기입니다! 근중거리 교전에서 첫 3발 안에 승부를 보는 습관을 살리고, 개활지 맞샷보다 엄폐물 끼고 0.3초 피킹으로 각을 쪼개면 킬 효율이 폭발합니다.","weaknessRoutine":"본 게임 전 훈련장에서 50m 움직이는 표적 10발 연사 끊어 쏘기 10분과 레드닷 1초 줌인 연습을 딱 1주일만 돌리면 초탄 안정감이 눈에 띄게 올라옵니다."},
-{"key":"entryBreak","label":"교전 돌파","strengthGuide":"막힌 판을 뚫는 돌파력이 돋보입니다! 진입 3초 전에 팀원 포탑 시선과 투척물 타이밍만 맞춰 주면 1선에서 혼자 2명 이상 잡아내는 캐리 장면이 훨씬 자주 나옵니다.","weaknessRoutine":"기절 1명이 떴을 때 뒤로 빼지 말고 수류탄이나 섬광탄 1개를 먼저 던지며 15m만 앞으로 붙는 연습을 매 판 1회씩 의식적으로 해보세요."},
-{"key":"anglePos","label":"각과 포지셔닝","strengthGuide":"유리한 자리와 사선을 읽는 눈이 뛰어납니다! 내가 잡은 좋은 각을 팀원에게 짧게 공유해 2인 교차 사선을 만들면 상대가 연막 없이 한 발짝도 못 움직이게 묶을 수 있습니다.","weaknessRoutine":"사망 리플레이를 볼 때 에임 탓 대신 '죽기 15초 전에 내 몸이 몇 방향에서 노출됐는지'만 3판 연속 체크하면 불필요한 의문사가 절반 이하로 줄어듭니다."},
-{"key":"orderMacro","label":"오더와 운영","strengthGuide":"전체 판을 설계하는 시야가 강점입니다! 다음 페이즈 이동 결정을 자기장 줄어들기 직전보다 한 박자 먼저 내리고 차량 상태까지 체크하면 치킨 확률이 수직 상승합니다.","weaknessRoutine":"매 페이즈 자기장이 뜨자마자 미니맵을 3초 열어 '다음에 가장 사람 없을 능선이나 집 1곳'에 미리 핑을 찍는 습관부터 시작해 보세요."},
-{"key":"clutchSurvive","label":"클러치와 생존","strengthGuide":"불리한 수적 열세에서도 침착하게 판을 푸는 힘이 좋습니다! 1대 다수 상황일수록 동시에 두 각에 노출되지 않게 연막으로 1대1 구도를 쪼개는 강점을 끝까지 밀어붙이세요.","weaknessRoutine":"인원 불리 상황에서 급하게 피킹하지 말고 연막 2개로 시야부터 끊은 뒤 5초만 위치 바꾸고 싸우는 루틴을 손에 익혀 두면 생존 시간이 확 늘어납니다."},
-{"key":"teamBrief","label":"팀합과 브리핑","strengthGuide":"팀의 호흡을 살리는 소통 능력이 훌륭합니다! 교전 중 감탄사 대신 '위치, 인원, 내 행동' 3단 압축 브리핑을 유지하면 스쿼드 전체 반응속도가 2배 빨라집니다.","weaknessRoutine":"교전 시 '여기 나무 뒤!' 대신 '북쪽 빨간집 2층, 1명 반피, 내가 폭 넣음'처럼 고유 지형과 내 다음 행동 1가지를 붙여서 말하는 연습을 오늘 3판만 해보세요."}
+{"key":"reactionAim","label":"반응과 에임","strengthGuide":"초탄 샷발이 확실한 무기예요! 개활지 맞샷보다 엄폐물 끼고 짧게 피킹하면서 첫 3발에 승부 보는 습관을 살리면 킬 효율이 확 올라갑니다.","weaknessRoutine":"겜 돌리기 전 훈련장에서 50m 움직이는 타겟 10발 끊어 쏘기 10분이랑 레드닷 빠른 줌인만 1주일 굴려도 초탄 감각이 눈에 띄게 달라져요."},
+{"key":"entryBreak","label":"교전 돌파","strengthGuide":"막힌 판 뚫는 1선 진입 감각이 좋아요! 밀기 전에 팀원 포탑 시선 잡고 투척물 타이밍만 맞춰 주면 혼자 2명씩 눕히는 캐리 판이 훨씬 자주 나옵니다.","weaknessRoutine":"상대 1명 기절 떴을 때 뒤에서 구경만 하지 말고 수류탄이나 섬광탄 하나 던지면서 15m만 앞으로 붙는 연습을 매 판 한 번씩 해보세요."},
+{"key":"anglePos","label":"각과 포지셔닝","strengthGuide":"좋은 자리랑 사선 보는 눈이 좋아요! 내가 잡은 각을 팀원한테 짧게 콜해서 2인 교차각 만들면 상대가 연막 없이는 못 나오게 묶어 둘 수 있어요.","weaknessRoutine":"죽고 나서 에임 탓만 하지 말고 리플레이에서 죽기 직전 내 몸이 몇 방향에 열려 있었는지만 3판 연속 체크해 보면 의문사가 반으로 줍니다."},
+{"key":"orderMacro","label":"오더와 운영","strengthGuide":"판 전체를 읽는 운영 시야가 강점이에요! 자기장 줄어들기 전에 한 박자 빨리 인서클 결정 내리고 차 상태까지 챙겨 두면 치킨 확률이 확 올라갑니다.","weaknessRoutine":"다음 서클 뜨자마자 미니맵 3초만 보고 지금 제일 비어 보일 만한 능선이나 집 한 곳에 미리 핑 찍는 습관부터 들여 보세요."},
+{"key":"clutchSurvive","label":"클러치와 생존","strengthGuide":"수적 열세에서도 안 당황하고 판 푸는 힘이 좋아요! 1대 다수일수록 두 방향에 동시에 안 열리게 연막으로 1대1 각만 쪼개는 강점을 끝까지 밀어 보세요.","weaknessRoutine":"인원 밀릴 때 급하게 재피킹하지 말고 연막 2개로 시야부터 끊은 뒤 5초만 각 바꿔서 싸우는 습관을 손에 익혀 두면 생존력이 확 올라갑니다."},
+{"key":"teamBrief","label":"팀합과 브리핑","strengthGuide":"팀 호흡 살리는 브리핑 센스가 좋아요! 교전 중 감탄사 빼고 위치, 인원, 내 행동 3가지만 짧게 치면 스쿼드 반응속도가 두 배는 빨라집니다.","weaknessRoutine":"교전할 때 여기 나무 뒤 대신 북쪽 빨간집 2층 1명 반피 내가 폭 넣음처럼 지형이랑 내 행동 하나만 붙여서 말하는 연습을 오늘 3판만 해보세요."}
 ],
 "questions":[
-{"id":1,"situation":"초반 드랍","prompt":"비행기 동선이 메인 대도시 위를 지날 때, 스쿼드 낙하지점을 고르는 내 본능은?","options":[{"text":"사람 2팀쯤 같이 떨어지는 핫드랍에 내려 초전박살로 손부터 푼다","axis":{"C":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":10}},{"text":"대도시 바로 옆 외곽 집단지에 내려 빠르게 총 챙기고 껴먹기 각을 본다","axis":{"C":1,"K":1},"subtype":{"B":2},"radar":{"anglePos":10,"orderMacro":8}},{"text":"차량 젠 확실하고 겹치는 팀 없는 안정 거점에 내려 풀파밍과 동선을 먼저 잡는다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":8}},{"text":"주변 낙하산 수를 끝까지 세면서 팀원들에게 가장 안전한 빈 구역을 콜해 준다","axis":{"F":1,"I":1},"subtype":{"A":1},"radar":{"teamBrief":12,"anglePos":8}}]},
-{"id":2,"situation":"파밍과 물자 분배","prompt":"1페이즈 파밍이 끝났는데 가방에 연막탄, 수류탄, 구급상자 중 공간이 빠듯하다! 내 선택은?","options":[{"text":"수류탄과 섬광탄을 최대한 챙겨 근접 돌파와 킬 결정력을 끌어올린다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":6}},{"text":"연막탄 4개 이상 확보! 후반 이동길 깔고 팀원 살리는 용도로 든든히 채운다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":10,"clutchSurvive":10}},{"text":"남는 탄과 회복약을 팀원 가방 상황에 맞춰 먼저 나눠 주고 출발 시간을 정한다","axis":{"B":2,"F":1},"subtype":{"A":1},"radar":{"orderMacro":10,"teamBrief":10}},{"text":"중장거리 교전에 쓸 DMR 탄약과 배율 세팅을 최우선으로 맞춰 각 싸움을 준비한다","axis":{"S":1,"K":1},"subtype":{"B":1,"A":1},"radar":{"anglePos":12,"reactionAim":8}}]},
-{"id":3,"situation":"차량 이동 판단","prompt":"2페이즈에서 다음 자기장이 반대편으로 크게 튀었다! 스쿼드 차량이 1대뿐일 때 나는?","options":[{"text":"일단 길목에서 지나가는 다른 팀 차를 털거나 교전으로 뚫고 지나간다","axis":{"C":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":10,"reactionAim":8}},{"text":"지금 즉시 시동 걸고 중앙 근처 빈 능선이나 집부터 선점해 다 같이 버틴다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"anglePos":8}},{"text":"4명 한 차는 위험하니 주변 고정젠에서 차 1대를 더 챙겨 2대 분산을 지시한다","axis":{"F":2,"B":1},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":8}},{"text":"조수석에서 주변 능선과 집 창문을 훑으며 적 유무를 실시간으로 팀에 보고한다","axis":{"I":2,"S":1},"subtype":{"A":1},"radar":{"teamBrief":12,"anglePos":8}}]},
-{"id":4,"situation":"외곽 vs 중앙 선택","prompt":"3페이즈 외곽 이동 중, 바로 앞에서 두 팀이 치열하게 교전 중이다! 이때 내 판단은?","options":[{"text":"지금이 최고의 타이밍! 바로 끼어들어 킬 줍고 외곽을 통째로 정리한다","axis":{"C":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":8}},{"text":"싸우는 소리 무시하고 그 틈에 차 몰아 서클 안쪽 핵심 요충지를 먼저 먹는다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"anglePos":8}},{"text":"안전한 능선 위에서 잠깐만 DMR로 기절 킬만 훔쳐 먹고 바로 차량 이동한다","axis":{"C":1,"K":1},"subtype":{"B":2},"radar":{"anglePos":12,"clutchSurvive":8}},{"text":"킬로그와 남은 생존 인원을 보고 이긴 팀이 들어올 길목을 미리 잠가 둔다","axis":{"F":1,"R":1},"subtype":{"A":2},"radar":{"orderMacro":10,"anglePos":10}}]},
-{"id":5,"situation":"인서클 회전각","prompt":"4페이즈 진입 구간, 정면 다리와 길목이 전부 적에게 막혀 있다! 돌파 방법은?","options":[{"text":"제일 약해 보이는 외곽 집 1곳을 찍고 4인 동시 차량 돌진으로 밀어 버린다","axis":{"C":2,"A":1},"subtype":{"B":2},"radar":{"entryBreak":12,"orderMacro":8}},{"text":"블루존 데미지를 잠깐 감수하더라도 적 시야가 비어 있는 먼 우회 회전각을 탄다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":8}},{"text":"연막탄을 일렬로 길게 깔아 시야를 끊고 팀원 전원이 안전하게 건너가게 만든다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":10,"clutchSurvive":10}},{"text":"내가 먼저 정찰차로 앞 능선을 찍어 비어 있는지 확인한 뒤 팀원을 호출한다","axis":{"A":2,"I":1},"subtype":{"B":2},"radar":{"anglePos":10,"teamBrief":10}}]},
-{"id":6,"situation":"집 공성 포지션","prompt":"적 스쿼드가 버티는 2층 집을 뚫어야 할 때, 내가 본능적으로 맡는 역할은?","options":[{"text":"베릴 장전 완료! 내가 1선 계단을 먼저 뚫고 들어가 초탄 기절을 만든다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":14,"reactionAim":8}},{"text":"밖에서 2층 창문 각을 꽉 잠그고 수류탄으로 방 하나씩 비워 주며 팀을 밀어 넣는다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"anglePos":12,"teamBrief":8}},{"text":"진입 타이밍과 투척물 순서를 구령으로 맞춰 4명이 동시에 꽂히게 지휘한다","axis":{"B":2,"C":1},"subtype":{"A":1,"B":1},"radar":{"orderMacro":12,"teamBrief":8}},{"text":"집 뒤편으로 몰래 돌아 벽 너머 발소리와 층수 정보를 실시간으로 읽어 준다","axis":{"I":2,"A":2},"subtype":{"B":2},"radar":{"teamBrief":10,"anglePos":10}}]},
-{"id":7,"situation":"팀원 기절 커버","prompt":"중거리 교전 중 아군 1명이 바위 뒤에서 기절했다! 상대도 1명 피가 많이 깎인 상태라면?","options":[{"text":"상대도 반피다! 지금 바로 각 벌려 맞교전으로 1명 눕히고 기세를 뒤집는다","axis":{"A":2,"C":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":10}},{"text":"일단 기절 팀원 앞에 연막 2개부터 깔아 살릴 시간과 안전한 각을 먼저 만든다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"teamBrief":8}},{"text":"내가 화력 제압으로 상대 고개를 못 들게 묶고 다른 팀원에게 부활을 맡긴다","axis":{"S":1,"B":1,"K":1},"subtype":{"B":2},"radar":{"anglePos":10,"teamBrief":10}},{"text":"적 추가 진입 방향을 바로 체크해 '왼쪽 능선 1명 돌아온다' 팩트부터 외친다","axis":{"I":2,"S":1},"subtype":{"A":1},"radar":{"teamBrief":12,"anglePos":8}}]},
-{"id":8,"situation":"기절 후 돌파 타이밍","prompt":"우리 DMR 포탑이 70m 거리 적 1명을 기절시켰는데 내 체력은 반피(50%)다! 다음 행동은?","options":[{"text":"체력 감을 시간 없다! 노힐 그대로 앞으로 붙어 수류탄 꽂고 살릴 틈을 없앤다","axis":{"A":2,"C":1},"subtype":{"B":2},"radar":{"entryBreak":14,"reactionAim":6}},{"text":"구급상자 6초만 안전하게 감고 풀피로 팀원들과 함께 정석 압박을 들어간다","axis":{"S":1,"F":1,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"orderMacro":8}},{"text":"나는 뒤에서 확킬과 부활 각만 끊어 주고 풀피 팀원 2명을 앞으로 밀어 넣는다","axis":{"S":2,"B":1},"subtype":{"A":1},"radar":{"anglePos":10,"orderMacro":10}},{"text":"내 앞 연막 하나 깔아 시야 가린 뒤 부활하러 오는 적 발소리부터 체크한다","axis":{"S":1,"I":1},"subtype":{"A":1},"radar":{"clutchSurvive":10,"anglePos":10}}]},
-{"id":9,"situation":"연막 설계","prompt":"개활지를 건너야 하는 5페이즈, 적 스쿼드가 능선 위에서 우리를 내려다보고 있다!","options":[{"text":"연막을 아끼지 않고 3~4개 겹쳐 깔아 안전한 통로부터 100% 완성하고 이동한다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"teamBrief":8}},{"text":"상대 능선 바로 앞에 연막을 던져 눈을 가리고 우리가 차량으로 역습한다","axis":{"C":1,"A":1,"B":1},"subtype":{"B":2},"radar":{"orderMacro":10,"entryBreak":10}},{"text":"연막 1개는 페이크로 왼쪽에 던지고 실제 본대는 오른쪽 낮은 골짜기로 파고든다","axis":{"F":1,"B":1},"subtype":{"B":1,"A":1},"radar":{"orderMacro":12,"anglePos":8}},{"text":"내가 먼저 연막 끝에 서서 상대 견제 사격을 받아 주며 팀원 이동 순서를 부른다","axis":{"A":2,"B":1},"subtype":{"B":2},"radar":{"teamBrief":10,"clutchSurvive":10}}]},
-{"id":10,"situation":"사운드 플레이 대처","prompt":"건물 안에서 버티는 중 바깥 15m 거리에서 정체불명의 발소리가 스쳤다! 나는?","options":[{"text":"기선 제압이 답! 문 열거나 창문 뛰어내리며 예상 못 한 각으로 먼저 쏘고 본다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"reactionAim":12,"entryBreak":10}},{"text":"숨소리까지 죽이고 상대가 문턱을 넘는 0.5초 프리파이어 각만 조용히 기다린다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"anglePos":12,"clutchSurvive":8}},{"text":"즉시 팀원에게 '남쪽 담벼락 1명 발소리, 계단 조심' 짧게 브리핑하고 교차각을 잡는다","axis":{"I":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":14,"anglePos":6}},{"text":"발소리 방향에 쿠킹 수류탄을 먼저 굴려 상대를 강제로 튀어나오게 만든다","axis":{"C":1,"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":10,"anglePos":10}}]},
-{"id":11,"situation":"스쿼드 침묵과 오더","prompt":"자기장 이동까지 40초 남았는데 팀 보이스가 5초째 조용하다! 이때 내 행동은?","options":[{"text":"'다 차 타! 여기 찍은 능선 먹으러 가자' 바로 핀 찍고 이동을 리드한다","axis":{"B":2,"F":1},"subtype":{"A":1,"B":1},"radar":{"orderMacro":14,"teamBrief":8}},{"text":"오더가 편하게 결정하도록 '오른쪽 차 1대, 2층 빨간집 2명 확인' 정보만 깔끔히 정리한다","axis":{"I":2,"S":1},"subtype":{"A":2},"radar":{"teamBrief":14,"anglePos":6}},{"text":"'앞에 1팀 약해 보이는데 뚫고 갈까?' 공격적인 선택지를 먼저 던져 판을 띄운다","axis":{"B":2,"C":1},"subtype":{"B":2},"radar":{"orderMacro":10,"entryBreak":10}},{"text":"차량 연료랑 타이어 상태부터 확인해 두고 '차 준비 완료, 핑만 찍어줘'라고 준비시킨다","axis":{"I":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":12,"clutchSurvive":8}}]},
-{"id":12,"situation":"오더 충돌과 교통정리","prompt":"5페이즈 난전 중 팀원 두 명이 서로 다른 방향을 외치며 보이스가 꼬이기 시작했다!","options":[{"text":"'잠깐 다 조용! 왼쪽 정리하고 오른쪽 보자' 단호하게 목소리 올려 교통정리한다","axis":{"B":2,"R":1},"subtype":{"A":1,"B":1},"radar":{"orderMacro":12,"teamBrief":10}},{"text":"흥분하지 않고 내가 보고 있는 팩트(적 인원, 기절 수)만 2초 안에 딱 잘라 말해 준다","axis":{"I":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":14,"clutchSurvive":6}},{"text":"말로 길게 싸울 시간에 내가 더 확신 드는 방향 1명을 먼저 눕혀서 흐름을 하나로 모은다","axis":{"A":1,"K":1,"B":1},"subtype":{"B":2},"radar":{"entryBreak":10,"reactionAim":10}},{"text":"일단 메인 오더 쪽 콜에 맞춰 즉시 몸을 움직여 팀이 반으로 쪼개지는 참사만 막는다","axis":{"I":2,"S":1},"subtype":{"A":2},"radar":{"teamBrief":12,"orderMacro":8}}]},
-{"id":13,"situation":"보급 상자 유혹","prompt":"3페이즈 서클 안쪽 150m 개활지에 빨간 보급 연기가 피어올랐다! 내 머릿속 첫 반응은?","options":[{"text":"보급은 못 참지! 연막 들고 차 꽂아서 3뚝이랑 보급총 먹고 교전 주도권 잡는다","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"entryBreak":10,"reactionAim":10}},{"text":"보급은 덫이다! 보급 먹으러 오는 적들 대가리만 안전한 고지대에서 따먹는다","axis":{"F":1,"S":1,"K":1},"subtype":{"B":1,"A":1},"radar":{"anglePos":14,"orderMacro":6}},{"text":"주변 능선에 적 차량 유무부터 5초 스캔하고 완전히 비었을 때만 깔끔히 털고 빠진다","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":10,"clutchSurvive":10}},{"text":"보급 신경 끄고 남들이 보급에 정신 팔린 사이 다음 서클 정중앙 빈 집을 날먹한다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":14,"anglePos":6}}]},
-{"id":14,"situation":"1대2 클러치 위기","prompt":"팀원이 전멸하고 나 혼자 1대2 상황! 적은 양쪽에서 나를 조여 오고 있다!","options":[{"text":"둘이 합류하기 전에 가까운 1명에게 과감히 먼저 튀어나가 1대1로 즉시 눕힌다","axis":{"A":1,"K":1},"subtype":{"B":2},"radar":{"reactionAim":12,"clutchSurvive":10}},{"text":"연막과 지형지물로 시야를 쪼개 한 번에 한 명만 보이는 완벽한 1대1 각을 설계한다","axis":{"S":1,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":14,"anglePos":8}},{"text":"발소리 페이크로 한쪽을 낚아 두고 반대편 빈 공간으로 깊게 돌아 뒤통수를 친다","axis":{"A":1,"F":1},"subtype":{"B":2},"radar":{"anglePos":10,"clutchSurvive":12}},{"text":"투척물 남은 걸 전부 계산해 좁은 길목에 화염병과 수류탄을 깔아 진입 각을 봉쇄한다","axis":{"S":1,"F":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"orderMacro":8}}]},
-{"id":15,"situation":"불리한 각 재피킹 유혹","prompt":"방금 저쪽 바위 적과 맞샷해서 내가 70% 피를 깎였고 상대 SR이 내 머리를 째고 있다!","options":[{"text":"에임 감 잡았다! 1초 만에 다른 각도로 기습 재피킹해서 역으로 헤드라인을 딴다","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"reactionAim":12,"entryBreak":8}},{"text":"불리한 각은 칼같이 손절! 회복 후 완전히 다른 방향이나 팀원 백업 각으로 바꾼다","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"clutchSurvive":12,"anglePos":10}},{"text":"팀원에게 '저 바위 SR 나 보고 있음' 콜해서 아군 포탑이 대신 머리 따게 낚시한다","axis":{"I":1,"S":1,"R":1},"subtype":{"A":2},"radar":{"teamBrief":12,"anglePos":8}},{"text":"연막이나 섬광탄으로 상대 SR 시야를 지우고 오히려 거리를 좁혀 근접전으로 바꾼다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":10,"clutchSurvive":10}}]},
-{"id":16,"situation":"최종 서클 심리전","prompt":"생존 3팀 남은 마지막 서클! 우리는 고지대, 아래 두 팀이 서로 대치 중이다!","options":[{"text":"양쪽 다 못 살아남게 지금부터 위에서 화력 퍼부어 킬과 데미지를 싹 쓸어 담는다","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"reactionAim":10,"entryBreak":10}},{"text":"절대 먼저 쏘지 않고 두 팀이 피 터지게 싸워 1팀 남는 순간 깔끔히 마무리한다","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":10}},{"text":"약한 쪽 팀이 너무 빨리 녹지 않게 견제샷만 살짝 주며 양쪽 물자를 다 말려 버린다","axis":{"B":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":14,"anglePos":8}},{"text":"킬로그로 양쪽 기절 숫자를 세면서 '지금 2명 눕음, 바로 내려가자' 결정타를 부른다","axis":{"B":1,"K":2},"subtype":{"B":2},"radar":{"orderMacro":10,"teamBrief":10}}]},
-{"id":17,"situation":"교전 중 위기 반응","prompt":"차 타고 이동 중 갑자기 30m 옆 숲에서 매복 총알이 쏟아져 타이어가 터졌다! 0.5초 내 본능은?","options":[{"text":"차를 엄폐물로 세우자마자 연막부터 바닥에 까는 게 손보다 먼저 나간다","axis":{"S":1,"R":1},"subtype":{"A":3},"radar":{"clutchSurvive":12,"anglePos":8}},{"text":"총구 화염 본 순간 차에서 뛰어내리며 바로 반격 샷부터 꽂아 적을 눕힌다","axis":{"A":1,"K":1},"subtype":{"B":3},"radar":{"reactionAim":14,"entryBreak":8}},{"text":"차량 각도를 돌려서 팀원 전원 하차 엄폐 공간을 만들고 적 방향을 먼저 외친다","axis":{"B":1,"R":1},"subtype":{"A":2},"radar":{"teamBrief":12,"orderMacro":8}},{"text":"속도 안 줄이고 오히려 적 숨은 숲으로 차를 들이받아 진영을 박살 내 버린다","axis":{"C":1,"K":1},"subtype":{"B":3},"radar":{"entryBreak":12,"clutchSurvive":8}}]},
-{"id":18,"situation":"오늘 막판 이상적인 엔딩","prompt":"오늘 마지막 판을 끝내고 배그를 껐을 때, 가장 짜릿하고 뿌듯한 기억은?","options":[{"text":"킬은 적어도 완벽한 서클 설계와 무실점 팀워크로 먹은 깔끔한 치킨!","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":10,"teamBrief":10}},{"text":"아쉽게 2등으로 끝나도 스쿼드 합 맞춰 20킬 트럭 몰며 교전 씹어 먹은 판!","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":10}},{"text":"팀원 다 죽은 1대3 막판 상황에서 기적의 클러치로 역전 치킨을 뽑아낸 판!","axis":{"A":1,"K":2},"subtype":{"B":2},"radar":{"clutchSurvive":14,"reactionAim":8}},{"text":"내 브리핑과 연막 커버 덕분에 팀원들이 '오늘 진짜 편했다'며 칭찬해 준 판!","axis":{"S":1,"I":1,"R":1},"subtype":{"A":2},"radar":{"teamBrief":14,"clutchSurvive":6}}]}
+{"id":1,"situation":"초반 드랍","prompt":"비행기 경로가 메인 대도시 위를 지날 때, 스쿼드 어디 내릴지 고르는 내 스타일은?","options":[{"text":"2팀쯤 같이 내리는 핫드랍 멸망전! 초반 교전부터 화끈하게 손 풀고 간다","axis":{"C":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":10}},{"text":"대도시 바로 옆 사이드 파밍으로 총만 챙기고 바로 껴먹기 각 본다","axis":{"C":1,"K":1},"subtype":{"B":2},"radar":{"anglePos":10,"orderMacro":8}},{"text":"차 젠 확실하고 겹치는 팀 없는 조용한 곳 내려서 풀파밍하고 자리부터 먹는다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":8}},{"text":"낙하산 몇 팀 떨어지는지 끝까지 세면서 팀원들한테 빈 구역 브리핑해 준다","axis":{"F":1,"I":1},"subtype":{"A":1},"radar":{"teamBrief":12,"anglePos":8}}]},
+{"id":2,"situation":"파밍 세팅","prompt":"초반 파밍 끝나고 가방이 꽉 찼다! 연막, 수류탄, 구상 중에 뭘 제일 넉넉하게 챙길까?","options":[{"text":"수류탄이랑 섬광탄 꽉꽉 채워서 근접 밀기랑 킬 각 확실하게 챙긴다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":6}},{"text":"연막 무조건 4개 이상! 인서클 길 깔고 팀원 살리는 세이브용으로 쟁여 둔다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":10,"clutchSurvive":10}},{"text":"팀원들 탄이랑 회복템 여유부터 체크해서 나눠 주고 바로 출발 핑 찍는다","axis":{"B":2,"F":1},"subtype":{"A":1},"radar":{"orderMacro":10,"teamBrief":10}},{"text":"DMR 탄이랑 배율부터 깔끔하게 맞춰서 중장거리 포탑 각 싸움 준비한다","axis":{"S":1,"K":1},"subtype":{"B":1,"A":1},"radar":{"anglePos":12,"reactionAim":8}}]},
+{"id":3,"situation":"차량 이동","prompt":"2페이즈 자기장이 반대편으로 확 튀었는데 우리 팀 차가 1대뿐이다! 어떡할까?","options":[{"text":"일단 달려서 길목에 걸리는 팀 하나 뚫거나 지나가는 차 털어서 들어간다","axis":{"C":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":10,"reactionAim":8}},{"text":"지금 바로 시동 걸고 서클 안쪽 빈 능선이나 집부터 선점해서 버틴다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"anglePos":8}},{"text":"4명 한 차는 터지면 끝이니 주변 차 젠 들러서 2대로 나눠 타자고 오더한다","axis":{"F":2,"B":1},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":8}},{"text":"조수석에서 주변 집이랑 능선 싹 훑으면서 적 있는지 실시간으로 브리핑한다","axis":{"I":2,"S":1},"subtype":{"A":1},"radar":{"teamBrief":12,"anglePos":8}}]},
+{"id":4,"situation":"외곽 vs 중앙","prompt":"3페이즈 외곽 돌고 있는데 바로 앞에서 두 팀이 한창 싸우고 있다! 내 선택은?","options":[{"text":"지금이 껴먹기 딱 좋은 각! 바로 붙어서 킬 챙기고 외곽 싹 정리한다","axis":{"C":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":8}},{"text":"어부지리 욕심 안 내고 그 틈에 차 타고 서클 중앙 꿀자리부터 먹으러 간다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"anglePos":8}},{"text":"안전한 능선에서 잠깐 DMR로 기절 킬만 훔쳐 먹고 바로 차 타서 턴 잡는다","axis":{"C":1,"K":1},"subtype":{"B":2},"radar":{"anglePos":12,"clutchSurvive":8}},{"text":"킬로그랑 생존 수 보면서 이긴 팀이 인서클해 들어올 길목 각만 미리 잠가 둔다","axis":{"F":1,"R":1},"subtype":{"A":2},"radar":{"orderMacro":10,"anglePos":10}}]},
+{"id":5,"situation":"회전각 돌파","prompt":"4페이즈 인서클해야 하는데 정면 길목이랑 다리가 다 막혀 있다! 어떻게 뚫을까?","options":[{"text":"제일 만만해 보이는 외곽 집 하나 찍고 4인 차 돌진으로 노빠꾸 밀기 들어간다","axis":{"C":2,"A":1},"subtype":{"B":2},"radar":{"entryBreak":12,"orderMacro":8}},{"text":"블루존 좀 맞더라도 상대 시야 비어 있는 먼 쪽으로 크게 회전각 돌린다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":8}},{"text":"연막 일렬로 쫙 깔아서 시야 다 가리고 팀원 전원 안전하게 건너가게 만든다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":10,"clutchSurvive":10}},{"text":"내가 스카우트 차 타고 앞 능선 비었는지 먼저 찍어 보고 팀원 바로 부른다","axis":{"A":2,"I":1},"subtype":{"B":2},"radar":{"anglePos":10,"teamBrief":10}}]},
+{"id":6,"situation":"집 밀기","prompt":"적 스쿼드가 자리 잡은 2층 집을 밀어야 하는 상황! 내가 자연스럽게 맡는 포지션은?","options":[{"text":"베릴 들고 1선 진입! 계단 먼저 뚫고 들어가서 초탄 기절 하나 따고 시작한다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":14,"reactionAim":8}},{"text":"밖에서 2층 창문 각 꽉 잠그고 수류탄 먼저 까면서 팀원 진입 길 열어 준다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"anglePos":12,"teamBrief":8}},{"text":"투척물 순서랑 들어가는 타이밍 구령 맞춰서 4명 동시에 꽂히게 오더한다","axis":{"B":2,"C":1},"subtype":{"A":1,"B":1},"radar":{"orderMacro":12,"teamBrief":8}},{"text":"집 뒤로 살살 붙어서 벽 너머 발소리 사플이랑 층수 정보를 계속 불러 준다","axis":{"I":2,"A":2},"subtype":{"B":2},"radar":{"teamBrief":10,"anglePos":10}}]},
+{"id":7,"situation":"팀원 기절","prompt":"중거리 싸움 도중 팀원 1명이 바위 뒤에서 기절했다! 상대도 1명 피가 반 넘게 빠진 상태라면?","options":[{"text":"상대도 개피다! 지금 바로 각 벌려 맞샷으로 1명 눕히고 턴 뒤집는다","axis":{"A":2,"C":1},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":10}},{"text":"묻지도 따지지도 않고 기절 팀원 앞에 연막 2개부터 깔아 살릴 각 만든다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"teamBrief":8}},{"text":"내가 화력 제압으로 상대 고개 못 들게 묶어 두고 다른 팀원한테 살리라고 한다","axis":{"S":1,"B":1,"K":1},"subtype":{"B":2},"radar":{"anglePos":10,"teamBrief":10}},{"text":"상대 1선 밀고 들어오는지 바로 체크해서 왼쪽 능선 1명 온다고 콜부터 날린다","axis":{"I":2,"S":1},"subtype":{"A":1},"radar":{"teamBrief":12,"anglePos":8}}]},
+{"id":8,"situation":"기절 후 진입","prompt":"우리 포탑이 70m 거리 적 1명을 눕혔는데 내 피가 딱 반피다! 바로 어떻게 움직일까?","options":[{"text":"구상 감을 시간 없다! 반피 그대로 앞으로 붙어서 수류탄 꽂고 못 살리게 민다","axis":{"A":2,"C":1},"subtype":{"B":2},"radar":{"entryBreak":14,"reactionAim":6}},{"text":"구상 6초만 안전하게 감고 풀피 채운 뒤 팀원들이랑 같이 정석 압박 간다","axis":{"S":1,"F":1,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"orderMacro":8}},{"text":"나는 뒤에서 확킬이랑 살리는 각만 끊어 주고 풀피 팀원 2명을 앞으로 보낸다","axis":{"S":2,"B":1},"subtype":{"A":1},"radar":{"anglePos":10,"orderMacro":10}},{"text":"내 앞 연막 하나 깔아서 시야 가리고 살리러 붙는 상대 사플부터 체크한다","axis":{"S":1,"I":1},"subtype":{"A":1},"radar":{"clutchSurvive":10,"anglePos":10}}]},
+{"id":9,"situation":"연막 설계","prompt":"5페이즈 개활지 건너야 하는데 위쪽 능선에서 적 스쿼드가 우리를 내려다보고 있다!","options":[{"text":"연막 아끼지 말고 3~4개 겹쳐 깔아서 안전한 이동 통로부터 깔끔하게 만든다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"teamBrief":8}},{"text":"상대 능선 바로 앞에 연막 던져 눈 가려 놓고 우리가 차 끌고 역으로 밀어 버린다","axis":{"C":1,"A":1,"B":1},"subtype":{"B":2},"radar":{"orderMacro":10,"entryBreak":10}},{"text":"연막 하나는 왼쪽에 페이크로 깔고 본대는 오른쪽 낮은 골짜기로 파고든다","axis":{"F":1,"B":1},"subtype":{"B":1,"A":1},"radar":{"orderMacro":12,"anglePos":8}},{"text":"내가 먼저 연막 끝에서 상대 시선 받아 주면서 팀원 건너올 타이밍을 불러 준다","axis":{"A":2,"B":1},"subtype":{"B":2},"radar":{"teamBrief":10,"clutchSurvive":10}}]},
+{"id":10,"situation":"사플 대처","prompt":"집 안에서 버티고 있는데 바깥 15m 근처에서 낯선 발소리가 스쳤다! 내 첫 반응은?","options":[{"text":"먼저 치는 게 장땡! 창문 뛰어내리거나 문 열고 예상 못 할 각으로 선빵 날린다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"reactionAim":12,"entryBreak":10}},{"text":"발소리 딱 죽이고 상대가 문 열고 들어오는 0.5초 프리파이어 각만 조용히 짼다","axis":{"S":2,"R":1},"subtype":{"A":2},"radar":{"anglePos":12,"clutchSurvive":8}},{"text":"바로 팀원한테 남쪽 담벼락 1명 사플, 계단 조심 콜하고 교차각 잡는다","axis":{"I":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":14,"anglePos":6}},{"text":"발소리 들린 쪽에 쿠킹 수류탄 먼저 굴려서 상대가 알아서 튀어나오게 만든다","axis":{"C":1,"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":10,"anglePos":10}}]},
+{"id":11,"situation":"보이스 침묵","prompt":"자기장 이동까지 얼마 안 남았는데 디코가 5초째 조용하다! 이때 나는?","options":[{"text":"다 차 타! 여기 핑 찍은 능선 먹으러 가자 하고 바로 동선 찍고 움직인다","axis":{"B":2,"F":1},"subtype":{"A":1,"B":1},"radar":{"orderMacro":14,"teamBrief":8}},{"text":"오더 편하게 오른쪽 차 1대, 빨간집 2층 2명 체크됐다고 정보만 깔끔히 정리한다","axis":{"I":2,"S":1},"subtype":{"A":2},"radar":{"teamBrief":14,"anglePos":6}},{"text":"앞에 한 팀 약해 보이는데 뚫고 들어갈까? 하고 교전 각부터 먼저 던져 본다","axis":{"B":2,"C":1},"subtype":{"B":2},"radar":{"orderMacro":10,"entryBreak":10}},{"text":"차 연료랑 바퀴 상태 미리 봐 두고 차 준비 완료, 핑만 찍어 줘 하고 대기한다","axis":{"I":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":12,"clutchSurvive":8}}]},
+{"id":12,"situation":"오더 충돌","prompt":"5페이즈 난전 중에 팀원 둘이 서로 다른 방향을 외치면서 디코가 정신없어졌다!","options":[{"text":"잠깐 다 조용! 왼쪽 먼저 정리하고 오른쪽 보자 하고 바로 교통정리 들어간다","axis":{"B":2,"R":1},"subtype":{"A":1,"B":1},"radar":{"orderMacro":12,"teamBrief":10}},{"text":"말 안 겹치게 내가 보는 팩트(몇 명, 기절 수)만 2초 안에 딱 잘라서 말해 준다","axis":{"I":2,"R":1},"subtype":{"A":2},"radar":{"teamBrief":14,"clutchSurvive":6}},{"text":"말로 끌 시간에 내가 확신 드는 쪽 1명 먼저 눕혀서 팀 흐름을 하나로 묶는다","axis":{"A":1,"K":1,"B":1},"subtype":{"B":2},"radar":{"entryBreak":10,"reactionAim":10}},{"text":"일단 메인 오더 콜에 바로 몸 맞춰서 팀이 두 갈래로 찢어지는 것만 막는다","axis":{"I":2,"S":1},"subtype":{"A":2},"radar":{"teamBrief":12,"orderMacro":8}}]},
+{"id":13,"situation":"보급 유혹","prompt":"3페이즈 서클 안쪽 150m 개활지에 빨간 보급 연기가 올라왔다! 딱 든 생각은?","options":[{"text":"보급은 못 참지! 연막 들고 차 꽂아서 3뚝이랑 보급총 챙기고 교전 주도권 잡는다","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"entryBreak":10,"reactionAim":10}},{"text":"보급은 미끼지! 먹으러 오는 애들 뚝배기만 안전한 고지대에서 따먹는다","axis":{"F":1,"S":1,"K":1},"subtype":{"B":1,"A":1},"radar":{"anglePos":14,"orderMacro":6}},{"text":"주변 능선 차 있는지 5초만 스캔하고 진짜 비었을 때만 깔끔하게 털고 빠진다","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":10,"clutchSurvive":10}},{"text":"보급 신경 끄고 남들 거기 정신 팔린 사이 다음 서클 정중앙 빈 집 날먹한다","axis":{"F":2,"R":1},"subtype":{"A":2},"radar":{"orderMacro":14,"anglePos":6}}]},
+{"id":14,"situation":"1대2 클러치","prompt":"팀원 다 죽고 나 혼자 1대2 상황! 상대 둘이 양쪽에서 나를 조여 오고 있다!","options":[{"text":"둘이 각 맞추기 전에 가까운 1명한테 먼저 튀어나가 1대1 샷발로 바로 눕힌다","axis":{"A":1,"K":1},"subtype":{"B":2},"radar":{"reactionAim":12,"clutchSurvive":10}},{"text":"연막이랑 지형으로 시야 쪼개서 한 번에 한 명만 보이는 1대1 각을 만든다","axis":{"S":1,"R":1},"subtype":{"A":2},"radar":{"clutchSurvive":14,"anglePos":8}},{"text":"발소리 페이크로 한쪽 낚아 두고 반대편 빈 공간으로 깊게 돌아 뒤통수 친다","axis":{"A":1,"F":1},"subtype":{"B":2},"radar":{"anglePos":10,"clutchSurvive":12}},{"text":"남은 수류탄이랑 화염병 계산해서 좁은 길목 막아 두고 진입 각부터 봉쇄한다","axis":{"S":1,"F":1},"subtype":{"A":2},"radar":{"clutchSurvive":12,"orderMacro":8}}]},
+{"id":15,"situation":"재피킹 유혹","prompt":"방금 저쪽 바위 적과 맞샷해서 내 피가 30% 남았고 상대 볼트액션이 내 머리 째고 있다!","options":[{"text":"에임 감 왔다! 바로 다른 각으로 기습 재피킹해서 역으로 뚝배기 딴다","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"reactionAim":12,"entryBreak":8}},{"text":"불리한 각은 칼손절! 회복하고 아예 다른 방향이나 팀원 백업 각으로 바꾼다","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"clutchSurvive":12,"anglePos":10}},{"text":"저 바위 SR 나 째고 있음 콜해서 우리 포탑이 대신 머리 따게 낚시 각 준다","axis":{"I":1,"S":1,"R":1},"subtype":{"A":2},"radar":{"teamBrief":12,"anglePos":8}},{"text":"연막이나 섬광탄으로 시야 지우고 오히려 거리 좁혀서 근접전으로 끌고 간다","axis":{"A":2,"K":1},"subtype":{"B":2},"radar":{"entryBreak":10,"clutchSurvive":10}}]},
+{"id":16,"situation":"마지막 서클 심리","prompt":"생존 3팀 남은 마지막 서클! 우리는 고지대 먹었고 아래 두 팀이 대치 중이다!","options":[{"text":"양쪽 다 못 살아남게 지금부터 위에서 쏴 제껴서 킬이랑 딜 싹 쓸어 담는다","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"reactionAim":10,"entryBreak":10}},{"text":"절대 먼저 안 쏘고 둘이 싸워서 1팀 남는 순간 깔끔하게 어부지리 치킨 먹는다","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":12,"clutchSurvive":10}},{"text":"약한 쪽이 너무 빨리 안 녹게 견제샷만 살짝 주면서 양쪽 회복템 다 말려 버린다","axis":{"B":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":14,"anglePos":8}},{"text":"킬로그 기절 수 세다가 지금 2명 눕음, 바로 밀자 하고 끝내는 타이밍 부른다","axis":{"B":1,"K":2},"subtype":{"B":2},"radar":{"orderMacro":10,"teamBrief":10}}]},
+{"id":17,"situation":"매복 당했을 때","prompt":"차 타고 가다 30m 옆 숲에서 갑자기 매복 총알 날아와 바퀴가 터졌다! 0.5초 내 본능은?","options":[{"text":"차 세우자마자 엄폐물 뒤에 연막 까는 게 생각보다 손이 먼저 나간다","axis":{"S":1,"R":1},"subtype":{"A":3},"radar":{"clutchSurvive":12,"anglePos":8}},{"text":"총구 화염 본 순간 차에서 내리면서 바로 반격 샷부터 꽂아 적을 눕힌다","axis":{"A":1,"K":1},"subtype":{"B":3},"radar":{"reactionAim":14,"entryBreak":8}},{"text":"차 각도 돌려서 팀원 내릴 엄폐 공간 만들고 적 방향부터 크게 외친다","axis":{"B":1,"R":1},"subtype":{"A":2},"radar":{"teamBrief":12,"orderMacro":8}},{"text":"속도 안 줄이고 아예 적 숨은 숲으로 차 들이받아서 진영을 박살 낸다","axis":{"C":1,"K":1},"subtype":{"B":3},"radar":{"entryBreak":12,"clutchSurvive":8}}]},
+{"id":18,"situation":"오늘 막판 엔딩","prompt":"오늘 마지막 판 끝내고 배그 끌 때, 제일 기분 좋고 기억에 남는 판은?","options":[{"text":"킬은 적어도 완벽한 자리 먹기랑 깔끔한 팀합으로 먹은 무실점 치킨 판!","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":10,"teamBrief":10}},{"text":"2등으로 아쉽게 끝나도 스쿼드 합 맞춰서 20킬 트럭 몰며 교전 씹어 먹은 판!","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":10}},{"text":"팀원 다 죽은 1대3 막판에서 미친 클러치로 역전 치킨 뽑아 낸 판!","axis":{"A":1,"K":2},"subtype":{"B":2},"radar":{"clutchSurvive":14,"reactionAim":8}},{"text":"내 브리핑이랑 연막 세이브 덕분에 팀원들이 오늘 진짜 편했다 해 준 판!","axis":{"S":1,"I":1,"R":1},"subtype":{"A":2},"radar":{"teamBrief":14,"clutchSurvive":6}}]}
 ],
 "types":{
-"CABR":{"code":"CABR","koreanAxes":"교전 주도 / 1선 돌파 / 메인 오더 / 치킨 지향","title":"치킨 설계 야전사령관","summary":"직접 1선에서 각을 뚫어 킬을 만들어 내면서도 스쿼드 전체를 끝까지 치킨으로 이끄는 완성형 리더입니다. 말로만 지시하지 않고 본인이 제일 위험한 자리를 먼저 열어 주기 때문에 팀원들의 신뢰가 가장 높습니다. 교전 타이밍과 승부처 감각이 뛰어나 어떤 스쿼드에 가도 중심축이 됩니다.","subtypeA":"침착 계산형 야전사령관! 들어가야 할 각과 뺄 각을 1초 만에 계산하고 움직여 팀 전체 생존율이 압도적으로 높습니다.","subtypeB":"직감 폭발형 야전사령관! 빈틈이 보이면 망설임 없이 선봉으로 꽂아 들어가 한 번의 교전으로 경기 흐름을 통째로 가져옵니다.","muriTip":"피지컬이랑 오더 다 좋은데 가끔 혼자 너무 깊게 들어갈 때만 팀원 거리 한 번 체크하면 바로 상위 1% 갑니다!","bestMatch":"FSIR","pro":{"name":"Pio (피오, 차승훈)","teamHistory":"전 Gen.G (PGC 2019 우승 및 다수 국제대회 수상)","playstyle":"한국 배그를 대표하는 공격형 IGL 겸 1선 에이스입니다. PWS와 PGC 무대에서 직접 1선 스카우트와 돌파를 맡아 변수를 만들면서도 팀 전체의 운영과 치킨 설계를 동시에 진두지휘한 플레이로 유명합니다.","whyMatch":"직접 총 들고 앞장서 뚫으면서도 끝까지 치킨이라는 최종 목표를 놓치지 않는 야전사령관 성향이 피오 선수와 가장 닮아 있습니다."}},
-"CABK":{"code":"CABK","koreanAxes":"교전 주도 / 1선 돌파 / 메인 오더 / 교전 쾌감","title":"무자비한 외곽 돌파 사령관","summary":"총소리가 들리면 피하기보다 스쿼드 통째로 밀고 들어가 외곽을 싹 정리해 버리는 공격형 대장입니다. 수비적으로 숨어 있다 죽는 걸 제일 싫어하며, 주도권을 쥐고 상대를 압박할 때 최고의 에임과 판단력이 나옵니다. 팀의 텐션과 화력을 단숨에 끌어올리는 엔진 역할을 합니다.","subtypeA":"침착 계산형 돌파 사령관! 거칠어 보이지만 실제로는 투척물과 진입 각도를 꼼꼼히 맞춘 뒤 외곽을 지워 나갑니다.","subtypeB":"직감 폭발형 돌파 사령관! 교전 냄새를 맡으면 즉각 돌격 콜을 때려 상대가 정비할 틈도 없이 트럭을 몰아 버립니다.","muriTip":"화력과 추진력은 최상급! 4페이즈 이후엔 킬 욕심 딱 한 번만 눌러 주고 자리 굳히면 치킨이 쏟아집니다","bestMatch":"CSIR","pro":{"name":"Jeemzz (짐즈, Jim Gunnar Eliassen)","teamHistory":"전 Team Liquid 및 FaZe Clan (유럽 국제대회 다수 입상)","playstyle":"유럽 특유의 강력한 외곽 교전 돌파 스타일을 상징하는 베테랑 엔트리 겸 오더입니다. 대담한 1선 라인전과 거침없는 교전 개시 콜로 수많은 국제 대회에서 스쿼드의 화력 선봉을 이끌었습니다.","whyMatch":"피하지 않고 정면 돌파로 외곽을 뚫어내며 팀 전체의 공격 템포를 끌어올리는 스타일이 짐즈 선수와 꼭 닮았습니다."}},
-"CAIR":{"code":"CAIR","koreanAxes":"교전 주도 / 1선 돌파 / 정밀 브리핑 / 치킨 지향","title":"침착한 1선 해결사","summary":"불필요한 말은 줄이고 필요한 팩트만 짚어 주면서, 결정적 교전마다 1선에서 킬을 따내 팀에 치킨을 안기는 에이스입니다. 오더의 의도를 빠르게 이해해 실행력으로 증명하기 때문에 어느 팀에 들어가도 가장 환영받습니다. 공격적인 교전 능력과 승리 중심의 냉철함을 동시에 갖췄습니다.","subtypeA":"침착 계산형 1선 해결사! 무리한 1대 다수보다 확실한 1대1 교환비와 생존 각을 지키며 안정적으로 킬을 쌓습니다.","subtypeB":"직감 폭발형 1선 해결사! 승부처에서 과감한 각 벌리기와 클러치 샷으로 패색 짙던 판을 단숨에 뒤집어 놓습니다.","muriTip":"가장 팀운이 좋을 육각형 에이스! 1선 진입 직전에 상대 저격수 위치만 1초 더 체크하면 무결점입니다","bestMatch":"FSBR","pro":{"name":"seoul (서울, 조기열)","teamHistory":"PGC 2023 우승 MVP 및 PNC 2023 우승 MVP","playstyle":"세계 무대에서 입증된 올라운드 메인 프래거입니다. 군더더기 없는 정확한 상황 판단과 1선 돌파력, 그리고 결정적 순간 팀을 우승으로 끌어올리는 경이로운 클러치 능력으로 정평이 나 있습니다.","whyMatch":"화려한 말보다 확실한 1선 교전 해결력과 냉철한 승리 지향 플레이로 팀의 에이스가 되는 모습이 서울 선수와 닮았습니다."}},
-"CAIK":{"code":"CAIK","koreanAxes":"교전 주도 / 1선 돌파 / 정밀 브리핑 / 교전 쾌감","title":"본능형 슈퍼 캐리 프래거","summary":"복잡한 눈치 싸움보다 내 에임과 반응속도를 믿고 1선에서 상대를 찍어 누르는 순수 교전광입니다. 총알이 빗발치는 난전일수록 집중력이 극대화되며, 한 번 손이 풀리면 혼자 스쿼드 하나를 갈아 버리는 파괴력을 보여줍니다. 배그의 진짜 재미는 시원한 킬로그에 있다고 믿는 타입입니다.","subtypeA":"침착 계산형 슈퍼 프래거! 교전을 즐기되 엄폐물과 헤드라인 각도를 차갑게 유지하며 압도적인 딜량을 뽑아냅니다.","subtypeB":"직감 폭발형 슈퍼 프래거! 0.1초 반사신경과 과감한 무빙으로 상대 예상을 완전히 깨부수는 화력 괴물입니다.","muriTip":"교전 센스는 타고났어요! 불리한 각에서 한 번 더 쏘고 싶은 욕심만 끊어 주면 평균딜이 미친 듯이 뜁니다","bestMatch":"CSBK","pro":{"name":"Aixleft (에이엑스레프트, Zuo Zixuan)","teamHistory":"PeRo (Petrichor Road, PCL 우승 및 글로벌 최상위 프래거)","playstyle":"세계 최정상급 순수 에임과 폭발적인 화력 캐리력으로 유명한 슈퍼 프래거입니다. 어떤 불리한 지형에서도 압도적인 개인 교전력으로 킬을 쓸어 담으며 팀의 전투력을 극대화합니다.","whyMatch":"순수 교전 쾌감과 1선 폭발력으로 판을 지배하려는 야수 같은 프래거 본능이 에이엑스레프트 선수와 닮아 있습니다."}},
-"CSBR":{"code":"CSBR","koreanAxes":"교전 주도 / 포탑 백업 / 메인 오더 / 치킨 지향","title":"백전노장 세이브 지휘관","summary":"한 발짝 뒤에서 전체 전장을 넓게 읽으며, 정확한 백업 사격과 투척물로 팀원을 살려내고 치킨까지 설계하는 베테랑 지휘관입니다. 무리하게 앞으로 튀어나가기보다 교전 구도를 유리하게 비틀고 팀원이 마음껏 싸울 판을 깔아 주는 데 천부적입니다. 후반 난전일수록 진가가 드러납니다.","subtypeA":"침착 계산형 세이브 지휘관! 아군 체력과 적 위치, 연막 개수까지 머릿속으로 계산하며 완벽한 세이브 각을 짭니다.","subtypeB":"직감 폭발형 세이브 지휘관! 위기의 순간 과감한 역습 오더와 정확한 수류탄 한 방으로 전세를 단숨에 뒤집습니다.","muriTip":"운영 밸런스가 정말 좋아요! 유리한 점서클에서 상대 물자를 말리는 타이밍만 더 날카롭게 쓰면 끝판왕입니다","bestMatch":"CAIR","pro":{"name":"Loki (로키, 박정영)","teamHistory":"최다 국제대회 우승 베테랑 (PGI, PGC, PNC 다수 우승)","playstyle":"전장을 읽는 깊은 시야와 세컨드 오더 능력, 그리고 절체절명의 순간 팀을 구해내는 세이브 플레이의 장인입니다. 화려한 스포트라이트 뒤에서 팀의 승률을 가장 크게 끌어올리는 베테랑 서포터입니다.","whyMatch":"교전 흐름을 읽고 백업과 오더로 팀을 끝까지 치킨으로 데려가는 노련함이 로키 선수와 가장 닮았습니다."}},
-"CSBK":{"code":"CSBK","koreanAxes":"교전 주도 / 포탑 백업 / 메인 오더 / 교전 쾌감","title":"화력 장악 포탑 사령관","summary":"강력한 중장거리 DMR과 AR 화력으로 전장의 시선을 묶어 두고, 적 피를 깎은 뒤 팀원 돌격 콜을 때리는 화력형 지휘관입니다. 내가 각을 잠그고 있으면 적이 고개를 못 든다는 자신감이 있으며, 시원한 장거리 킬과 팀 합 돌파를 동시에 즐깁니다. 전장의 화력 주도권을 절대 내주지 않습니다.","subtypeA":"침착 계산형 포탑 사령관! 냉철한 거리 조절과 정확한 리드샷으로 상대를 말려 죽인 뒤 확실한 타이밍에 진입을 부릅니다.","subtypeB":"직감 폭발형 포탑 사령관! 적 한 명만 피 깎아도 즉각 공격 템포를 끌어올려 화력으로 상대 진영을 짓눌러 버립니다.","muriTip":"중장거리 화력이 든든한 타입! 팀원 진입 직전에 낚시 각만 미리 콜해 주면 스쿼드 화력이 두 배로 터집니다","bestMatch":"CAIK","pro":{"name":"Inonix (이노닉스, 나희주)","teamHistory":"PGC 2023 우승 및 PNC 우승 (전 Gen.G, 다나와 등)","playstyle":"냉철한 DMR과 AR 장거리 화력, 그리고 넓은 시야로 상대의 이동 각을 원천 봉쇄하는 데 특화된 선수입니다. 국제대회 해설에서 매번 극찬받는 정밀한 각 장악력과 흔들리지 않는 중장거리 샷이 상징입니다.","whyMatch":"차가운 중장거리 화력으로 판의 주도권을 쥐고 팀의 교전을 이끄는 포탑 성향이 이노닉스 선수와 닮아 있습니다."}},
-"CSIR":{"code":"CSIR","koreanAxes":"교전 주도 / 포탑 백업 / 정밀 브리핑 / 치킨 지향","title":"철벽 트레이드 백업러","summary":"화려한 독단 플레이보다 팀원 바로 뒤에서 완벽한 트레이드 킬과 정확한 팩트 브리핑으로 스쿼드 완성도를 책임지는 숨은 MVP입니다. 팀원이 쓰러져도 내가 반드시 상대를 같이 눕혀 교환비를 맞춰 내며, 연막과 커버 타이밍이 칼같아 함께 뛰면 승률이 눈에 띄게 오릅니다.","subtypeA":"침착 계산형 트레이드 백업러! 절대 고립되지 않는 거리를 유지하며 빈틈없는 커버 사격으로 팀의 실수를 지워 줍니다.","subtypeB":"직감 폭발형 트레이드 백업러! 팀원이 교전을 열자마자 번개처럼 각을 맞춰 순식간에 2대1 킬 교환을 만들어 냅니다.","muriTip":"모든 스쿼드가 모셔 가고 싶어 하는 보석 같은 유형! 가끔은 내가 먼저 과감하게 킬각 여는 연습도 해보세요","bestMatch":"CABK","pro":{"name":"Kickstart (킥스타트, Matt Smith)","teamHistory":"Team Falcons (북미 정상급 팀플레이 프래거)","playstyle":"팀 합을 최우선으로 두는 묵직한 트레이드 킬 장인입니다. 군더더기 없는 포지셔닝과 아군 교전 직후 즉각 따라붙는 커버 화력으로 스쿼드의 교전 안정성을 극한까지 끌어올립니다.","whyMatch":"개인 욕심보다 팀 합과 정확한 트레이드, 빈틈없는 백업으로 치킨을 만드는 성향이 킥스타트 선수와 똑 닮았습니다."}},
-"CSIK":{"code":"CSIK","koreanAxes":"교전 주도 / 포탑 백업 / 정밀 브리핑 / 교전 쾌감","title":"냉혈 저격 화력 서포터","summary":"엄폐물을 끼고 차갑고 정교한 에임으로 중장거리에서 끝없이 기절을 띄우는 킬 수확형 서포터입니다. 불필요하게 몸을 노출하지 않으면서도 교전이 열리면 누구보다 높은 데미지와 킬을 뽑아냅니다. 차분한 생존력 뒤에 무서운 화력을 숨기고 있는 타입입니다.","subtypeA":"침착 계산형 냉혈 서포터! 완벽한 엄폐와 거리 유지를 바탕으로 상대에게 단 한 발의 빈틈도 주지 않고 킬을 쌓습니다.","subtypeB":"직감 폭발형 냉혈 서포터! 상대가 0.3초만 고개를 내밀어도 즉각 헤드라인을 꽂아 교전 구도를 산산조각 냅니다.","muriTip":"중거리 샷이 강력한 무기! 기절 띄운 뒤 팀원과 노힐 폭 진입 타이밍만 맞추면 킬 수가 훨씬 빠르게 늡니다","bestMatch":"FABK","pro":{"name":"Ubah (우바, Ivan Kapustin)","teamHistory":"전 FaZe Clan 및 NAVI (유럽 최정상급 라이플러 레전드)","playstyle":"얼음장처럼 차가운 에임과 뛰어난 엄폐 생존력을 겸비한 전설적인 중장거리 라이플러입니다. 불리한 상황에서도 조급해하지 않고 정밀한 샷으로 킬을 쓸어 담으며 수많은 명장면을 남겼습니다.","whyMatch":"엄폐를 활용한 냉철한 생존력과 치명적인 중장거리 킬 결정력이 우바 선수의 플레이와 가장 닮았습니다."}},
-"FABR":{"code":"FABR","koreanAxes":"서클 선점 / 1선 돌파 / 메인 오더 / 치킨 지향","title":"서클 선점 돌파 오더","summary":"다음 자기장의 핵심 거점을 남들보다 한 박자 빠르게 읽어내고, 필요하면 본인이 1선으로 꽂아 들어가 그 자리를 빼앗아 오는 완성형 오더입니다. 무작정 싸우지 않고 '이겨야 할 자리'를 정확히 골라 치기 때문에 대회 메타에 가장 가까운 플레이를 보여줍니다.","subtypeA":"침착 계산형 선점 오더! 차량 보존과 진입 타이밍을 초 단위로 설계해 손실 없이 핵심 요충지를 장악합니다.","subtypeB":"직감 폭발형 선점 오더! 비어 있는 꿀자리가 보이면 즉각 과감한 차량 돌파를 결단해 경쟁 팀의 허를 찌릅니다.","muriTip":"대회 정석에 제일 가까운 유형! 인원 역산과 차량 보존 습관만 더 얹으면 스쿼드 치킨율이 확 올라갑니다","bestMatch":"FSIR","pro":{"name":"hwinn (흐윈, Hunter Winn)","teamHistory":"Team Falcons (전 Soniqs, PGC 우승 메인 IGL)","playstyle":"정밀한 서클 설계와 빠르고 결단력 있는 교전 템포 조절로 유명한 최정상급 메인 IGL입니다. 요충지 선점 타이밍을 기가 막히게 잡으면서도 필요할 때는 직접 1선 돌파까지 해내는 리더십이 강점입니다.","whyMatch":"서클을 먼저 읽고 필요한 순간 과감한 돌파로 자리를 뺏어 치킨을 설계하는 스타일이 흐윈 선수와 닮아 있습니다."}},
-"FABK":{"code":"FABK","koreanAxes":"서클 선점 / 1선 돌파 / 메인 오더 / 교전 쾌감","title":"요충지 역습 돌파 대장","summary":"좋은 자리를 먼저 선점한 뒤 근중거리에서 폭발적인 돌파력으로 주변 적들을 단숨에 쓸어 버리는 스마트 전투광입니다. 수동적으로 버티기만 하는 걸 싫어해, 타이밍이 잡히는 순간 전광석화처럼 들이쳐 상대 스쿼드를 순식간에 녹여 버립니다.","subtypeA":"침착 계산형 역습 대장! 상대가 진입 동선을 낭비하게 기다렸다가 투척물과 함께 빈틈을 정확히 찔러 들어갑니다.","subtypeB":"직감 폭발형 역습 대장! 교전 각이 열리는 순간 누구보다 빠른 템포로 근중거리 돌파를 감행해 전장을 휩씁니다.","muriTip":"자리 감각과 돌파 화력이 둘 다 좋아요! 거점전 진입 직전 투척물 분배만 신경 쓰면 패배 없는 스쿼드가 됩니다","bestMatch":"CSIK","pro":{"name":"Salute (살루트, 우제현)","teamHistory":"DN 프릭스 (전 다나와, PGC 2023 우승 메인 프래거)","playstyle":"PWS와 PGC에서 입증된 폭발적 근중거리 돌파의 대명사입니다. 팀이 잡아 둔 타이밍과 공간을 바탕으로 순식간에 1선 교전을 터뜨리며 상대 진영을 붕괴시키는 화력이 압도적입니다.","whyMatch":"유리한 타이밍을 포착하자마자 근중거리 돌파력으로 판을 쓸어 버리는 시원한 스타일이 살루트 선수와 닮았습니다."}},
-"FAIR":{"code":"FAIR","koreanAxes":"서클 선점 / 1선 돌파 / 정밀 브리핑 / 치킨 지향","title":"고기동 정찰 엔트리","summary":"누구보다 빠르게 앞쪽 지형과 빈 자리를 정찰해 팀에게 안전한 길을 열어 주고, 마주친 1대1 교전까지 깔끔히 이겨 주는 기동형 행동대장입니다. 쓸데없는 싸움을 피하면서도 팀이 꼭 먹어야 할 거점은 몸으로 뚫어내며 정확한 현장 정보를 실시간으로 배달합니다.","subtypeA":"침착 계산형 정찰 엔트리! 차량을 살려 둔 채 안전한 시야각만 확인하고 빠져나와 팀 전체의 사고사를 막아 줍니다.","subtypeB":"직감 폭발형 정찰 엔트리! 정찰 중 고립된 적을 발견하면 번개 같은 1대1 샷으로 먼저 눕히고 팀을 불러들입니다.","muriTip":"군더더기 없는 실전파! 이동 중 하차 엄폐 각도와 팀원 합류 거리만 유지하면 티어가 수직 상승합니다","bestMatch":"FSBR","pro":{"name":"Heaven (헤븐, 김태성)","teamHistory":"DN 프릭스 (국내외 최상위 기동 스카우트 엔트리)","playstyle":"빠른 기동력을 앞세운 스카우트 정찰과 날카로운 1대1 돌파 능력이 강점입니다. 팀보다 한 발 앞서 빈 공간과 적 정보를 확보해 오더의 선택지를 넓혀 주고 근접전도 깔끔하게 해결합니다.","whyMatch":"팀의 눈이 되어 먼저 자리를 개척하고 마주친 1선 교전까지 책임지는 기동형 스타일이 헤븐 선수와 똑 닮았습니다."}},
-"FAIK":{"code":"FAIK","koreanAxes":"서클 선점 / 1선 돌파 / 정밀 브리핑 / 교전 쾌감","title":"변칙 무빙 클러치 닌자","summary":"남들이 전혀 예상 못 하는 빈 공간으로 스며들어 옆구리를 터뜨리고, 1대 다수 위기에서도 화려한 무빙과 센스로 역전각을 만들어 내는 변수 메이커입니다. 정석에 얽매이지 않는 창의적인 포지셔닝과 짜릿한 교전 센스로 경기의 하이라이트 장면을 도맡아 만듭니다.","subtypeA":"침착 계산형 클러치 닌자! 적의 시선 사각지대를 치밀하게 계산해 조용히 파고든 뒤 완벽한 기습 킬을 만들어 냅니다.","subtypeB":"직감 폭발형 클러치 닌자! 상식을 깨는 변칙 무빙과 과감한 1대 다수 클러치로 관전하는 팀원들 입을 벌어지게 만듭니다.","muriTip":"변수 창출 능력은 최상급! 팀원 커버가 닿는 최대 거리만 머리에 두고 움직이면 고립사 없이 캐리할 수 있어요","bestMatch":"FSBK","pro":{"name":"TGLTN (티글튼, James Giezen)","teamHistory":"Team Falcons (전 Soniqs, PGC 우승 글로벌 슈퍼스타)","playstyle":"상식을 뛰어넘는 변칙 무빙, 차량과 지형을 활용한 창의적 침투, 그리고 불가능해 보이는 1대 다수 클러치를 성공시키는 세계 최고 인기 슈퍼스타 프래거입니다.","whyMatch":"예측 불가능한 각 침투와 짜릿한 클러치로 판을 뒤집는 천재형 플레이 성향이 티글튼 선수와 가장 닮아 있습니다."}},
-"FSBR":{"code":"FSBR","koreanAxes":"서클 선점 / 포탑 백업 / 메인 오더 / 치킨 지향","title":"매크로 서클 총사령관","summary":"1페이즈부터 최종 서클까지 차량 동선, 물자, 타 팀 위치, 지형 높낮이를 체스판처럼 읽어내는 두뇌파 IGL입니다. 운에 맡기는 싸움을 철저히 배제하고, 싸우기 전에 이미 이겨 놓은 자리를 선점해 안정적으로 치킨을 수확하는 정통 운영의 정점입니다.","subtypeA":"침착 계산형 총사령관! 모든 변수를 차분히 정리해 최악의 서클에서도 팀을 상위권으로 살려내는 완벽주의 오더입니다.","subtypeB":"직감 폭발형 총사령관! 남들이 머뭇거리는 순간 빈 중앙을 꿰뚫어 보고 과감한 승부수 동선으로 판을 지배합니다.","muriTip":"이미 완성도 높은 뇌지컬! 오더를 3초 브리핑으로 더 짧게 압축하면 팀원 움직임이 훨씬 기민해집니다","bestMatch":"CAIR","pro":{"name":"BatulinS (바툴린스, Aleksandr Batulin)","teamHistory":"Twisted Minds (유럽 최강 매크로 운영 사령탑 IGL)","playstyle":"수년간 국제대회 최상위권을 지켜온 유럽 최고의 매크로 IGL입니다. 치밀한 서클 예측과 기복 없는 동선 설계, 그리고 후반부 완벽한 정보 통제로 경기 전체를 지배합니다.","whyMatch":"감정적 교전보다 한 수 앞을 내다보는 정교한 서클 운영으로 치킨을 설계하는 스타일이 바툴린스 선수와 닮았습니다."}},
-"FSBK":{"code":"FSBK","koreanAxes":"서클 선점 / 포탑 백업 / 메인 오더 / 교전 쾌감","title":"전략적 요새 설계자","summary":"최고의 고지대와 요새 같은 자리를 먼저 차지한 뒤, 진입해 들어오는 적 스쿼드들을 체계적인 포탑 화력으로 전부 녹여 버리는 지략가입니다. 판을 정교하게 짜면서도 교전이 시작되면 화끈하게 킬 포인트를 쓸어 담는 실속형 리더입니다.","subtypeA":"침착 계산형 요새 설계자! 방어선과 백업 각도를 빈틈없이 배치해 들어오는 적을 손실 0으로 막아 냅니다.","subtypeB":"직감 폭발형 요새 설계자! 고지대 시야를 바탕으로 주변 교전에 적극 개입해 킬과 자리를 동시에 챙겨 옵니다.","muriTip":"고지대 정보전 이해도가 높아요! 밀리는 서클에서 차량 돌파 결단만 5초 더 빠르게 내리면 완벽해집니다","bestMatch":"FAIK","pro":{"name":"Gyumin (규민, 심규민)","teamHistory":"DN 프릭스 (전 광동 프릭스, PWS 우승 핵심 오더 및 서포터)","playstyle":"치밀한 판 짜기와 안정적인 백업 오더로 팀의 뼈대를 잡아 주는 전략가입니다. 유리한 구도를 먼저 만든 뒤 팀원들의 화력이 최대한 터질 수 있도록 각과 타이밍을 설계하는 능력이 뛰어납니다.","whyMatch":"안정적인 자리 설계 위에 날카로운 화력 백업을 얹어 판을 주도하는 스타일이 규민 선수와 가장 닮아 있습니다."}},
-"FSIR":{"code":"FSIR","koreanAxes":"서클 선점 / 포탑 백업 / 정밀 브리핑 / 치킨 지향","title":"치킨 수호 완벽 깐부","summary":"흔들리지 않는 멘탈, 아낌없는 연막과 회복 지원, 그리고 군더더기 없는 정확한 브리핑으로 팀의 바닥을 단단히 받쳐 주는 수호신입니다. 무리한 욕심을 부리지 않고 끝까지 살아남아 결정적 순간 팀을 살려내기 때문에, 한 번 같이 뛰어 본 사람들은 무조건 다시 찾는 최고의 깐부입니다.","subtypeA":"침착 계산형 완벽 깐부! 난전 속에서도 가장 차분하게 팀원 멘탈을 잡고 끝까지 생존해 기적의 순위를 방어합니다.","subtypeB":"직감 폭발형 완벽 깐부! 평소엔 든든히 뒤를 받치다가 팀이 위기에 몰리면 놀라운 집중력으로 결정적 킬을 뽑아냅니다.","muriTip":"팀에 한 명 있으면 승률이 달라지는 보석! 교전 시 나도 1인분 딜을 꽂는 타이밍만 조금 더 챙기면 완벽합니다","bestMatch":"CABR","pro":{"name":"Esther (에스더, 고정완)","teamHistory":"전 Gen.G (PGC 2019 우승, 대한민국 대표 정통 서포터)","playstyle":"세계 챔피언 Gen.G의 든든한 후방을 책임졌던 정통 서포터입니다. 극한 상황에서도 흔들리지 않는 침착한 생존력과 완벽한 연막 지원, 그리고 팀 전체의 멘탈을 잡아 주는 안정감이 트레이드마크입니다.","whyMatch":"묵묵히 뒤를 지키며 생존과 지원으로 스쿼드를 치킨까지 안착시키는 든든함이 에스더 선수와 꼭 닮았습니다."}},
-"FSIK":{"code":"FSIK","koreanAxes":"서클 선점 / 포탑 백업 / 정밀 브리핑 / 교전 쾌감","title":"정석 2선 화력 마무리꾼","summary":"유리한 자리를 먼저 잡고 2선에서 흔들림 없는 정석 에임으로 상대의 빈틈을 깔끔하게 마무리하는 해결사입니다. 무리하게 튀지 않으면서도 교전마다 꾸준하게 제 몫 이상의 킬과 데미지를 기록해 스쿼드 화력의 기복을 없애 줍니다.","subtypeA":"침착 계산형 마무리꾼! 정석적인 엄폐 각도와 침착한 사격 템포로 교전 후반 마무리 성공률이 매우 높습니다.","subtypeB":"직감 폭발형 마무리꾼! 2선에서 기회를 노리다가 적이 노출되는 찰나에 연속 킬로 단숨에 교전을 끝내 버립니다.","muriTip":"각 잡는 눈과 기복 없는 샷이 강점! 자리 바꿀 타이밍 놓치지 않게 차량 위치만 항상 곁에 챙겨 두세요","bestMatch":"CABR","pro":{"name":"Taemin (태민, 강태민)","teamHistory":"전 Gen.G (PGC 2019 우승, 기복 없는 정석 2선 백업)","playstyle":"세계 대회 우승 당시 1선 에이스들의 뒤를 단단히 받치며 기복 없는 정석 2선 백업과 깔끔한 교전 마무리 능력을 보여준 선수입니다. 필요한 순간 정확한 화력으로 스쿼드의 빈틈을 메우는 신뢰의 아이콘입니다.","whyMatch":"좋은 포지션에서 흔들림 없는 2선 화력으로 교전을 깔끔히 매듭짓는 스타일이 태민 선수와 가장 닮았습니다."}}
+"CABR":{"code":"CABR","koreanAxes":"교전 지향 / 1선 진입 / 메인 오더 / 치킨 최우선","title":"1선 뚫고 치킨 챙기는 행동파 오더","summary":"말로만 시키는 게 아니라 본인이 직접 1선에서 각 뚫고 킬 만들면서 팀 전체를 치킨까지 데려가는 타입이에요. 제일 위험한 자리를 먼저 열어 주니까 팀원들이 자연스럽게 믿고 따라옵니다. 교전 각 보는 눈이랑 판 마무리 감각 둘 다 챙긴 육각형 리더예요.","subtypeA":"침착 계산형 행동파 오더! 들어갈 각이랑 뺄 각을 1초 만에 재고 움직여서 팀 전체 생존율이 진짜 높아요.","subtypeB":"노빠꾸 승부형 행동파 오더! 빈틈 보이면 바로 선봉으로 꽂아 들어가 교전 한 번으로 판 흐름을 통째로 가져와요.","muriTip":"샷발이랑 오더 둘 다 좋은데 가끔 혼자 너무 깊게 들어갈 때만 팀원 거리 한 번 체크하면 진짜 무섭습니다!","bestMatch":"FSIR","pro":{"name":"Pio (피오, 차승훈)","teamHistory":"전 Gen.G (PGC 2019 우승 레전드)","playstyle":"한국 배그를 대표하는 공격형 메인 오더 겸 1선 에이스였습니다. 국제대회에서 직접 앞장서 스카우트와 1선 돌파로 변수를 만들면서도 팀 전체의 치킨 운영을 동시에 이끌었던 플레이로 유명해요.","whyMatch":"직접 1선에서 각을 뚫으면서도 끝까지 치킨이라는 목표를 놓치지 않는 행동파 리더 성향이 피오 선수와 제일 닮아 있습니다."}},
+"CABK":{"code":"CABK","koreanAxes":"교전 지향 / 1선 진입 / 메인 오더 / 킬 본능","title":"외곽 싹 미는 노빠꾸 돌격 오더","summary":"총소리 나면 피하기보다 스쿼드 통째로 끌고 가서 외곽을 시원하게 밀어 버리는 공격형 오더예요. 숨어 있다 애매하게 죽는 걸 제일 싫어하고, 먼저 압박 걸고 싸울 때 샷발이랑 판단이 제일 잘 터집니다. 팀 텐션이랑 화력을 확 끌어올리는 엔진 타입이에요.","subtypeA":"침착 계산형 돌격 오더! 거칠어 보여도 실제로는 투척물이랑 진입 각을 꼼꼼히 맞춘 뒤 외곽을 깔끔하게 지워요.","subtypeB":"노빠꾸 승부형 돌격 오더! 싸움 각 보이면 바로 돌격 콜 날려서 상대가 자리 잡을 틈도 없이 밀어 버려요.","muriTip":"화력이랑 추진력 최고! 4페이즈 넘어가서는 킬 욕심 딱 한 번만 눌러 주고 자리 굳히면 치킨이 쏟아집니다","bestMatch":"CSIR","pro":{"name":"Jeemzz (짐즈, Jim Gunnar Eliassen)","teamHistory":"전 Team Liquid 및 FaZe Clan (유럽 외곽 돌파 레전드)","playstyle":"유럽 특유의 강력한 외곽 교전 돌파를 상징하는 베테랑 엔트리 겸 오더 출신입니다. 대담한 1선 라인전과 거침없는 교전 개시 콜로 수많은 국제대회에서 스쿼드 화력을 이끌었어요.","whyMatch":"피하지 않고 정면으로 외곽을 뚫으며 팀 전체 공격 템포를 끌어올리는 스타일이 짐즈 선수와 꼭 닮았습니다."}},
+"CAIR":{"code":"CAIR","koreanAxes":"교전 지향 / 1선 진입 / 깔끔 브리핑 / 치킨 최우선","title":"말 짧고 샷 매서운 1선 해결사","summary":"쓸데없는 말은 줄이고 필요한 팩트만 딱 짚어 주면서, 승부처마다 1선에서 킬 따내 치킨을 안기는 에이스예요. 오더 의도를 빨리 캐치해서 샷발로 증명하니까 어느 스쿼드에 들어가도 모셔 가려 합니다. 시원한 돌파력이랑 치킨 중심의 냉정함을 동시에 갖췄어요.","subtypeA":"침착 계산형 1선 해결사! 무리한 1대 다수보다 깔끔한 1대1 교환비랑 생존 각을 챙기면서 안정적으로 킬을 쌓아요.","subtypeB":"노빠꾸 승부형 1선 해결사! 위기 순간 과감한 각 벌리기랑 클러치 샷으로 지던 판을 단숨에 뒤집어 버려요.","muriTip":"어느 팀 가도 사랑받는 육각형 에이스! 1선 진입 직전 상대 SR 위치만 1초 더 체크하면 빈틈이 없어요","bestMatch":"FSBR","pro":{"name":"seoul (서울, 조기열)","teamHistory":"PGC 2023 우승 MVP 및 PNC 2023 우승 MVP","playstyle":"국제대회 MVP로 입증된 올라운드 메인 프래거입니다. 군더더기 없는 판단과 1선 돌파력, 그리고 결정적 순간 팀에 우승을 안기는 미친 클러치 능력으로 해설진 극찬을 받아 왔어요.","whyMatch":"화려한 말보다 확실한 1선 교전 해결력과 승리 지향 플레이로 팀의 에이스가 되는 모습이 서울 선수와 닮았습니다."}},
+"CAIK":{"code":"CAIK","koreanAxes":"교전 지향 / 1선 진입 / 깔끔 브리핑 / 킬 본능","title":"샷발로 판 찢는 순수 메인 프래거","summary":"복잡한 눈치 싸움보다 내 에임이랑 반응속도를 믿고 1선에서 상대를 찍어 누르는 순수 교전파예요. 총알 날아다니는 난전일수록 집중력이 확 올라가고, 손 한 번 풀리면 혼자 스쿼드 하나를 갈아 버립니다. 배그의 진짜 재미는 시원한 킬로그에 있다고 믿는 타입이에요.","subtypeA":"침착 계산형 메인 프래거! 교전을 즐기되 엄폐물이랑 헤드라인 각을 차갑게 유지하면서 미친 딜량을 뽑아내요.","subtypeB":"노빠꾸 승부형 메인 프래거! 0.1초 반사신경이랑 과감한 무빙으로 상대 예상을 완전히 깨부수는 화력형이에요.","muriTip":"교전 센스는 타고났어요! 불리한 각에서 한 발 더 쏘고 싶은 욕심만 끊어 주면 평균딜이 확 뜁니다","bestMatch":"CSBK","pro":{"name":"Aixleft (에이엑스레프트, Zuo Zixuan)","teamHistory":"PeRo (Petrichor Road, PCL 다수 우승 및 글로벌 최상위 프래거)","playstyle":"세계 최정상급 순수 에임과 폭발적인 교전 캐리력으로 유명한 슈퍼 프래거입니다. 불리한 지형에서도 압도적인 개인 샷발로 킬을 쓸어 담으며 팀의 화력을 끝까지 끌어올려요.","whyMatch":"순수 교전 재미와 1선 폭발력으로 판을 지배하려는 프래거 본능이 에이엑스레프트 선수와 가장 닮아 있습니다."}},
+"CSBR":{"code":"CSBR","koreanAxes":"교전 지향 / 포탑 백업 / 메인 오더 / 치킨 최우선","title":"판 읽고 팀 살리는 세이브 오더","summary":"한 발짝 뒤에서 전장 전체를 넓게 보면서, 정확한 백업 샷이랑 투척물로 팀원 살리고 치킨까지 짜내는 베테랑 스타일이에요. 무리해서 혼자 튀어나가기보다 교전 구도를 유리하게 비틀어 팀원이 편하게 싸우게 만들어 줍니다. 후반 난전 갈수록 진가가 나와요.","subtypeA":"침착 계산형 세이브 오더! 팀원 체력이랑 적 위치, 남은 연막까지 계산하면서 완벽한 세이브 각을 짜요.","subtypeB":"노빠꾸 승부형 세이브 오더! 위기 순간 과감한 역습 콜이랑 정확한 수류탄 한 방으로 판을 단숨에 뒤집어요.","muriTip":"운영 밸런스가 정말 좋아요! 유리한 점서클에서 상대 물자 말리는 타이밍만 더 날카롭게 쓰면 끝판왕입니다","bestMatch":"CAIR","pro":{"name":"Loki (로키, 박정영)","teamHistory":"PGI, PGC, PNC 최다 국제대회 우승 레전드","playstyle":"전장을 넓게 읽는 시야와 세컨드 오더 감각, 그리고 위기마다 팀을 살려내는 세이브 플레이의 장인으로 꼽힙니다. 화려한 1선 뒤에서 스쿼드 승률을 가장 크게 끌어올린 베테랑 서포터예요.","whyMatch":"교전 흐름을 읽고 백업과 오더로 팀을 끝까지 치킨으로 데려가는 노련함이 로키 선수와 가장 닮았습니다."}},
+"CSBK":{"code":"CSBK","koreanAxes":"교전 지향 / 포탑 백업 / 메인 오더 / 킬 본능","title":"각 잠그고 판 흔드는 화력 포탑 오더","summary":"묵직한 중장거리 DMR이랑 AR 샷으로 적 시선을 꽉 묶어 두고, 피 깎자마자 팀원 밀기 콜을 날리는 화력형 오더예요. 내가 각 잠그고 있으면 적이 고개 못 든다는 자신감이 있고, 시원한 장거리 킬이랑 팀 합 돌파를 둘 다 즐깁니다.","subtypeA":"침착 계산형 포탑 오더! 냉정한 거리 조절이랑 정확한 리드샷으로 상대 피를 말린 뒤 확실한 턴에 진입을 불러요.","subtypeB":"노빠꾸 승부형 포탑 오더! 적 한 명만 피 깎여도 바로 템포 올려서 화력으로 상대 진영을 밀어 버려요.","muriTip":"중장거리 포탑 화력이 든든해요! 팀원 진입 직전에 낚시 각만 미리 콜해 주면 스쿼드 화력이 두 배로 터집니다","bestMatch":"CAIK","pro":{"name":"Inonix (이노닉스, 나희주)","teamHistory":"PGC 2023 우승 및 PNC 우승 (대한민국 대표 장거리 화력 축)","playstyle":"냉철한 DMR과 AR 장거리 화력, 넓은 시야로 상대 이동 각을 봉쇄하는 데 특화된 선수입니다. 국제대회 해설마다 극찬받는 정밀한 각 장악력과 흔들림 없는 중장거리 샷발이 상징이에요.","whyMatch":"차가운 중장거리 화력으로 교전 주도권을 쥐고 팀을 이끄는 포탑 성향이 이노닉스 선수와 꼭 닮아 있습니다."}},
+"CSIR":{"code":"CSIR","koreanAxes":"교전 지향 / 포탑 백업 / 깔끔 브리핑 / 치킨 최우선","title":"빈틈없이 킬 맞춰 주는 트레이드 장인","summary":"튀는 개인 플레이보다 팀원 바로 뒤에서 깔끔한 트레이드 킬이랑 정확한 팩트 브리핑으로 스쿼드 완성도를 올리는 숨은 MVP예요. 팀원이 눕더라도 내가 바로 같이 눕혀서 교환비를 맞춰 내고, 연막 커버 타이밍이 칼같아서 같이 뛰면 승률이 확 올라갑니다.","subtypeA":"침착 계산형 트레이드 장인! 절대 고립 안 되는 거리를 유지하면서 빈틈없는 커버 샷으로 팀 실수를 지워 줘요.","subtypeB":"노빠꾸 승부형 트레이드 장인! 팀원이 교전 열자마자 번개처럼 각 맞춰서 순식간에 2대1 킬 교환을 만들어요.","muriTip":"모든 스쿼드가 데려가고 싶어 하는 보석 타입! 가끔은 내가 먼저 과감하게 킬각 여는 연습도 해보세요","bestMatch":"CABK","pro":{"name":"Kickstart (킥스타트, Matt Smith)","teamHistory":"Team Falcons (북미 정상급 팀플레이 프래거)","playstyle":"팀 합을 최우선으로 두는 묵직한 트레이드 킬 장인입니다. 군더더기 없는 포지셔닝과 팀원 교전 직후 곧바로 따라붙는 커버 화력으로 스쿼드의 교전 안정성을 극한까지 끌어올려요.","whyMatch":"개인 욕심보다 팀 합과 정확한 트레이드, 든든한 백업으로 치킨을 만드는 성향이 킥스타트 선수와 똑 닮았습니다."}},
+"CSIK":{"code":"CSIK","koreanAxes":"교전 지향 / 포탑 백업 / 깔끔 브리핑 / 킬 본능","title":"엄폐 끼고 뚝배기 따는 냉정 저격러","summary":"엄폐물 딱 끼고 차갑고 정교한 에임으로 중장거리에서 계속 기절 띄우는 킬 수확형 백업러예요. 무리하게 몸을 안 열면서도 교전만 붙으면 팀에서 제일 높은 딜이랑 킬을 뽑아냅니다. 차분한 생존력 뒤에 매서운 샷발을 숨기고 있는 타입이에요.","subtypeA":"침착 계산형 냉정 저격러! 완벽한 엄폐와 거리 유지를 바탕으로 상대한테 빈틈 하나 안 주고 킬을 쌓아요.","subtypeB":"노빠꾸 승부형 냉정 저격러! 상대가 0.3초만 고개 내밀어도 바로 헤드라인 꽂아 교전 구도를 부숴 버려요.","muriTip":"중거리 샷이 강력한 무기! 기절 띄운 뒤 팀원이랑 노힐 폭 진입 타이밍만 맞추면 킬이 훨씬 빨리 늡니다","bestMatch":"FABK","pro":{"name":"Ubah (우바, Ivan Kapustin)","teamHistory":"전 FaZe Clan 및 NAVI (유럽 최정상급 라이플러 레전드)","playstyle":"얼음장처럼 차가운 에임과 뛰어난 엄폐 생존력을 겸비한 전설적인 중장거리 라이플러입니다. 불리한 구도에서도 안 급하고 정밀한 샷으로 킬을 쓸어 담으며 수많은 명장면을 남겼어요.","whyMatch":"엄폐를 활용한 차분한 생존력과 치명적인 중장거리 킬 결정력이 우바 선수의 플레이와 가장 닮았습니다."}},
+"FABR":{"code":"FABR","koreanAxes":"자리 선점 / 1선 진입 / 메인 오더 / 치킨 최우선","title":"꿀자리 먼저 찍고 뚫는 선점 오더","summary":"다음 서클 핵심 자리를 남들보다 한 박자 먼저 읽어내고, 필요하면 본인이 1선으로 꽂아 들어가 그 자리를 뺏어 오는 완성형 오더예요. 아무 데서나 안 싸우고 꼭 먹어야 할 자리만 골라 치기 때문에 대회 정석에 제일 가까운 플레이를 합니다.","subtypeA":"침착 계산형 선점 오더! 차 보존이랑 인서클 타이밍을 깔끔하게 맞춰서 손실 없이 핵심 자리를 먹어요.","subtypeB":"노빠꾸 승부형 선점 오더! 비어 있는 꿀자리 보이면 바로 과감한 차 돌파를 불러 상대 허를 찔러요.","muriTip":"대회 메타에 제일 가까운 타입! 인원 역산이랑 차 살려 두는 습관만 더 얹으면 치킨율이 확 올라갑니다","bestMatch":"FSIR","pro":{"name":"hwinn (흐윈, Hunter Winn)","teamHistory":"Team Falcons (전 Soniqs, PGC 우승 메인 IGL)","playstyle":"정밀한 서클 설계와 결단력 있는 교전 템포 조절로 유명한 정상급 메인 IGL입니다. 자리 선점 타이밍을 기가 막히게 잡으면서도 필요할 때는 직접 1선 돌파까지 해내는 리더십이 강점이에요.","whyMatch":"서클을 먼저 읽고 필요한 순간 과감하게 뚫어 자리를 뺏어 치킨을 만드는 스타일이 흐윈 선수와 닮아 있습니다."}},
+"FABK":{"code":"FABK","koreanAxes":"자리 선점 / 1선 진입 / 메인 오더 / 킬 본능","title":"자리 먹고 쓸어 담는 폭발 돌파러","summary":"좋은 자리부터 먼저 잡아 두고, 타이밍 열리는 순간 근중거리 폭발력으로 주변 팀을 단숨에 녹여 버리는 스마트 전투파예요. 그냥 숨어 버티기만 하는 걸 싫어해서 각 잡히는 순간 바로 밀어 붙입니다.","subtypeA":"침착 계산형 폭발 돌파러! 상대가 동선 낭비하게 기다렸다가 투척물이랑 같이 빈틈을 정확히 찔러 들어가요.","subtypeB":"노빠꾸 승부형 폭발 돌파러! 교전 각 열리는 순간 누구보다 빠른 템포로 근중거리 밀기를 감행해 판을 쓸어 버려요.","muriTip":"자리 감각이랑 돌파 화력이 둘 다 좋아요! 거점 밀기 직전 투척물 분배만 챙기면 패배 없는 스쿼드 됩니다","bestMatch":"CSIK","pro":{"name":"Salute (살루트, 우제현)","teamHistory":"PGC 2023 우승 및 국내외 최정상급 메인 프래거","playstyle":"PWS와 PGC 무대에서 입증된 폭발적 근중거리 돌파의 대명사입니다. 팀이 잡아 둔 타이밍과 공간을 바탕으로 순식간에 1선 교전을 터뜨리며 상대 진영을 무너뜨리는 화력이 압도적이에요.","whyMatch":"유리한 타이밍 잡자마자 근중거리 돌파력으로 판을 휩쓰는 시원한 스타일이 살루트 선수와 닮았습니다."}},
+"FAIR":{"code":"FAIR","koreanAxes":"자리 선점 / 1선 진입 / 깔끔 브리핑 / 치킨 최우선","title":"앞길 먼저 열어 주는 기동 스카우트","summary":"누구보다 빠르게 앞쪽 지형이랑 빈 자리를 정찰해서 팀에 안전한 길을 열어 주고, 마주친 1대1 싸움까지 깔끔하게 이겨 주는 기동형 엔트리예요. 쓸데없는 싸움은 피하면서도 꼭 먹어야 할 자리는 몸으로 뚫어내고 현장 정보를 바로 배달합니다.","subtypeA":"침착 계산형 스카우트! 차를 안 터뜨리고 안전한 시야각만 체크하고 빠져나와서 팀 전체 사고사를 막아 줘요.","subtypeB":"노빠꾸 승부형 스카우트! 정찰하다 고립된 적 만나면 번개 같은 1대1 샷으로 먼저 눕히고 팀을 불러들여요.","muriTip":"군더더기 없는 실전파! 이동 중 하차 엄폐 각이랑 팀원 합류 거리만 유지하면 티어가 쭉 올라갑니다","bestMatch":"FSBR","pro":{"name":"Heaven (헤븐, 김태성)","teamHistory":"DN 프릭스 (국내외 최상위 기동 스카우트 엔트리)","playstyle":"빠른 기동력을 앞세운 정찰 플레이와 날카로운 1대1 돌파 능력이 강점입니다. 팀보다 한 발 앞서 빈 공간과 적 정보를 확보해 오더 선택지를 넓혀 주고 근접전도 깔끔하게 해결해요.","whyMatch":"팀의 눈이 되어 먼저 자리를 개척하고 마주친 1선 교전까지 책임지는 기동형 스타일이 헤븐 선수와 똑 닮았습니다."}},
+"FAIK":{"code":"FAIK","koreanAxes":"자리 선점 / 1선 진입 / 깔끔 브리핑 / 킬 본능","title":"각 깨고 들어가는 클러치 닌자","summary":"남들 전혀 예상 못 할 빈 공간으로 쓱 파고들어 옆구리를 터뜨리고, 1대 다수 위기에서도 변칙 무빙이랑 센스로 역전각을 뽑아내는 변수 메이커예요. 뻔한 정석보다 창의적인 포지셔닝이랑 짜릿한 클러치로 하이라이트 장면을 도맡아 만듭니다.","subtypeA":"침착 계산형 클러치 닌자! 적 시야 사각지대를 치밀하게 계산해 조용히 파고든 뒤 깔끔한 기습 킬을 따내요.","subtypeB":"노빠꾸 승부형 클러치 닌자! 상식을 깨는 변칙 무빙이랑 과감한 1대 다수 클러치로 관전하는 팀원들 입을 떡 벌어지게 해요.","muriTip":"변수 만드는 능력은 최상급! 팀원 커버가 닿는 최대 거리만 머리에 두고 움직이면 고립사 없이 캐리할 수 있어요","bestMatch":"FSBK","pro":{"name":"TGLTN (티글튼, James Giezen)","teamHistory":"Team Falcons (전 Soniqs, PGC 우승 글로벌 슈퍼스타)","playstyle":"상식을 깨는 변칙 무빙, 차량과 지형을 활용한 창의적인 침투, 그리고 불가능해 보이는 1대 다수 클러치를 성공시키는 세계 최고 인기 슈퍼스타 프래거입니다.","whyMatch":"예측 불가능한 각 침투와 짜릿한 클러치로 판을 뒤집는 천재형 플레이 감각이 티글튼 선수와 가장 닮아 있습니다."}},
+"FSBR":{"code":"FSBR","koreanAxes":"자리 선점 / 포탑 백업 / 메인 오더 / 치킨 최우선","title":"서클 체스 두는 뇌지컬 메인 IGL","summary":"초반부터 최종 서클까지 차 동선, 물자, 타 팀 위치, 지형 높낮이를 체스판처럼 읽어내는 두뇌파 오더예요. 운에 맡기는 싸움을 싫어하고, 싸우기 전에 이미 이겨 놓은 꿀자리를 선점해서 안정적으로 치킨을 수확하는 정통 운영파입니다.","subtypeA":"침착 계산형 뇌지컬 IGL! 모든 변수를 차분하게 정리해서 안 풀리는 서클에서도 팀을 상위권으로 살려내요.","subtypeB":"노빠꾸 승부형 뇌지컬 IGL! 남들 눈치 볼 때 빈 중앙을 꿰뚫어 보고 과감한 승부수 동선으로 판을 가져와요.","muriTip":"운영 시야가 이미 탄탄해요! 오더를 3초 브리핑으로 더 짧게 압축하면 팀원 움직임이 훨씬 빨라집니다","bestMatch":"CAIR","pro":{"name":"BatulinS (바툴린스, Aleksandr Batulin)","teamHistory":"Twisted Minds (유럽 최강 매크로 서클 운영 IGL)","playstyle":"수년간 국제대회 최상위권을 지켜온 유럽 최고의 매크로 IGL입니다. 치밀한 서클 예측과 기복 없는 동선 설계, 후반부 완벽한 정보 통제로 경기 전체를 지배해요.","whyMatch":"감정적 교전보다 한 수 앞을 내다보는 정교한 서클 운영으로 치킨을 설계하는 스타일이 바툴린스 선수와 닮았습니다."}},
+"FSBK":{"code":"FSBK","koreanAxes":"자리 선점 / 포탑 백업 / 메인 오더 / 킬 본능","title":"고지대 잠그고 킬 먹는 판짜기 오더","summary":"제일 좋은 고지대랑 꿀자리를 먼저 먹어 둔 뒤, 인서클하러 들어오는 팀들을 포탑 화력으로 싹 정리해 버리는 실속형 오더예요. 판을 치밀하게 짜면서도 교전 열리면 화끈하게 킬 포인트를 쓸어 담습니다.","subtypeA":"침착 계산형 판짜기 오더! 방어 각이랑 백업 라인을 빈틈없이 깔아서 들어오는 적을 손실 없이 막아내요.","subtypeB":"노빠꾸 승부형 판짜기 오더! 고지대 시야를 바탕으로 주변 교전에 적극 껴들어 킬이랑 자리를 동시에 챙겨요.","muriTip":"고지대 정보전 이해도가 높아요! 밀리는 서클에서 차 돌파 결단만 5초 더 빨리 내리면 완벽해집니다","bestMatch":"FAIK","pro":{"name":"Gyumin (규민, 심규민)","teamHistory":"DN 프릭스 (전 광동 프릭스, PWS 우승 핵심 오더 및 서포터)","playstyle":"치밀한 판 짜기와 안정적인 백업 오더로 팀의 뼈대를 잡아 주는 전략가입니다. 유리한 구도를 먼저 만든 뒤 팀원들 화력이 최대한 터지게 각과 타이밍을 설계하는 능력이 뛰어나요.","whyMatch":"안정적인 자리 설계 위에 날카로운 화력 백업을 얹어 판을 주도하는 스타일이 규민 선수와 가장 닮아 있습니다."}},
+"FSIR":{"code":"FSIR","koreanAxes":"자리 선점 / 포탑 백업 / 깔끔 브리핑 / 치킨 최우선","title":"멘탈 잡고 끝까지 살리는 만능 깐부","summary":"흔들리지 않는 멘탈, 아낌없는 연막 세이브, 그리고 군더더기 없는 깔끔한 브리핑으로 팀 바닥을 단단하게 받쳐 주는 타입이에요. 무리한 욕심 안 부리고 끝까지 살아남아 결정적 순간 팀을 살려내서, 한 번 같이 뛰어 본 사람들은 무조건 다시 찾는 1티어 깐부입니다.","subtypeA":"침착 계산형 만능 깐부! 난전 속에서도 제일 차분하게 팀 멘탈을 잡고 끝까지 살아남아 기적의 순위를 방어해요.","subtypeB":"노빠꾸 승부형 만능 깐부! 평소엔 든든하게 뒤를 받치다가 팀이 위기에 몰리면 놀라운 집중력으로 결정적 킬을 뽑아요.","muriTip":"팀에 한 명 있으면 승률이 달라지는 보석! 교전할 때 나도 1인분 딜 꽂는 타이밍만 조금 더 챙기면 완벽해요","bestMatch":"CABR","pro":{"name":"Esther (에스더, 고정완)","teamHistory":"전 Gen.G (PGC 2019 우승 레전드 서포터)","playstyle":"세계 챔피언 Gen.G의 든든한 후방을 책임졌던 정통 서포터 레전드입니다. 극한 상황에서도 흔들리지 않는 생존력과 정확한 연막 지원, 팀 전체 멘탈을 잡아 주는 안정감이 트레이드마크였어요.","whyMatch":"묵묵히 뒤를 지키며 생존과 지원으로 스쿼드를 치킨까지 안착시키는 든든함이 에스더 선수와 꼭 닮았습니다."}},
+"FSIK":{"code":"FSIK","koreanAxes":"자리 선점 / 포탑 백업 / 깔끔 브리핑 / 킬 본능","title":"기복 없는 정석 2선 마무리 에이스","summary":"좋은 자리 먼저 잡고 2선에서 흔들림 없는 정석 에임으로 상대 빈틈을 깔끔하게 마무리하는 해결사예요. 무리하게 튀지 않으면서도 싸움마다 꾸준하게 제 몫 이상의 킬과 딜을 뽑아서 스쿼드 화력 기복을 싹 없애 줍니다.","subtypeA":"침착 계산형 마무리 에이스! 정석 엄폐 각이랑 차분한 사격 템포로 교전 후반 마무리 성공률이 진짜 높아요.","subtypeB":"노빠꾸 승부형 마무리 에이스! 2선에서 각 보다가 적이 열리는 찰나에 연속 킬로 단숨에 교전을 끝내 버려요.","muriTip":"각 잡는 눈이랑 기복 없는 샷발이 강점! 자리 바꿀 타이밍 안 놓치게 차 위치만 항상 곁에 챙겨 두세요","bestMatch":"CABR","pro":{"name":"Taemin (태민, 강태민)","teamHistory":"전 Gen.G (PGC 2019 우승 정석 2선 백업 레전드)","playstyle":"PGC 우승 당시 1선 에이스들 뒤를 단단히 받치며 기복 없는 정석 2선 백업과 깔끔한 교전 마무리 능력을 보여 준 레전드입니다. 필요한 순간 정확한 화력으로 스쿼드의 빈틈을 메워 줬어요.","whyMatch":"좋은 자리에서 흔들림 없는 2선 샷발로 교전을 깔끔하게 끝내는 스타일이 태민 선수와 가장 닮았습니다."}}
 },
 "cta":{"shareImageButton":"내 결과 카드 저장하고 인스타 스토리 공유하기","shareLinkButton":"친구에게 링크 보내고 반응속도 대결하기","academyTitle":"내 실제 리플레이로 이무리식 1:1 정밀 진단 받아보기","academyDesc":"1:1 레벨테스트(20,000원)로 성향과 약점부터 정확히 잡거나 정규 레슨으로 바로 시작할 수 있어요!","academyButton":"MRI 아카데미 확인하기","academyUrl":"https://mriacademy.gg/?utm_source=mbti_test&utm_medium=viral","clanTitle":"내 성향이랑 딱 맞는 GmI 클랜 46기 미리 보기","clanDesc":"가입비 없음! 필요한 건 인성과 게임 열정뿐! 만 18세 이상, 배그 500시간 이상, 46기는 다음 시즌 6주차 수요일 모집 예정입니다","clanButton":"GmI 클랜 디코 입장하기","clanUrl":"https://discord.gg/YfZD8d22wJ"}
 };
@@ -401,11 +390,11 @@ function hexPoint(i, r, cx, cy) { var a = Math.PI / 3 * i - Math.PI / 2; return 
 /* UI */
 var $ = function (id) { return document.getElementById(id); };
 var S = { rounds: [], avg: 0, ans: [], qi: 0, res: null };
-var SCREENS = ["home", "react", "sum", "quiz", "result"];
+var SCREENS = ["home", "sum", "quiz", "result"];
 function put(id, s) { $(id).textContent = s; }
 function show(name) {
   SCREENS.forEach(function (k) { $("s-" + k).hidden = k !== name; });
-  $("mast").hidden = name === "react" || name === "quiz";
+  $("mast").hidden = name === "home" || name === "quiz";
   if (name !== "result") paint1({ c: "#FF4655", o: "#111318", t: "#C4202F" });
   window.scrollTo(0, 0);
   var h = $("s-" + name).querySelector("[tabindex='-1']");
@@ -430,20 +419,20 @@ var pad = $("pad"), st = "idle", t0 = 0, timer = 0, raf = 0, lockUntil = 0, RI =
 var HUMAN_MIN = 80; /* 신호 뒤 80ms 안의 터치는 보고 누른 게 아니라 찍은 것 */
 function setPad(s, t, d) { st = s; pad.dataset.s = s; $("pad-t").textContent = t; $("pad-d").textContent = d; }
 function drawRounds() {
-  $("rounds").innerHTML = [0, 1, 2].map(function (i) { return S.rounds[i] ? '<li class="done">' + S.rounds[i] + "ms</li>" : "<li></li>"; }).join("");
+  $("rounds").innerHTML = [0, 1, 2].map(function (i) { return '<li class="' + (S.rounds[i] ? "done" : i === S.rounds.length && st !== "idle" ? "now" : "") + '">' + (i + 1) + "차 <b>" + (S.rounds[i] ? S.rounds[i] + "ms" : "--") + "</b></li>"; }).join("");
 }
 function stop() { clearTimeout(timer); cancelAnimationFrame(raf); }
 function arm() {
-  stop(); drawRounds();
-  setPad("wait", "기다리세요", RI.waitText);
+  stop();
+  setPad("wait", "기다리세요", RI.waitText); drawRounds();
   timer = setTimeout(function () {
     raf = requestAnimationFrame(function () { setPad("go", RI.goText, ""); t0 = performance.now(); });
   }, 1500 + Math.random() * 2500);
 }
 function early() {
   stop(); lockUntil = performance.now() + 350;
-  var m = RI.tooEarlyText.split("! ");
-  setPad("early", m[0] + "! " + m[1] + "!", m[2] + ". 화면을 누르면 다시 시작해요");
+  var cut = RI.tooEarlyText.indexOf("! ") + 1;
+  setPad("early", RI.tooEarlyText.slice(0, cut), RI.tooEarlyText.slice(cut + 1) + ". 여기를 누르면 다시 시작해요");
 }
 function hit(now) {
   if (st === "wait") return early();
@@ -456,6 +445,7 @@ function hit(now) {
     timer = setTimeout(last ? summary : arm, 900);
     return;
   }
+  if (st === "idle") return arm(); /* 첫 터치가 곧 시작 */
   if ((st === "early" || st === "paused") && now > lockUntil) arm();
 }
 function press(e) { var now = performance.now(); if (e.cancelable) e.preventDefault(); if (e.isPrimary === false || e.button > 0) return; hit(now); }
@@ -464,16 +454,16 @@ else { pad.addEventListener("touchstart", press, { passive: false }); pad.addEve
 pad.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) press(e); });
 pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 document.addEventListener("visibilitychange", function () {
-  if (document.hidden && (st === "wait" || st === "go")) { stop(); setPad("paused", "잠깐 멈췄어요", "화면을 누르면 다시 시작해요"); }
+  if (document.hidden && (st === "wait" || st === "go")) { stop(); setPad("paused", "잠깐 멈췄어요", "여기를 누르면 다시 시작해요"); }
 });
-function startReact() {
-  stop(); S.rounds = []; show("react"); drawRounds();
-  setPad("ready", "준비", "빨간 화면에서 기다렸다가 초록색에 터치!");
-  timer = setTimeout(arm, 900); pad.focus({ preventScroll: true });
+function home() {
+  stop(); S.rounds = [];
+  setPad("idle", "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!"); drawRounds();
+  show("home");
 }
 function reaction(pre, ms) { var t = tierOf(ms); put(pre + "-tier", t.label); put(pre + "-say", t.comment); ruler($(pre + "-ruler"), ms); }
 function summary() {
-  st = "idle"; S.avg = average(S.rounds);
+  st = "end"; S.avg = average(S.rounds);
   put("sum-ms", S.avg); reaction("sum", S.avg);
   $("sum-each").innerHTML = S.rounds.map(function (v) { return "<span>" + v + "ms</span>"; }).join("");
   show("sum");
@@ -487,13 +477,15 @@ function drawQ() {
   put("q-s", q.situation); put("q-t", q.prompt); box.innerHTML = "";
   q.options.forEach(function (o, n) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "opt" + (had === n ? " on" : ""); b.textContent = o.text;
+    b.type = "button"; b.className = "opt-btn" + (had === n ? " on" : ""); b.textContent = o.text;
     b.onclick = function () { pick(n, b); };
     box.appendChild(b);
   });
   $("back").disabled = S.qi === 0; $("next").hidden = had === undefined;
 }
+function dropFocus() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 function turn(rev) {
+  dropFocus();
   var s = $("slide"), r = rev ? " rev" : "";
   busy = true;
   function ready() { window.scrollTo(0, 0); $("q-t").focus({ preventScroll: true }); busy = false; }
@@ -507,7 +499,7 @@ function turn(rev) {
 function forward() { if (S.qi < D.questions.length - 1) { S.qi++; turn(false); } else { busy = false; result(); } }
 function pick(n, b) {
   if (busy) return;
-  busy = true; S.ans[S.qi] = n;
+  busy = true; S.ans[S.qi] = n; dropFocus();
   [].forEach.call($("q-o").children, function (x) { x.classList.toggle("on", x === b); });
   setTimeout(forward, 140);
 }
@@ -568,7 +560,7 @@ var FACE = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothi
 function cardFonts() {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
   var t = D.types[S.res.code], pr = proOf(S.res.code);
-  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + "CFASBIRK배그 MBTI & 정밀 진단 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
+  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + "CFASBIRK배그 MBTI & 테스트 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
   var all = ["600", "700", "800", "900"].map(function (w) { return document.fonts.load(w + ' 40px "Pretendard Variable"', text); });
   return Promise.race([Promise.all(all), new Promise(function (r) { setTimeout(r, 4000); })]).catch(function () {});
 }
@@ -597,7 +589,7 @@ function drawCard(im) {
   txt("배그 MBTI", M - 6, 70 + ms0 * 0.75, ms0, 900, INK, "left", -0.06);
   var top = Math.round(70 + ms0 * 0.75 + 44);
   rect(M, top, W - M * 2, 3, INK);
-  txt("배그 반응속도 & 배그 MBTI 정밀 진단", M, top + 46, 28, 700, INK);
+  txt("배그 반응속도 & 배그 MBTI 테스트", M, top + 46, 28, 700, INK);
   txt("@emuri_pubg", W - M, top + 46, 28, 700, INK, "right");
 
   /* 표지 색면 */
@@ -607,8 +599,9 @@ function drawCard(im) {
   if (im) x.drawImage(im, fx, fy, fs, fs);
   else txt(pr.id.slice(0, 2).toUpperCase(), fx + fs / 2 + 10, bb - 180, 250, 900, P.o, "center", -0.07);
   txt(r.code, M - 8, by + 196, 200, 900, P.o, "left", -0.07);
-  var tl = lines(t.title, 500, 78, 900), ty = by + 306;
-  tl.forEach(function (l, i) { txt(l, M, ty + i * 88, 78, 900, P.o, "left", -0.055); });
+  var tz = 78, tl = lines(t.title, 480, tz, 900);
+  while (tz > 48 && (tl.length > 3 || tl.some(function (l) { return x.measureText(l).width > 480; }))) { tz -= 2; tl = lines(t.title, 480, tz, 900); }
+  tl.forEach(function (l, i) { txt(l, M, by + 300 + i * tz * 1.13, tz, 900, P.o, "left", -0.055); });
   var pill = r.code + "-" + r.sub + " " + D.subtypes[r.sub].badge; font(36, 800);
   var pw = x.measureText(pill).width + 56; x.fillStyle = P.o; x.beginPath(); x.moveTo(M + 34, bb - 112); x.arcTo(M + pw, bb - 112, M + pw, bb - 44, 34); x.arcTo(M + pw, bb - 44, M, bb - 44, 34); x.arcTo(M, bb - 44, M, bb - 112, 34); x.arcTo(M, bb - 112, M + pw, bb - 112, 34); x.closePath(); x.fill();
   txt(pill, M + 28, bb - 65, 36, 800, P.c);
@@ -681,18 +674,17 @@ function copy() {
   else done(oldCopy(s));
 }
 
-put("h-head", D.meta.heroHeadline); put("h-sub", D.meta.heroSub); put("h-go", D.meta.startButton); put("next", D.meta.nextButton);
+put("next", D.meta.nextButton);
 put("b-save", D.cta.shareImageButton); put("copy", D.cta.shareLinkButton); put("c-mri", D.cta.academyDesc); put("c-gmi", D.cta.clanDesc);
-$("swatch").innerHTML = Object.keys(PAL).map(function (k) { return '<span style="background:' + PAL[k].c + ";color:" + PAL[k].o + '">' + k + "</span>"; }).join("");
-$("start").onclick = startReact;
-$("redo").onclick = startReact;
+$("redo").onclick = home;
 $("to-quiz").onclick = startQuiz;
 $("back").onclick = function () { if (S.qi && !busy) { S.qi--; turn(true); } };
 $("next").onclick = function () { if (!busy) { busy = true; forward(); } };
 $("save").onclick = save;
 $("story").onclick = story;
 $("copy").onclick = copy;
-$("again").onclick = function () { show("home"); };
+$("again").onclick = home;
+drawRounds();
 </script>
 </body>
 </html>
