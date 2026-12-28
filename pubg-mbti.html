@@ -129,7 +129,8 @@ h1:focus,h2:focus{outline:none}
   #s-sum .wrap{padding-top:18px;padding-bottom:28px}
   #s-sum .ms{font-size:clamp(84px,26vw,170px)}
   #s-sum .tier{margin:14px 0 6px}
-  #sum-say{font-size:16px;line-height:1.55}
+  #sum-roast{font-size:16px;line-height:1.5}
+  #s-sum .tier{font-size:16px;padding:6px 10px}
   #s-sum .each{margin-top:8px}
   #s-sum .ruler{margin:8px 0 0;height:90px}
   #age{margin-top:10px;padding:14px 16px}
@@ -153,8 +154,67 @@ h1:focus,h2:focus{outline:none}
   #s-sum.tight .btns{gap:8px}
   #s-sum.tight .btns button{min-height:50px;padding-top:8px;padding-bottom:8px}
 }
-@media (max-width:359px){#age-b{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:359px){#age-b{grid-template-columns:repeat(2,1fr)}#room-form{grid-template-columns:92px 1fr}}
 #to-quiz{justify-content:center;padding:18px 10px;font-size:clamp(15px,4.6vw,19px);letter-spacing:-.045em}
+
+/* v6 도전장, 반사신경 나이, 서열방 */
+#flex{display:none}#s-sum #flex,#s-result #flex{display:block}
+#vs-in{margin-top:10px;padding:12px 14px;background:#C4202F;color:#fff}
+#vs-in-t{font-size:clamp(16px,4.6vw,24px);font-weight:900;letter-spacing:-.035em;line-height:1.35;overflow-wrap:anywhere;text-wrap:pretty}
+#room-in{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;background:var(--mri);color:#fff}
+#room-in-t{flex:1;min-width:0;font-size:15px;font-weight:800;letter-spacing:-.03em;line-height:1.35;overflow-wrap:anywhere}
+#room-in .nick{flex:none;width:112px;min-height:44px;padding:4px 10px;border:0;font-size:16px}
+#s-home.guest .lead,#s-home.guest .note:first-of-type{display:none}
+#s-home.guest .wrap{height:auto;min-height:calc(100svh - var(--mast))}
+#s-home.guest #pad{min-height:300px}
+input{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:0;appearance:none;-webkit-appearance:none}
+input::placeholder{color:#6B6E77;opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+#s-sum .chips .tier{margin:0}
+.tier.age,.reflex b{background:#F7BE00;color:#111318}
+#sum-roast{text-wrap:pretty}
+.reflex{margin-top:18px;padding:16px;background:var(--ink);color:#fff}
+.reflex b{display:inline-block;padding:5px 11px;font-size:19px;font-weight:900;letter-spacing:-.035em;line-height:1.35}
+.reflex p{margin-top:9px;font-weight:700;line-height:1.5;letter-spacing:-.02em}
+#vs-card{margin-bottom:22px;padding:18px 16px 16px;background:var(--ink);color:#fff}
+#vs-head{font-size:clamp(23px,6.9vw,40px);font-weight:900;letter-spacing:-.05em;line-height:1.22}
+#vs-card[data-k=win] #vs-head{color:#F7BE00}#vs-card[data-k=lose] #vs-head{color:#FF6B77}#vs-card[data-k=draw] #vs-head{color:#8FE3A9}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin:14px 0 12px;padding:12px 0;border-top:1px solid #454954;border-bottom:1px solid #454954;font-variant-numeric:tabular-nums}
+.duel p{min-width:0}.duel p:last-child{text-align:right}
+.duel span{display:block;font-size:15px;font-weight:700;line-height:1.35;color:#C9CBD2;overflow-wrap:anywhere}
+.duel b{display:block;font-size:clamp(30px,9.4vw,48px);font-weight:900;letter-spacing:-.055em;line-height:1.1}
+.duel i{font-style:normal;font-size:17px;font-weight:900;padding-bottom:6px;color:#C9CBD2}
+#vs-say{font-size:16px;font-weight:600;line-height:1.5;letter-spacing:-.02em}
+#vs-act{justify-content:center;min-height:54px;margin-top:14px;padding:12px;background:#F7BE00;color:#111318;font-size:18px}
+#p-yt{margin-top:18px}
+.fx{margin-top:26px;padding:22px 18px 18px;background:#fff;border:1.5px solid var(--ink)}
+.fx h2{font-size:clamp(22px,6.3vw,28px);font-weight:900;letter-spacing:-.05em}
+.fx .sub{margin-top:8px;font-size:15.5px;line-height:1.55;letter-spacing:-.02em}
+.fl{display:block;margin:16px 0 7px;font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+.fl small{margin-left:4px;font-size:13px;font-weight:600;color:var(--sub)}
+#nick{width:100%;min-height:52px;padding:8px 14px;font-size:17px;font-weight:700}
+#taunts{display:grid;gap:8px}
+.taunt{min-height:52px;padding:11px 14px;border:1.5px solid #DDDAD0;background:var(--paper);font-size:16px;font-weight:700;letter-spacing:-.025em;line-height:1.4}
+.taunt[aria-checked=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.fx .go{justify-content:center;margin-top:14px;min-height:58px;padding:14px;font-size:18px;text-align:center}
+#fx-room>.note{margin-top:14px;font-size:13.5px}
+#room-form{display:grid;grid-template-columns:112px 1fr;gap:8px;margin-top:10px}
+#room-code{min-width:0;min-height:54px;padding:8px 6px;text-align:center;text-transform:uppercase;font-size:19px;font-weight:900;letter-spacing:.04em}
+#room-code::placeholder{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.rtop{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+.rtop p{font-size:14px;font-weight:700;line-height:1.3;color:var(--sub)}
+.rtop b{display:block;font-size:46px;font-weight:900;letter-spacing:.02em;line-height:1.05;color:var(--mri)}
+.rtop button,#room-out{min-height:44px;padding:4px 0;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#board{margin-top:10px;list-style:none;border-top:2px solid var(--ink);font-variant-numeric:tabular-nums}
+#board li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:11px 8px;border-bottom:1px solid var(--line);line-height:1.3}
+#board .k{grid-row:1/3;font-size:16px;font-weight:900;letter-spacing:-.04em}
+#board .n{font-size:17px;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}
+#board .n small{margin-left:6px;font-size:12.5px;font-weight:700;color:var(--sub)}
+#board .m{font-size:21px;font-weight:900;letter-spacing:-.045em}
+#board .t{grid-column:2/4;font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--sub)}
+#board li.top{background:var(--ink);color:#F7BE00}#board li.top .t,#board li.top small{color:#fff}
+#board li.me .n::after{content:"나";display:inline-block;margin-left:6px;padding:1px 7px;background:var(--mri);color:#fff;font-size:12.5px;font-weight:800;vertical-align:2px}
+#room-msg{margin-top:12px;font-weight:800;font-size:15.5px;line-height:1.5;color:#C4202F}
 
 /* 상황 선택 */
 #bar{position:fixed;top:0;left:0;right:0;height:5px;background:var(--line);z-index:4}
@@ -271,6 +331,8 @@ h1:focus,h2:focus{outline:none}
   <div class="wrap">
     <h1 tabindex="-1">배그 반응속도 & 배그 MBTI</h1>
     <p class="lead">프로 150~180ms vs 일반 250ms, 닮은 프로게이머까지 확인</p>
+    <div id="vs-in" role="status" hidden><p id="vs-in-t"></p></div>
+    <div id="room-in" hidden><p id="room-in-t" role="status"></p><input class="nick" type="text" maxlength="24" placeholder="내 닉네임" aria-label="내 닉네임" autocomplete="off"></div>
     <ul id="rounds" aria-label="측정 기록"></ul>
     <button id="pad" type="button" data-s="idle"><svg viewBox="0 0 92 92" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="46" cy="46" r="30"/><path d="M46 2v26M46 64v26M2 46h26M64 46h26"/><circle cx="46" cy="46" r="4" fill="currentColor" stroke="none"/></svg><img id="pad-pic" src="assets/faker-013s.webp" width="720" height="600" alt="0.13초! Hide on bush 순간 포착 화면" draggable="false"><strong id="pad-t">여기를 터치하면 바로 시작!</strong><span id="pad-d">빨간 화면에서 기다렸다가 초록불 뜨면 툭!</span><b>다시 재기</b></button>
     <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
@@ -280,9 +342,10 @@ h1:focus,h2:focus{outline:none}
 
 <section id="s-sum" hidden>
   <div class="wrap">
+    <div id="vs-card" role="status" hidden><p id="vs-head"></p><div class="duel"><p><span>나</span><b id="vs-me"></b></p><i>VS</i><p><span id="vs-you-n"></span><b id="vs-you"></b></p></div><p id="vs-say"></p><button class="go" id="vs-act" type="button"></button></div>
     <h1 class="ms" tabindex="-1"><span id="sum-ms"></span><small>ms</small></h1>
-    <p class="tier" id="sum-tier"></p>
-    <p id="sum-say"></p>
+    <p class="chips"><span class="tier" id="sum-tier"></span><span class="tier age" id="sum-age"></span></p>
+    <p id="sum-roast"></p>
     <p class="each" id="sum-each"></p>
     <div class="ruler" id="sum-ruler"></div>
     <div id="age">
@@ -297,6 +360,7 @@ h1:focus,h2:focus{outline:none}
       <button class="line" id="redo" type="button">반응속도만 다시 재기</button>
     </div>
     <p class="note">모바일 터치는 PC 마우스보다 보통 20~30ms 정도 느리게 측정돼요</p>
+    <div id="sum-flex"></div>
   </div>
 </section>
 
@@ -330,6 +394,7 @@ h1:focus,h2:focus{outline:none}
         <p id="r-rank" hidden></p>
         <p class="tier" id="r-tier"></p>
         <p id="r-say"></p>
+        <div class="reflex"><b id="r-age"></b><p id="r-roast"></p></div>
         <div class="ruler" id="r-ruler"></div>
         <div class="avgs" id="r-avgs" hidden></div>
       </div>
@@ -349,13 +414,14 @@ h1:focus,h2:focus{outline:none}
         <p class="credit" id="p-credit"></p>
       </div>
       <div class="sec">
-        <h3 id="p-name"></h3><p id="p-ko"></p><p id="p-team"></p><p id="p-play"></p><p id="p-why"></p>
+        <h3 id="p-name"></h3><p id="p-ko"></p><p id="p-team"></p><p id="p-play"></p><p id="p-why"></p><a class="line" id="p-yt" target="_blank" rel="noopener"></a>
       </div>
     </div>
     <div class="two">
       <div class="sec"><h2>이무리 한마디</h2><p class="quote" id="r-tip"></p></div>
       <div class="sec"><h2>환상의 깐부</h2><div id="duo"><div class="mas" id="d-mas"></div><div><p id="d-tag"></p><p id="d-title"></p><p class="note" id="d-axes"></p></div></div></div>
     </div>
+    <div id="r-flex"></div>
     <div class="sec" style="border-bottom:0;padding-bottom:0">
       <div class="btns wide" style="margin-top:0">
         <button class="go" id="save" type="button"><span id="b-save"></span></button>
@@ -382,11 +448,37 @@ h1:focus,h2:focus{outline:none}
   </div>
 </section>
 </main>
+<div id="flex">
+  <div class="fx" id="fx-vs">
+    <h2>친구한테 도발장 던지기</h2>
+    <label class="fl" for="nick">내 닉네임</label>
+    <input class="nick" id="nick" type="text" maxlength="24" placeholder="내 닉네임" autocomplete="off">
+    <p class="fl" id="taunt-l">도발 한마디 <small>고른 말은 결과 포스터에도 찍혀요</small></p>
+    <div id="taunts" role="radiogroup" aria-labelledby="taunt-l"></div>
+    <button class="go" id="vs-send" type="button"><span>친구한테 도발장 날리기</span></button>
+  </div>
+  <div class="fx" id="fx-room">
+    <h2 id="room-h"></h2>
+    <p class="sub" id="room-sub"></p>
+    <div id="room-off">
+      <button class="go" id="room-make" type="button"><span>우리 스쿼드 서열방 만들기</span></button>
+      <form id="room-form"><input id="room-code" type="text" maxlength="4" placeholder="방 코드" aria-label="방 코드 4자리" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="line" type="submit">방 코드로 입장</button></form>
+    </div>
+    <div id="room-on" hidden>
+      <div class="rtop"><p>방 코드<b id="room-id"></b></p><button id="room-new" type="button">새로고침</button></div>
+      <ol id="board"></ol>
+      <button class="go" id="room-copy" type="button"><span>방 링크 복사</span></button>
+      <button id="room-out" type="button">다른 방 만들거나 들어가기</button>
+    </div>
+    <p id="room-msg" role="status" hidden></p>
+    <p class="note">닉네임과 기록은 방 코드를 아는 사람 모두에게 보여요. 실명이나 연락처는 적지 마세요</p>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
 "use strict";
-/* DATA: 정본은 기획 폴더의 배그MBTI 정본데이터 JSON(v3). 말과 점수를 여기서 바꾸지 않는다 */
+/* DATA: 정본은 기획 폴더의 배그MBTI 정본데이터 JSON(v4). 말과 점수를 여기서 바꾸지 않는다 */
 var D = {
 "meta":{"title":"배그 반응속도 & 배그 MBTI 테스트","heroHeadline":"내 배그 반응속도랑 플레이 성향, 어떤 프로랑 제일 닮았을까?","heroSub":"프로 평균 150~180ms vs 일반 유저 250ms! 반응속도 체크하고 배그 성향이랑 6각 능력치까지 바로 뽑아 보세요","startButton":"테스트 시작하기","nextButton":"다음 상황","reactionIntro":{"waitText":"화면이 초록색으로 바뀌면 바로 터치!","tooEarlyText":"어허 너무 빨라요! 초록색 뜨고 눌러 주세요","goText":"지금 터치!","rounds":3,"tiers":[{"id":"tier_1","maxMs":150,"label":"반응속도 괴물 (최상위 1%)","comment":"손가락에 모터 달았나요? 순간 반응은 이미 1티어급! 여기에 자리 먹는 눈만 얹으면 교전 승률 미칩니다"},{"id":"tier_2","maxMs":185,"label":"프로 컷 통과 (상위 3%)","comment":"반응속도만 보면 프로 스크림 나가도 안 밀릴 수준! 각 먼저 열고 초탄 꽂으면 웬만한 맞샷은 다 이깁니다"},{"id":"tier_3","maxMs":225,"label":"탄탄한 빡겜 피지컬 (상위 15%)","comment":"실전에서 충분히 날카로운 반응속도예요! 여기서 티어 확 올리려면 무리한 맞샷보다 자리 선점이 훨씬 빠릅니다"},{"id":"tier_4","maxMs":270,"label":"배그 실전 평균대","comment":"배그는 순수 반응속도 게임이 아니라 먼저 보고 쏘는 게임! 회전각이랑 타이밍만 잡으면 170ms 유저도 충분히 잡습니다"},{"id":"tier_5","maxMs":9999,"label":"뇌지컬 승부형","comment":"정면 반응 싸움은 굳이 안 붙어도 돼요! 연막, 고지대, 선점 타이밍으로 판을 유리하게 짜면 승률이 확 올라갑니다"}]}},
 "axes":{"CF":{"pos":"C","neg":"F","posName":"교전 지향","negName":"자리 선점"},"AS":{"pos":"A","neg":"S","posName":"1선 진입","negName":"포탑 백업"},"BI":{"pos":"B","neg":"I","posName":"메인 오더","negName":"깔끔 브리핑"},"RK":{"pos":"R","neg":"K","posName":"치킨 최우선","negName":"킬 본능"}},
@@ -420,24 +512,29 @@ var D = {
 {"id":18,"situation":"오늘 막판 엔딩","prompt":"오늘 마지막 판 끝내고 배그 끌 때, 제일 기분 좋고 기억에 남는 판은?","options":[{"text":"킬은 적어도 완벽한 자리 먹기랑 깔끔한 팀합으로 먹은 무실점 치킨 판!","axis":{"F":1,"R":2},"subtype":{"A":2},"radar":{"orderMacro":10,"teamBrief":10}},{"text":"2등으로 아쉽게 끝나도 스쿼드 합 맞춰서 20킬 트럭 몰며 교전 씹어 먹은 판!","axis":{"C":1,"K":2},"subtype":{"B":2},"radar":{"entryBreak":12,"reactionAim":10}},{"text":"팀원 다 죽은 1대3 막판에서 미친 클러치로 역전 치킨 뽑아 낸 판!","axis":{"A":1,"K":2},"subtype":{"B":2},"radar":{"clutchSurvive":14,"reactionAim":8}},{"text":"내 브리핑이랑 연막 세이브 덕분에 팀원들이 오늘 진짜 편했다 해 준 판!","axis":{"S":1,"I":1,"R":1},"subtype":{"A":2},"radar":{"teamBrief":14,"clutchSurvive":6}}]}
 ],
 "types":{
-"CABR":{"code":"CABR","koreanAxes":"교전 지향 / 1선 진입 / 메인 오더 / 치킨 최우선","title":"1선 뚫고 치킨 챙기는 행동파 오더","summary":"말로만 시키는 게 아니라 본인이 직접 1선에서 각 뚫고 킬 만들면서 팀 전체를 치킨까지 데려가는 타입이에요. 제일 위험한 자리를 먼저 열어 주니까 팀원들이 자연스럽게 믿고 따라옵니다. 교전 각 보는 눈이랑 판 마무리 감각 둘 다 챙긴 육각형 리더예요.","subtypeA":"침착 계산형 행동파 오더! 들어갈 각이랑 뺄 각을 1초 만에 재고 움직여서 팀 전체 생존율이 진짜 높아요.","subtypeB":"노빠꾸 승부형 행동파 오더! 빈틈 보이면 바로 선봉으로 꽂아 들어가 교전 한 번으로 판 흐름을 통째로 가져와요.","muriTip":"샷발이랑 오더 둘 다 좋은데 가끔 혼자 너무 깊게 들어갈 때만 팀원 거리 한 번 체크하면 진짜 무섭습니다!","bestMatch":"FSIR","pro":{"name":"Pio (피오, 차승훈)","teamHistory":"전 Gen.G (PGC 2019 우승 레전드)","playstyle":"한국 배그를 대표하는 공격형 메인 오더 겸 1선 에이스였습니다. 국제대회에서 직접 앞장서 스카우트와 1선 돌파로 변수를 만들면서도 팀 전체의 치킨 운영을 동시에 이끌었던 플레이로 유명해요.","whyMatch":"직접 1선에서 각을 뚫으면서도 끝까지 치킨이라는 목표를 놓치지 않는 행동파 리더 성향이 피오 선수와 제일 닮아 있습니다."}},
-"CABK":{"code":"CABK","koreanAxes":"교전 지향 / 1선 진입 / 메인 오더 / 킬 본능","title":"외곽 싹 미는 노빠꾸 돌격 오더","summary":"총소리 나면 피하기보다 스쿼드 통째로 끌고 가서 외곽을 시원하게 밀어 버리는 공격형 오더예요. 숨어 있다 애매하게 죽는 걸 제일 싫어하고, 먼저 압박 걸고 싸울 때 샷발이랑 판단이 제일 잘 터집니다. 팀 텐션이랑 화력을 확 끌어올리는 엔진 타입이에요.","subtypeA":"침착 계산형 돌격 오더! 거칠어 보여도 실제로는 투척물이랑 진입 각을 꼼꼼히 맞춘 뒤 외곽을 깔끔하게 지워요.","subtypeB":"노빠꾸 승부형 돌격 오더! 싸움 각 보이면 바로 돌격 콜 날려서 상대가 자리 잡을 틈도 없이 밀어 버려요.","muriTip":"화력이랑 추진력 최고! 4페이즈 넘어가서는 킬 욕심 딱 한 번만 눌러 주고 자리 굳히면 치킨이 쏟아집니다","bestMatch":"CSIR","pro":{"name":"Jeemzz (짐즈, Jim Gunnar Eliassen)","teamHistory":"전 Team Liquid 및 FaZe Clan (유럽 외곽 돌파 레전드)","playstyle":"유럽 특유의 강력한 외곽 교전 돌파를 상징하는 베테랑 엔트리 겸 오더 출신입니다. 대담한 1선 라인전과 거침없는 교전 개시 콜로 수많은 국제대회에서 스쿼드 화력을 이끌었어요.","whyMatch":"피하지 않고 정면으로 외곽을 뚫으며 팀 전체 공격 템포를 끌어올리는 스타일이 짐즈 선수와 꼭 닮았습니다."}},
-"CAIR":{"code":"CAIR","koreanAxes":"교전 지향 / 1선 진입 / 깔끔 브리핑 / 치킨 최우선","title":"말 짧고 샷 매서운 1선 해결사","summary":"쓸데없는 말은 줄이고 필요한 팩트만 딱 짚어 주면서, 승부처마다 1선에서 킬 따내 치킨을 안기는 에이스예요. 오더 의도를 빨리 캐치해서 샷발로 증명하니까 어느 스쿼드에 들어가도 모셔 가려 합니다. 시원한 돌파력이랑 치킨 중심의 냉정함을 동시에 갖췄어요.","subtypeA":"침착 계산형 1선 해결사! 무리한 1대 다수보다 깔끔한 1대1 교환비랑 생존 각을 챙기면서 안정적으로 킬을 쌓아요.","subtypeB":"노빠꾸 승부형 1선 해결사! 위기 순간 과감한 각 벌리기랑 클러치 샷으로 지던 판을 단숨에 뒤집어 버려요.","muriTip":"어느 팀 가도 사랑받는 육각형 에이스! 1선 진입 직전 상대 SR 위치만 1초 더 체크하면 빈틈이 없어요","bestMatch":"FSBR","pro":{"name":"seoul (서울, 조기열)","teamHistory":"PGC 2023 우승 MVP 및 PNC 2023 우승 MVP","playstyle":"국제대회 MVP로 입증된 올라운드 메인 프래거입니다. 군더더기 없는 판단과 1선 돌파력, 그리고 결정적 순간 팀에 우승을 안기는 미친 클러치 능력으로 해설진 극찬을 받아 왔어요.","whyMatch":"화려한 말보다 확실한 1선 교전 해결력과 승리 지향 플레이로 팀의 에이스가 되는 모습이 서울 선수와 닮았습니다."}},
-"CAIK":{"code":"CAIK","koreanAxes":"교전 지향 / 1선 진입 / 깔끔 브리핑 / 킬 본능","title":"샷발로 판 찢는 순수 메인 프래거","summary":"복잡한 눈치 싸움보다 내 에임이랑 반응속도를 믿고 1선에서 상대를 찍어 누르는 순수 교전파예요. 총알 날아다니는 난전일수록 집중력이 확 올라가고, 손 한 번 풀리면 혼자 스쿼드 하나를 갈아 버립니다. 배그의 진짜 재미는 시원한 킬로그에 있다고 믿는 타입이에요.","subtypeA":"침착 계산형 메인 프래거! 교전을 즐기되 엄폐물이랑 헤드라인 각을 차갑게 유지하면서 미친 딜량을 뽑아내요.","subtypeB":"노빠꾸 승부형 메인 프래거! 0.1초 반사신경이랑 과감한 무빙으로 상대 예상을 완전히 깨부수는 화력형이에요.","muriTip":"교전 센스는 타고났어요! 불리한 각에서 한 발 더 쏘고 싶은 욕심만 끊어 주면 평균딜이 확 뜁니다","bestMatch":"CSBK","pro":{"name":"Aixleft (에이엑스레프트, Zuo Zixuan)","teamHistory":"PeRo (Petrichor Road, PCL 다수 우승 및 글로벌 최상위 프래거)","playstyle":"세계 최정상급 순수 에임과 폭발적인 교전 캐리력으로 유명한 슈퍼 프래거입니다. 불리한 지형에서도 압도적인 개인 샷발로 킬을 쓸어 담으며 팀의 화력을 끝까지 끌어올려요.","whyMatch":"순수 교전 재미와 1선 폭발력으로 판을 지배하려는 프래거 본능이 에이엑스레프트 선수와 가장 닮아 있습니다."}},
-"CSBR":{"code":"CSBR","koreanAxes":"교전 지향 / 포탑 백업 / 메인 오더 / 치킨 최우선","title":"판 읽고 팀 살리는 세이브 오더","summary":"한 발짝 뒤에서 전장 전체를 넓게 보면서, 정확한 백업 샷이랑 투척물로 팀원 살리고 치킨까지 짜내는 베테랑 스타일이에요. 무리해서 혼자 튀어나가기보다 교전 구도를 유리하게 비틀어 팀원이 편하게 싸우게 만들어 줍니다. 후반 난전 갈수록 진가가 나와요.","subtypeA":"침착 계산형 세이브 오더! 팀원 체력이랑 적 위치, 남은 연막까지 계산하면서 완벽한 세이브 각을 짜요.","subtypeB":"노빠꾸 승부형 세이브 오더! 위기 순간 과감한 역습 콜이랑 정확한 수류탄 한 방으로 판을 단숨에 뒤집어요.","muriTip":"운영 밸런스가 정말 좋아요! 유리한 점서클에서 상대 물자 말리는 타이밍만 더 날카롭게 쓰면 끝판왕입니다","bestMatch":"CAIR","pro":{"name":"Loki (로키, 박정영)","teamHistory":"PGI, PGC, PNC 최다 국제대회 우승 레전드","playstyle":"전장을 넓게 읽는 시야와 세컨드 오더 감각, 그리고 위기마다 팀을 살려내는 세이브 플레이의 장인으로 꼽힙니다. 화려한 1선 뒤에서 스쿼드 승률을 가장 크게 끌어올린 베테랑 서포터예요.","whyMatch":"교전 흐름을 읽고 백업과 오더로 팀을 끝까지 치킨으로 데려가는 노련함이 로키 선수와 가장 닮았습니다."}},
-"CSBK":{"code":"CSBK","koreanAxes":"교전 지향 / 포탑 백업 / 메인 오더 / 킬 본능","title":"각 잠그고 판 흔드는 화력 포탑 오더","summary":"묵직한 중장거리 DMR이랑 AR 샷으로 적 시선을 꽉 묶어 두고, 피 깎자마자 팀원 밀기 콜을 날리는 화력형 오더예요. 내가 각 잠그고 있으면 적이 고개 못 든다는 자신감이 있고, 시원한 장거리 킬이랑 팀 합 돌파를 둘 다 즐깁니다.","subtypeA":"침착 계산형 포탑 오더! 냉정한 거리 조절이랑 정확한 리드샷으로 상대 피를 말린 뒤 확실한 턴에 진입을 불러요.","subtypeB":"노빠꾸 승부형 포탑 오더! 적 한 명만 피 깎여도 바로 템포 올려서 화력으로 상대 진영을 밀어 버려요.","muriTip":"중장거리 포탑 화력이 든든해요! 팀원 진입 직전에 낚시 각만 미리 콜해 주면 스쿼드 화력이 두 배로 터집니다","bestMatch":"CAIK","pro":{"name":"Inonix (이노닉스, 나희주)","teamHistory":"PGC 2023 우승 및 PNC 우승 (대한민국 대표 장거리 화력 축)","playstyle":"냉철한 DMR과 AR 장거리 화력, 넓은 시야로 상대 이동 각을 봉쇄하는 데 특화된 선수입니다. 국제대회 해설마다 극찬받는 정밀한 각 장악력과 흔들림 없는 중장거리 샷발이 상징이에요.","whyMatch":"차가운 중장거리 화력으로 교전 주도권을 쥐고 팀을 이끄는 포탑 성향이 이노닉스 선수와 꼭 닮아 있습니다."}},
-"CSIR":{"code":"CSIR","koreanAxes":"교전 지향 / 포탑 백업 / 깔끔 브리핑 / 치킨 최우선","title":"빈틈없이 킬 맞춰 주는 트레이드 장인","summary":"튀는 개인 플레이보다 팀원 바로 뒤에서 깔끔한 트레이드 킬이랑 정확한 팩트 브리핑으로 스쿼드 완성도를 올리는 숨은 MVP예요. 팀원이 눕더라도 내가 바로 같이 눕혀서 교환비를 맞춰 내고, 연막 커버 타이밍이 칼같아서 같이 뛰면 승률이 확 올라갑니다.","subtypeA":"침착 계산형 트레이드 장인! 절대 고립 안 되는 거리를 유지하면서 빈틈없는 커버 샷으로 팀 실수를 지워 줘요.","subtypeB":"노빠꾸 승부형 트레이드 장인! 팀원이 교전 열자마자 번개처럼 각 맞춰서 순식간에 2대1 킬 교환을 만들어요.","muriTip":"모든 스쿼드가 데려가고 싶어 하는 보석 타입! 가끔은 내가 먼저 과감하게 킬각 여는 연습도 해보세요","bestMatch":"CABK","pro":{"name":"Kickstart (킥스타트, Matt Smith)","teamHistory":"Team Falcons (북미 정상급 팀플레이 프래거)","playstyle":"팀 합을 최우선으로 두는 묵직한 트레이드 킬 장인입니다. 군더더기 없는 포지셔닝과 팀원 교전 직후 곧바로 따라붙는 커버 화력으로 스쿼드의 교전 안정성을 극한까지 끌어올려요.","whyMatch":"개인 욕심보다 팀 합과 정확한 트레이드, 든든한 백업으로 치킨을 만드는 성향이 킥스타트 선수와 똑 닮았습니다."}},
-"CSIK":{"code":"CSIK","koreanAxes":"교전 지향 / 포탑 백업 / 깔끔 브리핑 / 킬 본능","title":"엄폐 끼고 뚝배기 따는 냉정 저격러","summary":"엄폐물 딱 끼고 차갑고 정교한 에임으로 중장거리에서 계속 기절 띄우는 킬 수확형 백업러예요. 무리하게 몸을 안 열면서도 교전만 붙으면 팀에서 제일 높은 딜이랑 킬을 뽑아냅니다. 차분한 생존력 뒤에 매서운 샷발을 숨기고 있는 타입이에요.","subtypeA":"침착 계산형 냉정 저격러! 완벽한 엄폐와 거리 유지를 바탕으로 상대한테 빈틈 하나 안 주고 킬을 쌓아요.","subtypeB":"노빠꾸 승부형 냉정 저격러! 상대가 0.3초만 고개 내밀어도 바로 헤드라인 꽂아 교전 구도를 부숴 버려요.","muriTip":"중거리 샷이 강력한 무기! 기절 띄운 뒤 팀원이랑 노힐 폭 진입 타이밍만 맞추면 킬이 훨씬 빨리 늡니다","bestMatch":"FABK","pro":{"name":"Ubah (우바, Ivan Kapustin)","teamHistory":"전 FaZe Clan 및 NAVI (유럽 최정상급 라이플러 레전드)","playstyle":"얼음장처럼 차가운 에임과 뛰어난 엄폐 생존력을 겸비한 전설적인 중장거리 라이플러입니다. 불리한 구도에서도 안 급하고 정밀한 샷으로 킬을 쓸어 담으며 수많은 명장면을 남겼어요.","whyMatch":"엄폐를 활용한 차분한 생존력과 치명적인 중장거리 킬 결정력이 우바 선수의 플레이와 가장 닮았습니다."}},
-"FABR":{"code":"FABR","koreanAxes":"자리 선점 / 1선 진입 / 메인 오더 / 치킨 최우선","title":"꿀자리 먼저 찍고 뚫는 선점 오더","summary":"다음 서클 핵심 자리를 남들보다 한 박자 먼저 읽어내고, 필요하면 본인이 1선으로 꽂아 들어가 그 자리를 뺏어 오는 완성형 오더예요. 아무 데서나 안 싸우고 꼭 먹어야 할 자리만 골라 치기 때문에 대회 정석에 제일 가까운 플레이를 합니다.","subtypeA":"침착 계산형 선점 오더! 차 보존이랑 인서클 타이밍을 깔끔하게 맞춰서 손실 없이 핵심 자리를 먹어요.","subtypeB":"노빠꾸 승부형 선점 오더! 비어 있는 꿀자리 보이면 바로 과감한 차 돌파를 불러 상대 허를 찔러요.","muriTip":"대회 메타에 제일 가까운 타입! 인원 역산이랑 차 살려 두는 습관만 더 얹으면 치킨율이 확 올라갑니다","bestMatch":"FSIR","pro":{"name":"hwinn (흐윈, Hunter Winn)","teamHistory":"Team Falcons (전 Soniqs, PGC 우승 메인 IGL)","playstyle":"정밀한 서클 설계와 결단력 있는 교전 템포 조절로 유명한 정상급 메인 IGL입니다. 자리 선점 타이밍을 기가 막히게 잡으면서도 필요할 때는 직접 1선 돌파까지 해내는 리더십이 강점이에요.","whyMatch":"서클을 먼저 읽고 필요한 순간 과감하게 뚫어 자리를 뺏어 치킨을 만드는 스타일이 흐윈 선수와 닮아 있습니다."}},
-"FABK":{"code":"FABK","koreanAxes":"자리 선점 / 1선 진입 / 메인 오더 / 킬 본능","title":"자리 먹고 쓸어 담는 폭발 돌파러","summary":"좋은 자리부터 먼저 잡아 두고, 타이밍 열리는 순간 근중거리 폭발력으로 주변 팀을 단숨에 녹여 버리는 스마트 전투파예요. 그냥 숨어 버티기만 하는 걸 싫어해서 각 잡히는 순간 바로 밀어 붙입니다.","subtypeA":"침착 계산형 폭발 돌파러! 상대가 동선 낭비하게 기다렸다가 투척물이랑 같이 빈틈을 정확히 찔러 들어가요.","subtypeB":"노빠꾸 승부형 폭발 돌파러! 교전 각 열리는 순간 누구보다 빠른 템포로 근중거리 밀기를 감행해 판을 쓸어 버려요.","muriTip":"자리 감각이랑 돌파 화력이 둘 다 좋아요! 거점 밀기 직전 투척물 분배만 챙기면 패배 없는 스쿼드 됩니다","bestMatch":"CSIK","pro":{"name":"Salute (살루트, 우제현)","teamHistory":"PGC 2023 우승 및 국내외 최정상급 메인 프래거","playstyle":"PWS와 PGC 무대에서 입증된 폭발적 근중거리 돌파의 대명사입니다. 팀이 잡아 둔 타이밍과 공간을 바탕으로 순식간에 1선 교전을 터뜨리며 상대 진영을 무너뜨리는 화력이 압도적이에요.","whyMatch":"유리한 타이밍 잡자마자 근중거리 돌파력으로 판을 휩쓰는 시원한 스타일이 살루트 선수와 닮았습니다."}},
-"FAIR":{"code":"FAIR","koreanAxes":"자리 선점 / 1선 진입 / 깔끔 브리핑 / 치킨 최우선","title":"앞길 먼저 열어 주는 기동 스카우트","summary":"누구보다 빠르게 앞쪽 지형이랑 빈 자리를 정찰해서 팀에 안전한 길을 열어 주고, 마주친 1대1 싸움까지 깔끔하게 이겨 주는 기동형 엔트리예요. 쓸데없는 싸움은 피하면서도 꼭 먹어야 할 자리는 몸으로 뚫어내고 현장 정보를 바로 배달합니다.","subtypeA":"침착 계산형 스카우트! 차를 안 터뜨리고 안전한 시야각만 체크하고 빠져나와서 팀 전체 사고사를 막아 줘요.","subtypeB":"노빠꾸 승부형 스카우트! 정찰하다 고립된 적 만나면 번개 같은 1대1 샷으로 먼저 눕히고 팀을 불러들여요.","muriTip":"군더더기 없는 실전파! 이동 중 하차 엄폐 각이랑 팀원 합류 거리만 유지하면 티어가 쭉 올라갑니다","bestMatch":"FSBR","pro":{"name":"Heaven (헤븐, 김태성)","teamHistory":"DN 프릭스 (국내외 최상위 기동 스카우트 엔트리)","playstyle":"빠른 기동력을 앞세운 정찰 플레이와 날카로운 1대1 돌파 능력이 강점입니다. 팀보다 한 발 앞서 빈 공간과 적 정보를 확보해 오더 선택지를 넓혀 주고 근접전도 깔끔하게 해결해요.","whyMatch":"팀의 눈이 되어 먼저 자리를 개척하고 마주친 1선 교전까지 책임지는 기동형 스타일이 헤븐 선수와 똑 닮았습니다."}},
-"FAIK":{"code":"FAIK","koreanAxes":"자리 선점 / 1선 진입 / 깔끔 브리핑 / 킬 본능","title":"각 깨고 들어가는 클러치 닌자","summary":"남들 전혀 예상 못 할 빈 공간으로 쓱 파고들어 옆구리를 터뜨리고, 1대 다수 위기에서도 변칙 무빙이랑 센스로 역전각을 뽑아내는 변수 메이커예요. 뻔한 정석보다 창의적인 포지셔닝이랑 짜릿한 클러치로 하이라이트 장면을 도맡아 만듭니다.","subtypeA":"침착 계산형 클러치 닌자! 적 시야 사각지대를 치밀하게 계산해 조용히 파고든 뒤 깔끔한 기습 킬을 따내요.","subtypeB":"노빠꾸 승부형 클러치 닌자! 상식을 깨는 변칙 무빙이랑 과감한 1대 다수 클러치로 관전하는 팀원들 입을 떡 벌어지게 해요.","muriTip":"변수 만드는 능력은 최상급! 팀원 커버가 닿는 최대 거리만 머리에 두고 움직이면 고립사 없이 캐리할 수 있어요","bestMatch":"FSBK","pro":{"name":"TGLTN (티글튼, James Giezen)","teamHistory":"Team Falcons (전 Soniqs, PGC 우승 글로벌 슈퍼스타)","playstyle":"상식을 깨는 변칙 무빙, 차량과 지형을 활용한 창의적인 침투, 그리고 불가능해 보이는 1대 다수 클러치를 성공시키는 세계 최고 인기 슈퍼스타 프래거입니다.","whyMatch":"예측 불가능한 각 침투와 짜릿한 클러치로 판을 뒤집는 천재형 플레이 감각이 티글튼 선수와 가장 닮아 있습니다."}},
-"FSBR":{"code":"FSBR","koreanAxes":"자리 선점 / 포탑 백업 / 메인 오더 / 치킨 최우선","title":"서클 체스 두는 뇌지컬 메인 IGL","summary":"초반부터 최종 서클까지 차 동선, 물자, 타 팀 위치, 지형 높낮이를 체스판처럼 읽어내는 두뇌파 오더예요. 운에 맡기는 싸움을 싫어하고, 싸우기 전에 이미 이겨 놓은 꿀자리를 선점해서 안정적으로 치킨을 수확하는 정통 운영파입니다.","subtypeA":"침착 계산형 뇌지컬 IGL! 모든 변수를 차분하게 정리해서 안 풀리는 서클에서도 팀을 상위권으로 살려내요.","subtypeB":"노빠꾸 승부형 뇌지컬 IGL! 남들 눈치 볼 때 빈 중앙을 꿰뚫어 보고 과감한 승부수 동선으로 판을 가져와요.","muriTip":"운영 시야가 이미 탄탄해요! 오더를 3초 브리핑으로 더 짧게 압축하면 팀원 움직임이 훨씬 빨라집니다","bestMatch":"CAIR","pro":{"name":"BatulinS (바툴린스, Aleksandr Batulin)","teamHistory":"Twisted Minds (유럽 최강 매크로 서클 운영 IGL)","playstyle":"수년간 국제대회 최상위권을 지켜온 유럽 최고의 매크로 IGL입니다. 치밀한 서클 예측과 기복 없는 동선 설계, 후반부 완벽한 정보 통제로 경기 전체를 지배해요.","whyMatch":"감정적 교전보다 한 수 앞을 내다보는 정교한 서클 운영으로 치킨을 설계하는 스타일이 바툴린스 선수와 닮았습니다."}},
-"FSBK":{"code":"FSBK","koreanAxes":"자리 선점 / 포탑 백업 / 메인 오더 / 킬 본능","title":"고지대 잠그고 킬 먹는 판짜기 오더","summary":"제일 좋은 고지대랑 꿀자리를 먼저 먹어 둔 뒤, 인서클하러 들어오는 팀들을 포탑 화력으로 싹 정리해 버리는 실속형 오더예요. 판을 치밀하게 짜면서도 교전 열리면 화끈하게 킬 포인트를 쓸어 담습니다.","subtypeA":"침착 계산형 판짜기 오더! 방어 각이랑 백업 라인을 빈틈없이 깔아서 들어오는 적을 손실 없이 막아내요.","subtypeB":"노빠꾸 승부형 판짜기 오더! 고지대 시야를 바탕으로 주변 교전에 적극 껴들어 킬이랑 자리를 동시에 챙겨요.","muriTip":"고지대 정보전 이해도가 높아요! 밀리는 서클에서 차 돌파 결단만 5초 더 빨리 내리면 완벽해집니다","bestMatch":"FAIK","pro":{"name":"Gyumin (규민, 심규민)","teamHistory":"DN 프릭스 (전 광동 프릭스, PWS 우승 핵심 오더 및 서포터)","playstyle":"치밀한 판 짜기와 안정적인 백업 오더로 팀의 뼈대를 잡아 주는 전략가입니다. 유리한 구도를 먼저 만든 뒤 팀원들 화력이 최대한 터지게 각과 타이밍을 설계하는 능력이 뛰어나요.","whyMatch":"안정적인 자리 설계 위에 날카로운 화력 백업을 얹어 판을 주도하는 스타일이 규민 선수와 가장 닮아 있습니다."}},
-"FSIR":{"code":"FSIR","koreanAxes":"자리 선점 / 포탑 백업 / 깔끔 브리핑 / 치킨 최우선","title":"멘탈 잡고 끝까지 살리는 만능 깐부","summary":"흔들리지 않는 멘탈, 아낌없는 연막 세이브, 그리고 군더더기 없는 깔끔한 브리핑으로 팀 바닥을 단단하게 받쳐 주는 타입이에요. 무리한 욕심 안 부리고 끝까지 살아남아 결정적 순간 팀을 살려내서, 한 번 같이 뛰어 본 사람들은 무조건 다시 찾는 1티어 깐부입니다.","subtypeA":"침착 계산형 만능 깐부! 난전 속에서도 제일 차분하게 팀 멘탈을 잡고 끝까지 살아남아 기적의 순위를 방어해요.","subtypeB":"노빠꾸 승부형 만능 깐부! 평소엔 든든하게 뒤를 받치다가 팀이 위기에 몰리면 놀라운 집중력으로 결정적 킬을 뽑아요.","muriTip":"팀에 한 명 있으면 승률이 달라지는 보석! 교전할 때 나도 1인분 딜 꽂는 타이밍만 조금 더 챙기면 완벽해요","bestMatch":"CABR","pro":{"name":"Esther (에스더, 고정완)","teamHistory":"전 Gen.G (PGC 2019 우승 레전드 서포터)","playstyle":"세계 챔피언 Gen.G의 든든한 후방을 책임졌던 정통 서포터 레전드입니다. 극한 상황에서도 흔들리지 않는 생존력과 정확한 연막 지원, 팀 전체 멘탈을 잡아 주는 안정감이 트레이드마크였어요.","whyMatch":"묵묵히 뒤를 지키며 생존과 지원으로 스쿼드를 치킨까지 안착시키는 든든함이 에스더 선수와 꼭 닮았습니다."}},
-"FSIK":{"code":"FSIK","koreanAxes":"자리 선점 / 포탑 백업 / 깔끔 브리핑 / 킬 본능","title":"기복 없는 정석 2선 마무리 에이스","summary":"좋은 자리 먼저 잡고 2선에서 흔들림 없는 정석 에임으로 상대 빈틈을 깔끔하게 마무리하는 해결사예요. 무리하게 튀지 않으면서도 싸움마다 꾸준하게 제 몫 이상의 킬과 딜을 뽑아서 스쿼드 화력 기복을 싹 없애 줍니다.","subtypeA":"침착 계산형 마무리 에이스! 정석 엄폐 각이랑 차분한 사격 템포로 교전 후반 마무리 성공률이 진짜 높아요.","subtypeB":"노빠꾸 승부형 마무리 에이스! 2선에서 각 보다가 적이 열리는 찰나에 연속 킬로 단숨에 교전을 끝내 버려요.","muriTip":"각 잡는 눈이랑 기복 없는 샷발이 강점! 자리 바꿀 타이밍 안 놓치게 차 위치만 항상 곁에 챙겨 두세요","bestMatch":"CABR","pro":{"name":"Taemin (태민, 강태민)","teamHistory":"전 Gen.G (PGC 2019 우승 정석 2선 백업 레전드)","playstyle":"PGC 우승 당시 1선 에이스들 뒤를 단단히 받치며 기복 없는 정석 2선 백업과 깔끔한 교전 마무리 능력을 보여 준 레전드입니다. 필요한 순간 정확한 화력으로 스쿼드의 빈틈을 메워 줬어요.","whyMatch":"좋은 자리에서 흔들림 없는 2선 샷발로 교전을 깔끔하게 끝내는 스타일이 태민 선수와 가장 닮았습니다."}}
+"CABR":{"code":"CABR","koreanAxes":"교전 지향 / 1선 진입 / 메인 오더 / 치킨 최우선","title":"1선 뚫고 치킨 챙기는 행동파 오더","summary":"말로만 시키는 게 아니라 본인이 직접 1선에서 각 뚫고 킬 만들면서 팀 전체를 치킨까지 데려가는 타입이에요. 제일 위험한 자리를 먼저 열어 주니까 팀원들이 자연스럽게 믿고 따라옵니다. 교전 각 보는 눈이랑 판 마무리 감각 둘 다 챙긴 육각형 리더예요.","subtypeA":"침착 계산형 행동파 오더! 들어갈 각이랑 뺄 각을 1초 만에 재고 움직여서 팀 전체 생존율이 진짜 높아요.","subtypeB":"노빠꾸 승부형 행동파 오더! 빈틈 보이면 바로 선봉으로 꽂아 들어가 교전 한 번으로 판 흐름을 통째로 가져와요.","muriTip":"샷발이랑 오더 둘 다 좋은데 가끔 혼자 너무 깊게 들어갈 때만 팀원 거리 한 번 체크하면 진짜 무섭습니다!","bestMatch":"FSIR","pro":{"name":"Pio (피오, 차승훈)","teamHistory":"전 Gen.G (PGC 2019 우승 레전드)","playstyle":"한국 배그를 대표하는 공격형 메인 오더 겸 1선 에이스였습니다. 국제대회에서 직접 앞장서 스카우트와 1선 돌파로 변수를 만들면서도 팀 전체의 치킨 운영을 동시에 이끌었던 플레이로 유명해요.","whyMatch":"직접 1선에서 각을 뚫으면서도 끝까지 치킨이라는 목표를 놓치지 않는 행동파 리더 성향이 피오 선수와 제일 닮아 있습니다.","youtubeQuery":"PUBG Pio 피오 highlights","highlightButton":"유튜브에서 Pio 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Pio%20%ED%94%BC%EC%98%A4%20highlights"}},
+"CABK":{"code":"CABK","koreanAxes":"교전 지향 / 1선 진입 / 메인 오더 / 킬 본능","title":"외곽 싹 미는 노빠꾸 돌격 오더","summary":"총소리 나면 피하기보다 스쿼드 통째로 끌고 가서 외곽을 시원하게 밀어 버리는 공격형 오더예요. 숨어 있다 애매하게 죽는 걸 제일 싫어하고, 먼저 압박 걸고 싸울 때 샷발이랑 판단이 제일 잘 터집니다. 팀 텐션이랑 화력을 확 끌어올리는 엔진 타입이에요.","subtypeA":"침착 계산형 돌격 오더! 거칠어 보여도 실제로는 투척물이랑 진입 각을 꼼꼼히 맞춘 뒤 외곽을 깔끔하게 지워요.","subtypeB":"노빠꾸 승부형 돌격 오더! 싸움 각 보이면 바로 돌격 콜 날려서 상대가 자리 잡을 틈도 없이 밀어 버려요.","muriTip":"화력이랑 추진력 최고! 4페이즈 넘어가서는 킬 욕심 딱 한 번만 눌러 주고 자리 굳히면 치킨이 쏟아집니다","bestMatch":"CSIR","pro":{"name":"Heather (헤더, 차지훈)","teamHistory":"T1 (2026 PNC 대한민국 국가대표, 폭발적 돌파 메인 프래거)","playstyle":"화끈한 1선 돌파와 빠른 교전 템포로 상대 진영을 흔드는 현역 핵심 프래거입니다. 과감하게 각을 열고 싸움을 주도하며 스쿼드의 공격 화력을 단숨에 끌어올리는 플레이가 돋보여요.","whyMatch":"피하지 않고 정면 교전으로 외곽을 뚫으며 팀 공격 템포를 확 올리는 스타일이 헤더 선수와 꼭 닮았습니다.","youtubeQuery":"PUBG T1 Heather 헤더 highlights","highlightButton":"유튜브에서 Heather 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20T1%20Heather%20%ED%97%A4%EB%8D%94%20highlights"}},
+"CAIR":{"code":"CAIR","koreanAxes":"교전 지향 / 1선 진입 / 깔끔 브리핑 / 치킨 최우선","title":"말 짧고 샷 매서운 1선 해결사","summary":"쓸데없는 말은 줄이고 필요한 팩트만 딱 짚어 주면서, 승부처마다 1선에서 킬 따내 치킨을 안기는 에이스예요. 오더 의도를 빨리 캐치해서 샷발로 증명하니까 어느 스쿼드에 들어가도 모셔 가려 합니다. 시원한 돌파력이랑 치킨 중심의 냉정함을 동시에 갖췄어요.","subtypeA":"침착 계산형 1선 해결사! 무리한 1대 다수보다 깔끔한 1대1 교환비랑 생존 각을 챙기면서 안정적으로 킬을 쌓아요.","subtypeB":"노빠꾸 승부형 1선 해결사! 위기 순간 과감한 각 벌리기랑 클러치 샷으로 지던 판을 단숨에 뒤집어 버려요.","muriTip":"어느 팀 가도 사랑받는 육각형 에이스! 1선 진입 직전 상대 SR 위치만 1초 더 체크하면 빈틈이 없어요","bestMatch":"FSBR","pro":{"name":"seoul (서울, 조기열)","teamHistory":"Gen.G (PGC 2023 MVP 및 PNC 2023 MVP)","playstyle":"국제대회 MVP로 입증된 올라운드 메인 프래거입니다. 군더더기 없는 판단과 1선 돌파력, 그리고 결정적 순간 팀에 우승을 안기는 미친 클러치 능력으로 해설진 극찬을 받아 왔어요.","whyMatch":"화려한 말보다 확실한 1선 교전 해결력과 승리 지향 플레이로 팀의 에이스가 되는 모습이 서울 선수와 닮았습니다.","youtubeQuery":"PUBG seoul 서울 highlights","highlightButton":"유튜브에서 seoul 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20seoul%20%EC%84%9C%EC%9A%B8%20highlights"}},
+"CAIK":{"code":"CAIK","koreanAxes":"교전 지향 / 1선 진입 / 깔끔 브리핑 / 킬 본능","title":"샷발로 판 찢는 순수 메인 프래거","summary":"복잡한 눈치 싸움보다 내 에임이랑 반응속도를 믿고 1선에서 상대를 찍어 누르는 순수 교전파예요. 총알 날아다니는 난전일수록 집중력이 확 올라가고, 손 한 번 풀리면 혼자 스쿼드 하나를 갈아 버립니다. 배그의 진짜 재미는 시원한 킬로그에 있다고 믿는 타입이에요.","subtypeA":"침착 계산형 메인 프래거! 교전을 즐기되 엄폐물이랑 헤드라인 각을 차갑게 유지하면서 미친 딜량을 뽑아내요.","subtypeB":"노빠꾸 승부형 메인 프래거! 0.1초 반사신경이랑 과감한 무빙으로 상대 예상을 완전히 깨부수는 화력형이에요.","muriTip":"교전 센스는 타고났어요! 불리한 각에서 한 발 더 쏘고 싶은 욕심만 끊어 주면 평균딜이 확 뜁니다","bestMatch":"CSBK","pro":{"name":"Aixleft (에이엑스레프트, Zuo Zixuan)","teamHistory":"PeRo (Petrichor Road, PCL 다수 우승 및 글로벌 최상위 프래거)","playstyle":"세계 최정상급 순수 에임과 폭발적인 교전 캐리력으로 유명한 슈퍼 프래거입니다. 불리한 지형에서도 압도적인 개인 샷발로 킬을 쓸어 담으며 팀의 화력을 끝까지 끌어올려요.","whyMatch":"순수 교전 재미와 1선 폭발력으로 판을 지배하려는 프래거 본능이 에이엑스레프트 선수와 가장 닮아 있습니다.","youtubeQuery":"PUBG Aixleft highlights","highlightButton":"유튜브에서 Aixleft 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Aixleft%20highlights"}},
+"CSBR":{"code":"CSBR","koreanAxes":"교전 지향 / 포탑 백업 / 메인 오더 / 치킨 최우선","title":"판 읽고 팀 살리는 세이브 오더","summary":"한 발짝 뒤에서 전장 전체를 넓게 보면서, 정확한 백업 샷이랑 투척물로 팀원 살리고 치킨까지 짜내는 베테랑 스타일이에요. 무리해서 혼자 튀어나가기보다 교전 구도를 유리하게 비틀어 팀원이 편하게 싸우게 만들어 줍니다. 후반 난전 갈수록 진가가 나와요.","subtypeA":"침착 계산형 세이브 오더! 팀원 체력이랑 적 위치, 남은 연막까지 계산하면서 완벽한 세이브 각을 짜요.","subtypeB":"노빠꾸 승부형 세이브 오더! 위기 순간 과감한 역습 콜이랑 정확한 수류탄 한 방으로 판을 단숨에 뒤집어요.","muriTip":"운영 밸런스가 정말 좋아요! 유리한 점서클에서 상대 물자 말리는 타이밍만 더 날카롭게 쓰면 끝판왕입니다","bestMatch":"CAIR","pro":{"name":"Loki (로키, 박정영)","teamHistory":"PGI, PGC, PNC 최다 국제대회 우승 레전드","playstyle":"전장을 넓게 읽는 시야와 세컨드 오더 감각, 그리고 위기마다 팀을 살려내는 세이브 플레이의 장인으로 꼽힙니다. 화려한 1선 뒤에서 스쿼드 승률을 가장 크게 끌어올린 베테랑 서포터예요.","whyMatch":"교전 흐름을 읽고 백업과 오더로 팀을 끝까지 치킨으로 데려가는 노련함이 로키 선수와 가장 닮았습니다.","youtubeQuery":"PUBG Loki 로키 highlights","highlightButton":"유튜브에서 Loki 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Loki%20%EB%A1%9C%ED%82%A4%20highlights"}},
+"CSBK":{"code":"CSBK","koreanAxes":"교전 지향 / 포탑 백업 / 메인 오더 / 킬 본능","title":"각 잠그고 판 흔드는 화력 포탑 오더","summary":"묵직한 중장거리 DMR이랑 AR 샷으로 적 시선을 꽉 묶어 두고, 피 깎자마자 팀원 밀기 콜을 날리는 화력형 오더예요. 내가 각 잠그고 있으면 적이 고개 못 든다는 자신감이 있고, 시원한 장거리 킬이랑 팀 합 돌파를 둘 다 즐깁니다.","subtypeA":"침착 계산형 포탑 오더! 냉정한 거리 조절이랑 정확한 리드샷으로 상대 피를 말린 뒤 확실한 턴에 진입을 불러요.","subtypeB":"노빠꾸 승부형 포탑 오더! 적 한 명만 피 깎여도 바로 템포 올려서 화력으로 상대 진영을 밀어 버려요.","muriTip":"중장거리 포탑 화력이 든든해요! 팀원 진입 직전에 낚시 각만 미리 콜해 주면 스쿼드 화력이 두 배로 터집니다","bestMatch":"CAIK","pro":{"name":"Inonix (이노닉스, 나희주)","teamHistory":"Crazy Raccoon (PGC 2023 우승 및 PNC 우승)","playstyle":"냉철한 DMR과 AR 장거리 화력, 넓은 시야로 상대 이동 각을 봉쇄하는 데 특화된 선수입니다. 국제대회 해설마다 극찬받는 정밀한 각 장악력과 흔들림 없는 중장거리 샷발이 상징이에요.","whyMatch":"차가운 중장거리 화력으로 교전 주도권을 쥐고 팀을 이끄는 포탑 성향이 이노닉스 선수와 꼭 닮아 있습니다.","youtubeQuery":"PUBG Inonix 이노닉스 highlights","highlightButton":"유튜브에서 Inonix 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Inonix%20%EC%9D%B4%EB%85%B8%EB%8B%89%EC%8A%A4%20highlights"}},
+"CSIR":{"code":"CSIR","koreanAxes":"교전 지향 / 포탑 백업 / 깔끔 브리핑 / 치킨 최우선","title":"빈틈없이 킬 맞춰 주는 트레이드 장인","summary":"튀는 개인 플레이보다 팀원 바로 뒤에서 깔끔한 트레이드 킬이랑 정확한 팩트 브리핑으로 스쿼드 완성도를 올리는 숨은 MVP예요. 팀원이 눕더라도 내가 바로 같이 눕혀서 교환비를 맞춰 내고, 연막 커버 타이밍이 칼같아서 같이 뛰면 승률이 확 올라갑니다.","subtypeA":"침착 계산형 트레이드 장인! 절대 고립 안 되는 거리를 유지하면서 빈틈없는 커버 샷으로 팀 실수를 지워 줘요.","subtypeB":"노빠꾸 승부형 트레이드 장인! 팀원이 교전 열자마자 번개처럼 각 맞춰서 순식간에 2대1 킬 교환을 만들어요.","muriTip":"모든 스쿼드가 데려가고 싶어 하는 보석 타입! 가끔은 내가 먼저 과감하게 킬각 여는 연습도 해보세요","bestMatch":"CABK","pro":{"name":"DIEL (디엘, 김진현)","teamHistory":"DN SOOPers (묵직한 트레이드 및 화력 핵심)","playstyle":"팀 합에 딱 맞춘 묵직한 트레이드 킬과 흔들림 없는 화력 백업으로 스쿼드의 중심을 잡는 핵심 선수입니다. 아군 교전 직후 곧바로 따라붙는 커버 샷과 깔끔한 브리핑으로 팀의 완성도를 끌어올려요.","whyMatch":"개인 욕심보다 팀 합과 정확한 트레이드, 빈틈없는 백업으로 치킨을 만드는 성향이 디엘 선수와 똑 닮았습니다.","youtubeQuery":"PUBG DIEL 디엘 highlights","highlightButton":"유튜브에서 DIEL 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20DIEL%20%EB%94%94%EC%97%98%20highlights"}},
+"CSIK":{"code":"CSIK","koreanAxes":"교전 지향 / 포탑 백업 / 깔끔 브리핑 / 킬 본능","title":"엄폐 끼고 뚝배기 따는 냉정 저격러","summary":"엄폐물 딱 끼고 차갑고 정교한 에임으로 중장거리에서 계속 기절 띄우는 킬 수확형 백업러예요. 무리하게 몸을 안 열면서도 교전만 붙으면 팀에서 제일 높은 딜이랑 킬을 뽑아냅니다. 차분한 생존력 뒤에 매서운 샷발을 숨기고 있는 타입이에요.","subtypeA":"침착 계산형 냉정 저격러! 완벽한 엄폐와 거리 유지를 바탕으로 상대한테 빈틈 하나 안 주고 킬을 쌓아요.","subtypeB":"노빠꾸 승부형 냉정 저격러! 상대가 0.3초만 고개 내밀어도 바로 헤드라인 꽂아 교전 구도를 부숴 버려요.","muriTip":"중거리 샷이 강력한 무기! 기절 띄운 뒤 팀원이랑 노힐 폭 진입 타이밍만 맞추면 킬이 훨씬 빨리 늡니다","bestMatch":"FABK","pro":{"name":"Rain1ng (레인잉, 김종명)","teamHistory":"T1 (2025 PNC 대한민국 국가대표, 중장거리 각 및 교전 에이스)","playstyle":"냉철한 중장거리 각 잡기와 흔들림 없는 샷발로 상대의 빈틈을 놓치지 않는 교전 에이스입니다. 엄폐를 끼고 차분하게 교전 각을 잠그면서도 결정적 순간 뚝배기를 따내는 킬 결정력이 돋보여요.","whyMatch":"엄폐를 활용한 침착한 생존력과 치명적인 중장거리 킬 결정력이 레인잉 선수의 플레이와 가장 닮았습니다.","youtubeQuery":"PUBG T1 Rain1ng 레인잉 highlights","highlightButton":"유튜브에서 Rain1ng 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20T1%20Rain1ng%20%EB%A0%88%EC%9D%B8%EC%9E%89%20highlights"}},
+"FABR":{"code":"FABR","koreanAxes":"자리 선점 / 1선 진입 / 메인 오더 / 치킨 최우선","title":"꿀자리 먼저 찍고 뚫는 선점 오더","summary":"다음 서클 핵심 자리를 남들보다 한 박자 먼저 읽어내고, 필요하면 본인이 1선으로 꽂아 들어가 그 자리를 뺏어 오는 완성형 오더예요. 아무 데서나 안 싸우고 꼭 먹어야 할 자리만 골라 치기 때문에 대회 정석에 제일 가까운 플레이를 합니다.","subtypeA":"침착 계산형 선점 오더! 차 보존이랑 인서클 타이밍을 깔끔하게 맞춰서 손실 없이 핵심 자리를 먹어요.","subtypeB":"노빠꾸 승부형 선점 오더! 비어 있는 꿀자리 보이면 바로 과감한 차 돌파를 불러 상대 허를 찔러요.","muriTip":"대회 메타에 제일 가까운 타입! 인원 역산이랑 차 살려 두는 습관만 더 얹으면 치킨율이 확 올라갑니다","bestMatch":"FSIR","pro":{"name":"EEND (이엔드, 노태영)","teamHistory":"T1 (메인 오더 및 샷콜러, 2026 EWC 및 PGC 주력)","playstyle":"다음 서클 핵심 자리를 빠르게 읽어내고 결단력 있는 샷콜로 팀의 진입 타이밍을 지휘하는 메인 오더입니다. 자리 선점 설계 능력은 물론 필요할 때 직접 1선 돌파까지 이끌어 내는 추진력이 강점이에요.","whyMatch":"서클을 먼저 읽고 필요한 순간 과감하게 뚫어 자리를 뺏어 치킨을 만드는 스타일이 이엔드 선수와 닮아 있습니다.","youtubeQuery":"PUBG T1 EEND 이엔드 highlights","highlightButton":"유튜브에서 EEND 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20T1%20EEND%20%EC%9D%B4%EC%97%94%EB%93%9C%20highlights"}},
+"FABK":{"code":"FABK","koreanAxes":"자리 선점 / 1선 진입 / 메인 오더 / 킬 본능","title":"자리 먹고 쓸어 담는 폭발 돌파러","summary":"좋은 자리부터 먼저 잡아 두고, 타이밍 열리는 순간 근중거리 폭발력으로 주변 팀을 단숨에 녹여 버리는 스마트 전투파예요. 그냥 숨어 버티기만 하는 걸 싫어해서 각 잡히는 순간 바로 밀어 붙입니다.","subtypeA":"침착 계산형 폭발 돌파러! 상대가 동선 낭비하게 기다렸다가 투척물이랑 같이 빈틈을 정확히 찔러 들어가요.","subtypeB":"노빠꾸 승부형 폭발 돌파러! 교전 각 열리는 순간 누구보다 빠른 템포로 근중거리 밀기를 감행해 판을 쓸어 버려요.","muriTip":"자리 감각이랑 돌파 화력이 둘 다 좋아요! 거점 밀기 직전 투척물 분배만 챙기면 패배 없는 스쿼드 됩니다","bestMatch":"CSIK","pro":{"name":"Salute (살루트, 우제현)","teamHistory":"Gen.G (PGC 2023 우승 및 국내외 최정상급 메인 프래거)","playstyle":"PWS와 PGC 무대에서 입증된 폭발적 근중거리 돌파의 대명사입니다. 팀이 잡아 둔 타이밍과 공간을 바탕으로 순식간에 1선 교전을 터뜨리며 상대 진영을 무너뜨리는 화력이 압도적이에요.","whyMatch":"유리한 타이밍 잡자마자 근중거리 돌파력으로 판을 휩쓰는 시원한 스타일이 살루트 선수와 닮았습니다.","youtubeQuery":"PUBG Salute 살루트 highlights","highlightButton":"유튜브에서 Salute 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Salute%20%EC%82%B4%EB%A3%A8%ED%8A%B8%20highlights"}},
+"FAIR":{"code":"FAIR","koreanAxes":"자리 선점 / 1선 진입 / 깔끔 브리핑 / 치킨 최우선","title":"앞길 먼저 열어 주는 기동 스카우트","summary":"누구보다 빠르게 앞쪽 지형이랑 빈 자리를 정찰해서 팀에 안전한 길을 열어 주고, 마주친 1대1 싸움까지 깔끔하게 이겨 주는 기동형 엔트리예요. 쓸데없는 싸움은 피하면서도 꼭 먹어야 할 자리는 몸으로 뚫어내고 현장 정보를 바로 배달합니다.","subtypeA":"침착 계산형 스카우트! 차를 안 터뜨리고 안전한 시야각만 체크하고 빠져나와서 팀 전체 사고사를 막아 줘요.","subtypeB":"노빠꾸 승부형 스카우트! 정찰하다 고립된 적 만나면 번개 같은 1대1 샷으로 먼저 눕히고 팀을 불러들여요.","muriTip":"군더더기 없는 실전파! 이동 중 하차 엄폐 각이랑 팀원 합류 거리만 유지하면 티어가 쭉 올라갑니다","bestMatch":"FSBR","pro":{"name":"Heaven (헤븐, 김태성)","teamHistory":"DN SOOPers (2026 PNC 대한민국 국가대표, PNC 2회 우승)","playstyle":"빠른 기동력을 앞세운 정찰 플레이와 날카로운 1대1 돌파 능력이 강점입니다. 팀보다 한 발 앞서 빈 공간과 적 정보를 확보해 오더 선택지를 넓혀 주고 근접전도 깔끔하게 해결해요.","whyMatch":"팀의 눈이 되어 먼저 자리를 개척하고 마주친 1선 교전까지 책임지는 기동형 스타일이 헤븐 선수와 똑 닮았습니다.","youtubeQuery":"PUBG Heaven 헤븐 highlights","highlightButton":"유튜브에서 Heaven 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Heaven%20%ED%97%A4%EB%B8%90%20highlights"}},
+"FAIK":{"code":"FAIK","koreanAxes":"자리 선점 / 1선 진입 / 깔끔 브리핑 / 킬 본능","title":"각 깨고 들어가는 클러치 닌자","summary":"남들 전혀 예상 못 할 빈 공간으로 쓱 파고들어 옆구리를 터뜨리고, 1대 다수 위기에서도 변칙 무빙이랑 센스로 역전각을 뽑아내는 변수 메이커예요. 뻔한 정석보다 창의적인 포지셔닝이랑 짜릿한 클러치로 하이라이트 장면을 도맡아 만듭니다.","subtypeA":"침착 계산형 클러치 닌자! 적 시야 사각지대를 치밀하게 계산해 조용히 파고든 뒤 깔끔한 기습 킬을 따내요.","subtypeB":"노빠꾸 승부형 클러치 닌자! 상식을 깨는 변칙 무빙이랑 과감한 1대 다수 클러치로 관전하는 팀원들 입을 떡 벌어지게 해요.","muriTip":"변수 만드는 능력은 최상급! 팀원 커버가 닿는 최대 거리만 머리에 두고 움직이면 고립사 없이 캐리할 수 있어요","bestMatch":"FSBK","pro":{"name":"TGLTN (티글튼, James Giezen)","teamHistory":"Team Falcons (전 Soniqs, PGC 우승 글로벌 슈퍼스타)","playstyle":"상식을 깨는 변칙 무빙, 차량과 지형을 활용한 창의적인 침투, 그리고 불가능해 보이는 1대 다수 클러치를 성공시키는 세계 최고 인기 슈퍼스타 프래거입니다.","whyMatch":"예측 불가능한 각 침투와 짜릿한 클러치로 판을 뒤집는 천재형 플레이 감각이 티글튼 선수와 가장 닮아 있습니다.","youtubeQuery":"PUBG TGLTN highlights","highlightButton":"유튜브에서 TGLTN 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20TGLTN%20highlights"}},
+"FSBR":{"code":"FSBR","koreanAxes":"자리 선점 / 포탑 백업 / 메인 오더 / 치킨 최우선","title":"서클 체스 두는 뇌지컬 메인 IGL","summary":"초반부터 최종 서클까지 차 동선, 물자, 타 팀 위치, 지형 높낮이를 체스판처럼 읽어내는 두뇌파 오더예요. 운에 맡기는 싸움을 싫어하고, 싸우기 전에 이미 이겨 놓은 꿀자리를 선점해서 안정적으로 치킨을 수확하는 정통 운영파입니다.","subtypeA":"침착 계산형 뇌지컬 IGL! 모든 변수를 차분하게 정리해서 안 풀리는 서클에서도 팀을 상위권으로 살려내요.","subtypeB":"노빠꾸 승부형 뇌지컬 IGL! 남들 눈치 볼 때 빈 중앙을 꿰뚫어 보고 과감한 승부수 동선으로 판을 가져와요.","muriTip":"운영 시야가 이미 탄탄해요! 오더를 3초 브리핑으로 더 짧게 압축하면 팀원 움직임이 훨씬 빨라집니다","bestMatch":"CAIR","pro":{"name":"BatulinS (바툴린스, Aleksandr Batulin)","teamHistory":"Twisted Minds (유럽 최강 매크로 서클 운영 IGL)","playstyle":"수년간 국제대회 최상위권을 지켜온 유럽 최고의 매크로 IGL입니다. 치밀한 서클 예측과 기복 없는 동선 설계, 후반부 완벽한 정보 통제로 경기 전체를 지배해요.","whyMatch":"감정적 교전보다 한 수 앞을 내다보는 정교한 서클 운영으로 치킨을 설계하는 스타일이 바툴린스 선수와 닮았습니다.","youtubeQuery":"PUBG BatulinS highlights","highlightButton":"유튜브에서 BatulinS 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20BatulinS%20highlights"}},
+"FSBK":{"code":"FSBK","koreanAxes":"자리 선점 / 포탑 백업 / 메인 오더 / 킬 본능","title":"고지대 잠그고 킬 먹는 판짜기 오더","summary":"제일 좋은 고지대랑 꿀자리를 먼저 먹어 둔 뒤, 인서클하러 들어오는 팀들을 포탑 화력으로 싹 정리해 버리는 실속형 오더예요. 판을 치밀하게 짜면서도 교전 열리면 화끈하게 킬 포인트를 쓸어 담습니다.","subtypeA":"침착 계산형 판짜기 오더! 방어 각이랑 백업 라인을 빈틈없이 깔아서 들어오는 적을 손실 없이 막아내요.","subtypeB":"노빠꾸 승부형 판짜기 오더! 고지대 시야를 바탕으로 주변 교전에 적극 껴들어 킬이랑 자리를 동시에 챙겨요.","muriTip":"고지대 정보전 이해도가 높아요! 밀리는 서클에서 차 돌파 결단만 5초 더 빨리 내리면 완벽해집니다","bestMatch":"FAIK","pro":{"name":"Gyumin (규민, 심규민)","teamHistory":"DN SOOPers (2025, 2026 PNC 연속 국가대표 핵심 오더)","playstyle":"치밀한 판 짜기와 안정적인 백업 오더로 팀의 뼈대를 잡아 주는 전략가입니다. 유리한 구도를 먼저 만든 뒤 팀원들 화력이 최대한 터지게 각과 타이밍을 설계하는 능력이 뛰어나요.","whyMatch":"안정적인 자리 설계 위에 날카로운 화력 백업을 얹어 판을 주도하는 스타일이 규민 선수와 가장 닮아 있습니다.","youtubeQuery":"PUBG Gyumin 규민 highlights","highlightButton":"유튜브에서 Gyumin 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Gyumin%20%EA%B7%9C%EB%AF%BC%20highlights"}},
+"FSIR":{"code":"FSIR","koreanAxes":"자리 선점 / 포탑 백업 / 깔끔 브리핑 / 치킨 최우선","title":"멘탈 잡고 끝까지 살리는 만능 깐부","summary":"흔들리지 않는 멘탈, 아낌없는 연막 세이브, 그리고 군더더기 없는 깔끔한 브리핑으로 팀 바닥을 단단하게 받쳐 주는 타입이에요. 무리한 욕심 안 부리고 끝까지 살아남아 결정적 순간 팀을 살려내서, 한 번 같이 뛰어 본 사람들은 무조건 다시 찾는 1티어 깐부입니다.","subtypeA":"침착 계산형 만능 깐부! 난전 속에서도 제일 차분하게 팀 멘탈을 잡고 끝까지 살아남아 기적의 순위를 방어해요.","subtypeB":"노빠꾸 승부형 만능 깐부! 평소엔 든든하게 뒤를 받치다가 팀이 위기에 몰리면 놀라운 집중력으로 결정적 킬을 뽑아요.","muriTip":"팀에 한 명 있으면 승률이 달라지는 보석! 교전할 때 나도 1인분 딜 꽂는 타이밍만 조금 더 챙기면 완벽해요","bestMatch":"CABR","pro":{"name":"Esther (에스더, 고정완)","teamHistory":"Gen.G PGC 2019 우승 레전드 서포터","playstyle":"세계 챔피언 Gen.G의 든든한 후방을 책임졌던 정통 서포터 레전드입니다. 극한 상황에서도 흔들리지 않는 생존력과 정확한 연막 지원, 팀 전체 멘탈을 잡아 주는 안정감이 트레이드마크였어요.","whyMatch":"묵묵히 뒤를 지키며 생존과 지원으로 스쿼드를 치킨까지 안착시키는 든든함이 에스더 선수와 꼭 닮았습니다.","youtubeQuery":"PUBG Esther 에스더 highlights","highlightButton":"유튜브에서 Esther 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Esther%20%EC%97%90%EC%8A%A4%EB%8D%94%20highlights"}},
+"FSIK":{"code":"FSIK","koreanAxes":"자리 선점 / 포탑 백업 / 깔끔 브리핑 / 킬 본능","title":"기복 없는 정석 2선 마무리 에이스","summary":"좋은 자리 먼저 잡고 2선에서 흔들림 없는 정석 에임으로 상대 빈틈을 깔끔하게 마무리하는 해결사예요. 무리하게 튀지 않으면서도 싸움마다 꾸준하게 제 몫 이상의 킬과 딜을 뽑아서 스쿼드 화력 기복을 싹 없애 줍니다.","subtypeA":"침착 계산형 마무리 에이스! 정석 엄폐 각이랑 차분한 사격 템포로 교전 후반 마무리 성공률이 진짜 높아요.","subtypeB":"노빠꾸 승부형 마무리 에이스! 2선에서 각 보다가 적이 열리는 찰나에 연속 킬로 단숨에 교전을 끝내 버려요.","muriTip":"각 잡는 눈이랑 기복 없는 샷발이 강점! 자리 바꿀 타이밍 안 놓치게 차 위치만 항상 곁에 챙겨 두세요","bestMatch":"CABR","pro":{"name":"Taemin (태민, 강태민)","teamHistory":"Gen.G (PGC 2019 우승 정석 2선 백업)","playstyle":"PGC 우승 당시 1선 에이스들 뒤를 단단히 받치며 기복 없는 정석 2선 백업과 깔끔한 교전 마무리 능력을 보여 준 레전드입니다. 필요한 순간 정확한 화력으로 스쿼드의 빈틈을 메워 줬어요.","whyMatch":"좋은 자리에서 흔들림 없는 2선 샷발로 교전을 깔끔하게 끝내는 스타일이 태민 선수와 가장 닮았습니다.","youtubeQuery":"PUBG Taemin 태민 highlights","highlightButton":"유튜브에서 Taemin 하이라이트 보기","highlightUrl":"https://www.youtube.com/results?search_query=PUBG%20Taemin%20%ED%83%9C%EB%AF%BC%20highlights"}}
 },
-"cta":{"shareImageButton":"내 결과 카드 저장하고 인스타 스토리 공유하기","shareLinkButton":"친구에게 링크 보내고 반응속도 대결하기","academyTitle":"내 실제 리플레이로 이무리식 1:1 정밀 진단 받아보기","academyDesc":"1:1 레벨테스트(20,000원)로 성향과 약점부터 정확히 잡거나 정규 레슨으로 바로 시작할 수 있어요!","academyButton":"MRI 아카데미 확인하기","academyUrl":"https://mriacademy.gg/?utm_source=mbti_test&utm_medium=viral","clanTitle":"내 성향이랑 딱 맞는 GmI 클랜 46기 미리 보기","clanDesc":"가입비 없음! 필요한 건 인성과 게임 열정뿐! 만 18세 이상, 배그 500시간 이상, 46기는 다음 시즌 6주차 수요일 모집 예정입니다","clanButton":"GmI 클랜 디코 입장하기","clanUrl":"https://discord.gg/YfZD8d22wJ"}
+"cta":{"shareImageButton":"내 결과 카드 저장하고 인스타 스토리 공유하기","shareLinkButton":"친구에게 링크 보내고 반응속도 대결하기","academyTitle":"내 실제 리플레이로 이무리식 1:1 정밀 진단 받아보기","academyDesc":"1:1 레벨테스트(20,000원)로 성향과 약점부터 정확히 잡거나 정규 레슨으로 바로 시작할 수 있어요!","academyButton":"MRI 아카데미 확인하기","academyUrl":"https://mriacademy.gg/?utm_source=mbti_test&utm_medium=viral","clanTitle":"내 성향이랑 딱 맞는 GmI 클랜 46기 미리 보기","clanDesc":"가입비 없음! 필요한 건 인성과 게임 열정뿐! 만 18세 이상, 배그 500시간 이상, 46기는 다음 시즌 6주차 수요일 모집 예정입니다","clanButton":"GmI 클랜 디코 입장하기","clanUrl":"https://discord.gg/YfZD8d22wJ"},
+"viralFlex":{
+"reflexAges":[{"minMs":130,"maxMs":155,"age":17,"badge":"반사신경 17세","roast":"인간 맞나요? 친구들 앞에서 오늘 하루 종일 꺼드럭대도 인정합니다"},{"minMs":156,"maxMs":180,"age":19,"badge":"반사신경 19세","roast":"전성기 1선 에이스급 반응속도! 친구한테 바로 도발장 날려도 쌉가능"},{"minMs":181,"maxMs":205,"age":22,"badge":"반사신경 22세","roast":"탄탄한 20대 빡겜 손가락! 동년배 맞샷 싸움은 자신감 챙겨도 됨"},{"minMs":206,"maxMs":235,"age":27,"badge":"반사신경 27세","roast":"딱 무난한 실전 평균대! 정면 반응 싸움보다 자리 선점으로 180ms 잡자"},{"minMs":236,"maxMs":265,"age":34,"badge":"반사신경 34세","roast":"살짝 느긋한 손가락! 오늘 1선은 친구한테 양보하고 연막 챙겨 두세요"},{"minMs":266,"maxMs":310,"age":44,"badge":"반사신경 44세","roast":"적 보고 쏘려다 로비행 주의! 맞샷 접고 포탑 각이랑 뇌지컬로 승부 보자"},{"minMs":311,"maxMs":9999,"age":55,"badge":"반사신경 55세","roast":"피지컬은 쿨하게 내려놨다! 순수 운전 실력과 연막 세이브로 팀 캐리하자"}],
+"vsMode":{"tauntOptions":[{"id":"smoke","label":"1선 내가 뛸게 넌 연막이나 깔아","shareText":"나 {ms}ms 찍음! 1선 내가 뛸게 넌 뒤에서 연막이나 깔아 ㅋ 이길 수 있으면 눌러 봐"},{"id":"chicken","label":"이거 못 깨면 오늘 치킨 쏴","shareText":"내 기록 {ms}ms! 이거 못 깨면 오늘 치킨 쏘기 콜? 지금 바로 도전해 봐"},{"id":"age","label":"내 반사신경 나이 이길 수 있으면 덤벼봐","shareText":"나 반사신경 {age}세({ms}ms) 나왔다! 내 반사신경 나이 이길 수 있으면 덤벼봐 ㅋ"}],"incomingBanner":"🔥 {challenger}님이 {challengerMs}ms로 도발장을 던졌습니다! \"{taunt}\"","incomingCta":"지금 바로 참교육하러 가기","winMessages":["👑 {diff}ms 차이로 참교육 완료! 오늘 1선 오더권 바로 강탈합니다 ㅋ","🔥 {diff}ms 차이로 참교육 완료! 도발장 보낸 친구한테 바로 반격 짤 날리세요","⚡ {diff}ms 차이로 참교육 완료! 이 정도면 친구한테 운전대 맡겨도 되겠는데요?"],"loseMessages":["💀 {diff}ms 차이로 패배! 반사신경 좀 키우고 오세요 (열받으면 바로 재도전)","😭 {diff}ms 차이로 패배! 반사신경 좀 키우고 오세요 오늘 연막 4개 필수입니다","🚗 {diff}ms 차이로 패배! 반사신경 좀 키우고 오세요 오늘 운전대 확정 ㅋ"],"drawMessage":"🤝 0ms 차이 소름 돋는 동점! 한 번 더 재서 진짜 1선 결판내자!","counterButton":"반격 도발장 되돌려보내기","retryButton":"열받네 다시 재서 설욕하기"},
+"squadRoom":{"title":"친구 서열방 (오늘 1선 정하기)","subtitle":"4자리 코드 링크 하나만 단톡방이나 디코방에 던지면 우리끼리 실시간 반응속도 서열표 완성!","createButton":"4자리 서열방 만들기","copyButton":"단톡방에 서열방 링크 뿌리기","rankTags":{"first":"👑 오늘 1선 확정","mid":"🔥 2선 백업 대기","last":"💀 오늘 운전 담당"}}
+}
 };
 /* c 대표색, o 그 위 글자색, t 종이 위 글자색 */
 var PAL = {
@@ -505,11 +602,39 @@ function ageStats(s) {
 var HUMAN_MIN = 130, SLOW_MAX = 2000, AVG_MAX = 1500;
 function rankable(r) { return r.length === 3 && r.every(function (v) { return v >= HUMAN_MIN && v <= SLOW_MAX; }) && average(r) <= AVG_MAX; }
 function shareText(code, sub, ms, rank) { return "내 배그 MBTI는 " + code + "-" + sub + " " + ANIMAL[code] + "형, " + D.types[code].title + "! 반응속도는 " + ms + "ms" + (rank ? "로 " + rankBig(rank) : "") + ", 닮은 프로는 " + proOf(code).ko + ". 너는 누구랑 닮았어?\n" + URL_; }
+/* v6: 반사신경 나이, 1:1 도발장, 4자리 서열방. 말은 정본 viralFlex 를 쓴다 */
+var FLEX = D.viralFlex, TAUNTS = FLEX.vsMode.tauntOptions, ROOM_RE = /^[A-HJ-NP-Z2-9]{4}$/, CODE_RE = /^[CF][AS][BI][RK](-[AB])?$/;
+function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return k in o ? o[k] : m; }); }
+function reflex(ms) { var a = FLEX.reflexAges; return a.filter(function (r) { return ms <= r.maxMs; })[0] || a[a.length - 1]; }
+function ageLine(ms) { return "반사신경 나이 " + reflex(ms).age + "세"; }
+/* 닉네임은 글자로만 쓴다. 태그 글자와 보이지 않는 글자를 빼고 12자로 자른다 */
+function cleanNick(s) { return Array.from(String(s || "").replace(/[\u0000-\u001f\u007f-\u009f<>&"'`\\\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "").replace(/\s+/g, " ").trim()).slice(0, 12).join("").trim(); }
+function tauntOf(id) { return TAUNTS.filter(function (t) { return t.id === id || t.label === id; })[0] || TAUNTS[0]; }
+function vsUrl(name, ms, type, id) { return URL_ + "?vs_name=" + encodeURIComponent(cleanNick(name) || "도전자") + "&vs_ms=" + ms + (type ? "&vs_type=" + type : "") + "&vs_taunt=" + id; }
+/* 주소로 온 도전장. 문구는 정해 둔 셋 중 하나만 받아서 남이 아무 글이나 이 화면에 띄울 수 없다 */
+function readVs(q) {
+  var p = new URLSearchParams(q), raw = p.get("vs_ms") || "", ms = /^\d{3,4}$/.test(raw) ? +raw : 0, type = p.get("vs_type") || "";
+  return ms >= 130 && ms <= 1500 ? { name: cleanNick(p.get("vs_name")) || "도전자", ms: ms, type: CODE_RE.test(type) ? type : "", taunt: tauntOf(p.get("vs_taunt")) } : null;
+}
+function readRoom(q) { var r = (new URLSearchParams(q).get("room") || "").trim().toUpperCase(); return ROOM_RE.test(r) ? r : ""; }
+function vsText(ms, t) { return fill(t.shareText, { ms: ms, age: reflex(ms).age }); }
+function vsBanner(v) { return fill(FLEX.vsMode.incomingBanner, { challenger: v.name, challengerMs: v.ms, taunt: v.taunt.label }); }
+function after(s, mark) { return s.slice(s.indexOf(mark) + mark.length).trim(); }
+function versus(me, you) {
+  var d = Math.abs(me - you), V = FLEX.vsMode, i = d % 3;
+  if (me < you) return { kind: "win", head: "👑 " + d + "ms 차이로 참교육 완료!", say: after(V.winMessages[i], "완료!") };
+  if (me > you) return { kind: "lose", head: "💀 " + d + "ms 차이로 패배!", say: after(V.loseMessages[i], "패배!") };
+  return { kind: "draw", head: "⚡ 소름! 1ms도 안 틀리고 동점!", say: after(V.drawMessage, "동점!") };
+}
+function rankTag(i, n) { var t = FLEX.squadRoom.rankTags; return i === 0 ? t.first : i === n - 1 ? t.last : t.mid; }
+function rankName(i, n) { return i && i === n - 1 ? "꼴찌" : i + 1 + "위"; }
+var ROOM_SAY = { room_not_found: "없는 방 코드예요. 다시 확인해 주세요", room_full: "이 방은 꽉 찼어요. 새 방을 만들어 주세요", rate_limited: "잠시 후 다시 눌러 주세요", invalid_nickname: "닉네임을 바꿔 주세요. 연락처나 메일 주소는 쓸 수 없어요", slow: "너무 늦게 누른 기록이 섞여 있어요. 다시 재고 들어와 주세요" };
+function roomSay(e) { return ROOM_SAY[e && e.message] || "지금 연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요"; }
 function hexPoint(i, r, cx, cy) { var a = Math.PI / 3 * i - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }
 
 /* UI */
 var $ = function (id) { return document.getElementById(id); };
-var S = { rounds: [], avg: 0, ans: [], deck: [], qi: 0, res: null, age: "", rank: null, stats: null };
+var S = { rounds: [], avg: 0, ans: [], deck: [], qi: 0, res: null, age: "", rank: null, stats: null, taunt: TAUNTS[0], vs: readVs(location.search), room: readRoom(location.search), board: null };
 var SCREENS = ["home", "sum", "quiz", "result"];
 function put(id, s) { $(id).textContent = s; }
 function show(name) {
@@ -578,15 +703,16 @@ document.addEventListener("visibilitychange", function () {
 });
 function home() {
   stop(); dropRank(); S.rounds = [];
-  setPad("idle", "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!"); drawRounds();
+  setPad("idle", "여기를 터치하면 바로 시작!", "빨간 화면에서 기다렸다가 초록불 뜨면 툭!"); drawRounds(); guest();
   show("home");
 }
-function reaction(pre, ms) { var t = tierOf(ms); put(pre + "-tier", t.label); put(pre + "-say", t.comment); ruler($(pre + "-ruler"), ms); }
+function reaction(pre, ms) { var t = tierOf(ms); put(pre + "-tier", t.label); if ($(pre + "-say")) put(pre + "-say", t.comment); put(pre + "-age", ageLine(ms)); put(pre + "-roast", reflex(ms).roast); ruler($(pre + "-ruler"), ms); }
 function summary() {
   st = "end"; S.avg = average(S.rounds);
   put("sum-ms", S.avg); reaction("sum", S.avg);
   $("sum-each").innerHTML = S.rounds.map(function (v) { return "<span>" + v + "ms</span>"; }).join("");
-  dropRank(); show("sum");
+  dropRank(); drawVs(); $("sum-flex").appendChild($("flex")); show("sum");
+  if (S.room) enterRoom(S.room);
   if (S.age) askRank(); else loadStats();
 }
 
@@ -620,7 +746,7 @@ function rpc(name, body, ctl) {
   var t;
   return Promise.race([
     fetch(RPC + name, { method: "POST", signal: ctl ? ctl.signal : undefined, headers: { "Content-Type": "application/json", apikey: PUB, Authorization: "Bearer " + PUB }, body: JSON.stringify(body) })
-      .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j && j.message === "rate_limited" ? "rate_limited" : "rank"); }); }),
+      .then(function (r) { return r.ok ? r.json() : r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j && j.message || "rank"); }); }),
     new Promise(function (ok, no) { t = setTimeout(function () { no(new Error("timeout")); if (ctl) ctl.abort(); }, 5000); })
   ]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); throw e; });
 }
@@ -739,7 +865,7 @@ function paint() {
   $("radar").setAttribute("aria-label", "6각형 능력치: " + KEYS.map(function (k) { return axisOf(k).label + " " + r.radar[k]; }).join(", "));
   rxCards($("r-strong"), "강점 극대화", r.order.slice(0, 2), "strengthGuide");
   rxCards($("r-weak"), "약점 보완 루틴", r.order.slice(-2).reverse(), "weaknessRoutine");
-  put("p-name", pr.id); put("p-ko", pr.real); put("p-team", pr.p.teamHistory); put("p-play", pr.p.playstyle); put("p-why", pr.p.whyMatch);
+  put("p-name", pr.id); put("p-ko", pr.real); put("p-team", pr.p.teamHistory); put("p-play", pr.p.playstyle); put("p-why", pr.p.whyMatch); put("p-yt", pr.p.highlightButton); $("p-yt").href = pr.p.highlightUrl;
   $("p-face").replaceChildren(); put("p-credit", "");
   photo(r.code).then(function (im) {
     if (S.res !== r) return;
@@ -750,7 +876,76 @@ function paint() {
   put("c-mri-h", weakLine(r));
   $("shot").hidden = true;
 }
-function result() { S.res = judge(S.ans, S.avg); paint(); show("result"); S.card = makeCard(); }
+function result() { S.res = judge(S.ans, S.avg); paint(); $("r-flex").appendChild($("flex")); show("result"); S.card = makeCard(); if (S.room && S.board) enterRoom(S.room, true); }
+
+/* 1:1 도발장과 서열방. 남이 적은 글자는 전부 textContent 로만 그린다 */
+var NICK_KEY = "mri_pubg_mbti_nick_v1", nicks = [].slice.call(document.querySelectorAll(".nick")), roomSeq = 0;
+function nick() { return cleanNick(nicks[0].value); }
+function setNick(v, from) { nicks.forEach(function (e) { if (e !== from) e.value = v; }); try { localStorage.setItem(NICK_KEY, cleanNick(v)); } catch (e) {} }
+nicks.forEach(function (e) { e.addEventListener("input", function () { setNick(e.value, e); }); e.addEventListener("change", function () { setNick(cleanNick(e.value)); }); });
+try { setNick(cleanNick(localStorage.getItem(NICK_KEY))); } catch (e) {}
+function myType() { return S.res && !$("s-result").hidden ? S.res.code + "-" + S.res.sub : ""; }
+function send(text, url, said) {
+  var s = text + "\n" + url, tell = function (ok) { toast(ok ? said : "복사가 막혀 있어요. 주소창 링크를 보내주세요"); };
+  function clip() { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { tell(true); }, function () { tell(oldCopy(s)); }); else tell(oldCopy(s)); }
+  if (navigator.share && deviceType() === "mobile") navigator.share({ text: s }).catch(function (e) { if (e.name !== "AbortError") clip(); }); else clip();
+}
+function sendVs() { send(vsText(S.avg, S.taunt), vsUrl(nick(), S.avg, myType(), S.taunt.id), "도발장을 복사했어요. 단톡방에 붙여넣기!"); }
+TAUNTS.forEach(function (t) {
+  var b = document.createElement("button"); b.type = "button"; b.className = "taunt"; b.setAttribute("role", "radio"); b.textContent = t.label;
+  b.onclick = function () { S.taunt = t; drawTaunts(); if (S.res && !$("s-result").hidden) { $("shot").hidden = true; S.card = makeCard(); } }; $("taunts").appendChild(b);
+});
+function drawTaunts() { [].forEach.call($("taunts").children, function (b, i) { b.setAttribute("aria-checked", String(TAUNTS[i] === S.taunt)); }); }
+function drawVs() {
+  $("vs-card").hidden = !S.vs; if (!S.vs) return;
+  var v = versus(S.avg, S.vs.ms);
+  $("vs-card").dataset.k = v.kind; put("vs-head", v.head); put("vs-say", v.say); put("vs-me", S.avg + "ms"); put("vs-you-n", S.vs.name); put("vs-you", S.vs.ms + "ms");
+  put("vs-act", v.kind === "win" ? FLEX.vsMode.counterButton : "바로 다시 재서 복수하기"); $("vs-act").onclick = v.kind === "win" ? sendVs : home;
+}
+function roomMsg(s) { put("room-msg", s || ""); $("room-msg").hidden = !s; }
+function roomBanner(d) { put("room-in-t", !d ? S.room + " 서열방에 초대받았어요. 세 번 재면 바로 입장!" : d.exists ? S.room + " 서열방 " + d.total + "명 참여 중! 지금 1위 " + d.entries[0].nickname + " " + d.entries[0].avg_ms + "ms" : S.room + " 방을 찾을 수 없어요. 코드를 다시 확인해 주세요"); }
+function drawRoom() {
+  var d = S.board, on = !!(d && d.entries && d.entries.length), box = $("board");
+  $("room-off").hidden = on; $("room-on").hidden = !on; if (!on) return;
+  put("room-id", d.room_code); box.replaceChildren();
+  d.entries.forEach(function (e, i) {
+    var li = document.createElement("li"), n = d.entries.length;
+    function cell(c, s) { var x = document.createElement("span"); x.className = c; x.textContent = s; li.appendChild(x); return x; }
+    li.className = (i ? "" : "top") + (e.is_me ? " me" : "");
+    cell("k", rankName(i, n)); var nm = cell("n", e.nickname), pet = e.mascot || e.mbti_code;
+    if (pet) { var sm = document.createElement("small"); sm.textContent = pet; nm.appendChild(sm); }
+    cell("m", e.avg_ms + "ms"); cell("t", rankTag(i, n)); box.appendChild(li);
+  });
+}
+function gotRoom(d) { if (!d || !ROOM_RE.test(d.room_code) || !Array.isArray(d.entries)) throw new Error("shape"); S.room = d.room_code; S.board = d; roomMsg(""); drawRoom(); }
+function roomBody() { var t = myType(); return { p_session_id: sid(), p_t1: S.rounds[0], p_t2: S.rounds[1], p_t3: S.rounds[2], p_mbti_code: t, p_mascot: t ? ANIMAL[S.res.code] : "" }; }
+function roomCall(go, quiet) {
+  var my = ++roomSeq, btns = $("fx-room").querySelectorAll("button");
+  [].forEach.call(btns, function (b) { b.disabled = true; });
+  go().then(function (d) { if (my === roomSeq) gotRoom(d); }).catch(function (e) { if (my === roomSeq && !quiet) roomMsg(roomSay(e)); }).then(function () { if (my === roomSeq) [].forEach.call(btns, function (b) { b.disabled = false; }); });
+}
+/* 들어가기 전에 방이 있는지 먼저 본다. 같은 사람은 서버에서 한 줄로만 남는다 */
+function enterRoom(code, quiet) {
+  roomCall(function () {
+    if (!rankable(S.rounds)) return Promise.reject(new Error("slow"));
+    return rpc("get_squad_room", { p_room_code: code, p_session_id: sid() }, newCtl()).then(function (d) {
+      if (!d || !d.exists) { if (S.room === code) { S.room = ""; S.board = null; drawRoom(); } throw new Error("room_not_found"); }
+      var b = roomBody(); b.p_room_code = code; b.p_nickname = nick() || "도전자"; return rpc("join_squad_room", b, newCtl());
+    });
+  }, quiet);
+}
+function makeRoom() { roomCall(function () { if (!rankable(S.rounds)) return Promise.reject(new Error("slow")); var b = roomBody(); b.p_nickname = nick() || "방장"; return rpc("create_squad_room", b, newCtl()); }); }
+function refreshRoom(quiet) { if (S.board) roomCall(function () { return rpc("get_squad_room", { p_room_code: S.room, p_session_id: sid() }, newCtl()); }, quiet === true); }
+$("room-form").onsubmit = function (e) { e.preventDefault(); var c = $("room-code").value.trim().toUpperCase(); $("room-code").blur(); if (ROOM_RE.test(c)) enterRoom(c); else roomMsg("방 코드 4자리를 넣어 주세요"); };
+$("room-make").onclick = makeRoom; $("room-new").onclick = refreshRoom; $("vs-send").onclick = sendVs;
+$("room-out").onclick = function () { S.room = ""; S.board = null; $("room-code").value = ""; roomMsg(""); drawRoom(); };
+$("room-copy").onclick = function () { send("우리 스쿼드 서열방 코드 " + S.room + "! 반응속도 재고 오늘 1선 정하자", URL_ + "?room=" + S.room, "방 링크를 복사했어요. 단톡방에 붙여넣기!"); };
+document.addEventListener("visibilitychange", function () { if (!document.hidden && S.board && !$("flex").closest("[hidden]")) refreshRoom(true); });
+function guest() {
+  $("vs-in").hidden = !S.vs; $("room-in").hidden = !S.room; $("s-home").classList.toggle("guest", !!(S.vs || S.room));
+  if (S.vs) put("vs-in-t", vsBanner(S.vs));
+  if (S.room) { roomBanner(S.board); rpc("get_squad_room", { p_room_code: S.room }, newCtl()).then(function (d) { if (d && S.room === d.room_code) roomBanner(d); }, function () {}); }
+}
 
 /* 스토리 포스터 1080x1920 */
 var FACE = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
@@ -763,7 +958,7 @@ function ink(w) {
 function cardFonts() {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
   var t = D.types[S.res.code], pr = proOf(S.res.code);
-  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + ANIMAL[S.res.code] + "0대 이상 중 위 (총 명, 상위 %) 참여 MRI ACADEMY SCAN CFASBIRK배그 MBTI & 테스트 나는 형 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
+  var text = t.title + t.subtypeA + t.subtypeB + D.types[t.bestMatch].title + tierOf(S.avg).label + D.subtypes.A.badge + D.subtypes.B.badge + pr.id + pr.ko + ANIMAL[S.res.code] + S.taunt.label + reflex(S.avg).roast + "반사신경 나이세“”0대 이상 중 위 (총 명, 상위 %) 참여 MRI ACADEMY SCAN CFASBIRK배그 MBTI & 테스트 나는 형 내 반응속도 프로 평균 나 강점 약점 닮은 프로 환상의 깐부 너는 누구랑 닮았어? 사진 출처: Liquipedia PUBG Esports, © KRAFTON 0123456789ms-/.@emuri_pubgkill.mriacademy.gg/pubg-mbti.html" + D.radarAxes.map(function (a) { return a.label; }).join("");
   function all(name) { return Promise.all(["600", "700", "800", "900"].map(function (w) { return document.fonts.load(w + ' 40px "' + name + '"', text); })); }
   /* 폭은 굵게 재고 그림은 얇게 그리는 브라우저(웹킷 일부)가 있다. 실제로 칠해진 양을 비교해서 얇으면 굵기별 글꼴 파일로 바꿔 그린다 */
   function solid() {
@@ -806,21 +1001,21 @@ function drawCard(im, ma) {
   txt("@emuri_pubg", W - M, top + 50, 28, 700, INK, "right");
 
   /* 표지 색면: 왼쪽은 내 동물, 오른쪽은 닮은 프로 */
-  var by = top + 80, bh = 772, bb = by + bh;
+  var by = top + 76, bh = 700, bb = by + bh;
   function area(s, l, t, w, h) { boxes.push({ s: s, l: l, r: l + w, t: t, b: t + h }); }
   rect(0, by, W, bh, P.c);
-  var fs = 520, fx = W - fs + 6, fy = bb - fs;
-  if (im) { x.drawImage(im, fx, fy, fs, fs); area("[photo]", fx + 40, fy + 8, 420, fs - 50); }
+  var fs = 490, fx = W - fs + 6, fy = bb - fs;
+  if (im) { x.drawImage(im, fx, fy, fs, fs); area("[photo]", fx + 40, fy + 8, 400, fs - 50); }
   else txt(pr.id.slice(0, 2).toUpperCase(), fx + fs / 2 + 10, bb - 180, 230, 900, P.o, "center", -0.07);
-  txt(r.code, M - 8, by + 190, 200, 900, P.o, "left", -0.06);
+  txt(r.code, M - 8, by + 176, 184, 900, P.o, "left", -0.06);
   var pill = r.code + "-" + r.sub + " " + D.subtypes[r.sub].badge; font(34, 800);
   var pw = x.measureText(pill).width + 52, pl = W - M - pw, pt = by + 50; x.fillStyle = P.o; x.beginPath(); x.moveTo(pl + 33, pt); x.arcTo(pl + pw, pt, pl + pw, pt + 66, 33); x.arcTo(pl + pw, pt + 66, pl, pt + 66, 33); x.arcTo(pl, pt + 66, pl, pt, 33); x.arcTo(pl, pt, pl + pw, pt, 33); x.closePath(); x.fill();
   txt(pill, pl + 26, pt + 45, 34, 800, P.c);
   var tz = 72, tl = lines(t.title, 500, tz, 900);
   while (tz > 44 && (tl.length > 2 || tl.some(function (l) { return x.measureText(l).width > 500; }))) { tz -= 2; tl = lines(t.title, 500, tz, 900); }
-  tl.forEach(function (l, i) { txt(l, M, by + 218 + tz * 0.8 + i * tz * 1.14, tz, 900, P.o, "left", -0.055); });
+  tl.forEach(function (l, i) { txt(l, M, by + 208 + tz * 0.8 + i * tz * 1.14, tz, 900, P.o, "left", -0.055); });
   if (ma) {
-    var md = 334, mx = M + 24, my = bb - 48 - md;
+    var md = 286, mx = M + 34, my = bb - 46 - md;
     x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(mx + md / 2, my + md / 2, md * 0.45, 0, Math.PI * 2); x.fill();
     x.drawImage(ma, mx, my, md, md); area("[mascot]", mx, my, md, md);
   }
@@ -857,14 +1052,18 @@ function drawCard(im, ma) {
   rect(rx + pos(ms) * rw - 6, ly - 14, 12, 50, P.c); txt("나", rx + pos(ms) * rw, ly - 24, 27, 900, INK, "center");
 
   /* 본문 */
-  var y = bb + (k ? 562 : 544); rect(M, y, W - M * 2, 3, INK); y += 50;
-  lines(t["subtype" + r.sub], W - M * 2, 34, 700).forEach(function (l) { txt(l, M, y, 34, 700, INK); y += 45; });
-  y += 8;
-  [["강점", r.order.slice(0, 2)], ["약점", r.order.slice(-2).reverse()]].forEach(function (a) { txt(a[0], M, y, 32, 900, P.t); txt(a[1].map(function (k) { return axisOf(k).label; }).join(", "), M + 88, y, 32, 800, INK); y += 46; });
-  var bottom = y - 46; txt("너는 누구랑 닮았어?", W - M, bottom, 34, 900, INK, "right");
-  rect(0, H - 96, W, 96, INK);
-  txt("MRI ACADEMY", M, H - 34, 42, 900, "#FFFFFF"); txt("kill.mriacademy.gg/pubg-mbti.html", W - M, H - 36, 30, 700, "#FFFFFF", "right");
-  c.boxes = boxes; c.bottom = bottom; c.limit = H - 96;
+  var y = bb + (k ? 550 : 536); rect(M, y, W - M * 2, 3, INK); y += 44;
+  [["강점", r.order.slice(0, 2)], ["약점", r.order.slice(-2).reverse()]].forEach(function (a) { txt(a[0], M, y, 32, 900, P.t); txt(a[1].map(function (k) { return axisOf(k).label; }).join(", "), M + 88, y, 32, 800, INK); y += 42; });
+  var bottom = y - 42; txt("너는 누구랑 닮았어?", W - M, bottom, 34, 900, INK, "right");
+  /* 도발 띠: 반사신경 나이, 한 줄 평, 고른 도발 문구 */
+  var F = reflex(ms), fl = H - 300, GOLD = "#F7BE00", q = "“" + S.taunt.label + "”", al = ageLine(ms);
+  rect(0, fl, W, 300, INK);
+  font(40, 900, -0.04); var aw = x.measureText(al).width + 40; rect(M, fl + 28, aw, 60, GOLD); txt(al, M + 20, fl + 72, 40, 900, INK, "left", -0.04);
+  txt(F.roast, M, fl + 130, fitTo(F.roast, 30, 700, undefined, W - M * 2), 700, "#FFFFFF");
+  txt(q, M - 4, fl + 198, fitTo(q, 64, 900, -0.05, W - M * 2), 900, GOLD, "left", -0.05);
+  rect(M, fl + 226, W - M * 2, 2, "#454954");
+  txt("MRI ACADEMY", M, H - 28, 40, 900, "#FFFFFF"); txt("kill.mriacademy.gg/pubg-mbti.html", W - M, H - 30, 30, 700, "#FFFFFF", "right");
+  c.boxes = boxes; c.bottom = bottom; c.limit = fl;
   return c;
 }
 function makeCard() {
@@ -909,7 +1108,8 @@ $("save").onclick = save;
 $("story").onclick = story;
 $("copy").onclick = copy;
 $("again").onclick = home;
-drawRounds();
+put("room-h", FLEX.squadRoom.title); put("room-sub", FLEX.squadRoom.subtitle);
+drawRounds(); drawTaunts(); guest();
 </script>
 </body>
 </html>

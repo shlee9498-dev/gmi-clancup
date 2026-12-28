@@ -1,6 +1,6 @@
 "use strict";
 // 브라우저 검사. 단위 테스트와 달리 Playwright가 필요해서 .test 이름을 쓰지 않는다
-// PW=<playwright 경로> node tests/pubg-mbti.e2e.cjs <주소> <chrome|webkit> <가로x세로> <flow|sweep|offline> [스크린샷 폴더]
+// PW=<playwright 경로> node tests/pubg-mbti.e2e.cjs <주소> <chrome|webkit> <가로x세로> <flow|sweep|offline|viral> [스크린샷 폴더]
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -20,12 +20,23 @@ assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", 
   const page = await ctx.newPage(), errors = [];
   // 순위 서버는 흉내만 낸다. 실서버 표에 검사 기록을 남기지 않으려고 요청이 밖으로 나가지 않는다
   const crowd = { total: 9, limit: false }, stats = () => ({ overall_total: crowd.total, min_threshold: 10, groups: crowd.total < 10 ? [] : [["10s", 3, 182], ["20s", 4, 195], ["30s", 1284, 212], ["40p", 0, null]].map(([age_group, count, avg_ms]) => ({ age_group, count, avg_ms })) });
+  // 서열방 서버 흉내: 같은 사람은 한 줄, 빠른 순서
+  const rooms = { M8K4: [["1선돌격대장", 171, "CABK-B", "늑대"], ["<b>연막</b>", 203, "", ""], ["운전은내가최고임진짜로", 288, "FSIR-A", "카피바라"]].map(([nickname, avg_ms, mbti_code, mascot], i) => ({ sid: "x" + i, nickname, avg_ms, mbti_code, mascot })) }, joins = [];
+  const squad = (name, b) => {
+    const code = name === "create_squad_room" ? "Q7WD" : b.p_room_code;
+    if (name === "create_squad_room") rooms[code] = [];
+    const list = rooms[code] || [];
+    if (name !== "get_squad_room") { joins.push([name, b]); const i = list.findIndex((e) => e.sid === b.p_session_id); if (i >= 0) list.splice(i, 1); list.push({ sid: b.p_session_id, nickname: b.p_nickname, avg_ms: Math.round((b.p_t1 + b.p_t2 + b.p_t3) / 3), mbti_code: b.p_mbti_code, mascot: b.p_mascot }); }
+    const entries = list.slice().sort((p, q) => p.avg_ms - q.avg_ms).map(({ sid, ...e }, i) => ({ rank: i + 1, ...e, is_me: sid === b.p_session_id }));
+    return { room_code: code, exists: entries.length > 0, total: entries.length, my_rank: (entries.find((e) => e.is_me) || {}).rank || null, entries };
+  };
   if (mode !== "offline") await page.route("**/rest/v1/rpc/**", (r) => {
     const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*, authorization, apikey, content-type", "access-control-allow-methods": "POST, OPTIONS" };
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers });
     if (r.request().url().endsWith("/get_pubg_mbti_age_stats")) return r.fulfill({ status: 200, headers, json: stats() });
     if (crowd.limit) return r.fulfill({ status: 429, headers, json: { code: "PT429", message: "rate_limited", details: null, hint: null } });
-    const b = r.request().postDataJSON();
+    const b = r.request().postDataJSON(), name = r.request().url().split("/").pop();
+    if (/squad_room$/.test(name)) return r.fulfill({ status: 200, headers, json: squad(name, b) });
     return r.fulfill({ status: 200, headers, json: { age_group: b.p_age_group, avg_ms: Math.round((b.p_t1 + b.p_t2 + b.p_t3) / 3), rank: 14, age_total: 1284, top_percent: 1.1, age_stats: stats() } });
   });
   // 순위 서버를 끊는 검사에서는 브라우저가 남기는 연결 실패 기록만 빼고 본다
@@ -65,9 +76,10 @@ assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", 
         const txt = document.getElementById("s-result").innerText;
         if (BAD.test(txt)) fails.push(id + " copy " + txt.match(BAD)[0]);
         for (const need of ["20대 중 9,643위 (총 12,480명, 상위 77.3%)", code + "-" + sub, D.types[code].title, D.types[code]["subtype" + sub], proOf(code).id, ANIMAL[code] + "형"]) if (!txt.includes(need)) fails.push(id + " missing " + need);
-        for (const pic of [im, null]) for (const k of RANKS) for (const ms of [130, 168, 270, 1234]) {
-          S.rank = k; S.avg = ms; const c = drawCard(pic, pet), tag = id + (pic ? "" : " badge") + " rank" + RANKS.indexOf(k) + " " + ms;
+        for (const pic of [im, null]) for (const k of RANKS) for (const [ms, ti] of [[130, 0], [168, 1], [270, 2], [1234, 2], [200, 2], [290, 0]]) {
+          S.rank = k; S.avg = ms; S.taunt = TAUNTS[ti]; const c = drawCard(pic, pet), tag = id + (pic ? "" : " badge") + " rank" + RANKS.indexOf(k) + " " + ms;
           if (k && !(c.boxes.some((b) => b.s === rankBig(k)) && c.boxes.some((b) => b.s === rankSub(k)))) fails.push(tag + " no rank");
+          for (const need of [ageLine(ms), reflex(ms).roast, "“" + TAUNTS[ti].label + "”"]) if (!c.boxes.some((b) => b.s === need)) fails.push(tag + " no " + need);
           bottoms.push(Math.round(c.bottom));
           if (c.width !== 1080 || c.height !== 1920) fails.push(tag + " size");
           if (c.bottom > c.limit - 24) fails.push(tag + " bottom " + c.bottom);
@@ -104,6 +116,36 @@ assert.doesNotMatch("0.13초(130ms)", BAD); for (const w of ["30초", "30초!", 
     await page.setViewportSize({ width: 320, height: 640 });
     for (const s of ["home", "sum", "quiz", "result"]) { await page.evaluate((v) => { if (v === "home") home(); else if (v === "sum") { S.rounds = [1234, 999, 1001]; summary(); } else if (v === "quiz") startQuiz(); else show(v); }, s); await fit(s + " 320"); }
     Object.assign(report, all);
+  } else if (mode === "viral") {
+    const go = async (q) => { await page.goto(url + q, { waitUntil: "networkidle" }); };
+    const play = (r) => page.evaluate((v) => { S.rounds = v; summary(); }, r), txt = (s) => page.locator(s).innerText(), tap = (s) => (mobile ? page.locator(s).tap() : page.locator(s).click());
+    const clip = async () => { await page.waitForSelector("#toast.on"); return page.evaluate(() => navigator.clipboard.readText()); };
+    await page.addInitScript(() => { Object.defineProperty(navigator, "share", { value: undefined }); });
+    const link = "?vs_name=" + encodeURIComponent("이무리") + "&vs_ms=187&vs_type=CABK-B&vs_taunt=smoke";
+    await go(link); assert.equal(await txt("#vs-in"), '🔥 이무리님이 187ms로 도발장을 던졌습니다! "1선 내가 뛸게 넌 연막이나 깔아"'); await fit("vs banner"); await shot("vsbanner");
+    const p = await page.evaluate(() => [document.getElementById("vs-in").getBoundingClientRect().bottom, document.getElementById("pad").getBoundingClientRect().top, document.getElementById("pad").getBoundingClientRect().bottom, innerHeight]); assert.ok(p[0] <= p[1] && p[2] <= p[3], p.join());
+    await play([170, 170, 170]); assert.equal(await txt("#vs-head"), "👑 17ms 차이로 참교육 완료!"); assert.equal(await txt("#vs-act"), "반격 도발장 되돌려보내기"); await fit("vs win"); await shot("vswin");
+    assert.equal(await txt("#sum-age"), "반사신경 나이 19세");
+    await page.fill("#nick", "  반격왕<script>  "); await page.locator("#nick").blur(); assert.equal(await page.inputValue("#nick"), "반격왕script"); await tap(".taunt:nth-child(3)");
+    if (engine === "chrome") { await tap("#vs-act"); const s = await clip(), u = new URL(s.split("\n").pop()); assert.ok(s.startsWith("나 반사신경 19세(170ms) 나왔다!")); assert.deepEqual([...u.searchParams], [["vs_name", "반격왕script"], ["vs_ms", "170"], ["vs_taunt", "age"]]); }
+    await play([200, 200, 200]); assert.equal(await txt("#vs-head"), "💀 13ms 차이로 패배!"); await fit("vs lose"); await shot("vslose"); await tap("#vs-act"); await page.waitForSelector("#s-home:not([hidden])"); assert.equal(await page.locator("#vs-in").isVisible(), true);
+    await play([187, 187, 187]); assert.equal(await txt("#vs-head"), "⚡ 소름! 1ms도 안 틀리고 동점!"); await fit("vs draw");
+    await go("?vs_name=%3Cimg%20src%3Dx%20onerror%3Dwindow.hacked%3D1%3E&vs_ms=200&vs_taunt=%3Cb%3E"); assert.equal(await page.locator("#vs-in img, #vs-in b").count(), 0); assert.equal(await page.evaluate(() => window.hacked), undefined); await fit("vs xss");
+    await go("?vs_ms=99"); assert.equal(await page.locator("#vs-in").isVisible(), false);
+    // 방 만들기
+    await play([180, 180, 180]); await page.fill("#nick", "이무리"); await tap("#room-make"); await page.waitForSelector("#room-on:not([hidden])"); assert.equal(await txt("#room-id"), "Q7WD"); assert.match(await txt("#board"), /1위\s*이무리나?\s*180ms\s*👑 오늘 1선 확정/); await fit("room made");
+    if (engine === "chrome") { await page.waitForTimeout(2600); await tap("#room-copy"); assert.ok((await clip()).endsWith("?room=Q7WD")); }
+    await tap("#room-out"); await page.fill("#room-code", "zz"); await tap("#room-form button"); assert.equal(await txt("#room-msg"), "방 코드 4자리를 넣어 주세요");
+    await page.fill("#room-code", "ZZZZ"); await tap("#room-form button"); await page.waitForFunction(() => /없는 방/.test(document.getElementById("room-msg").textContent));
+    await page.fill("#room-code", "m8k4"); await tap("#room-form button"); await page.waitForFunction(() => document.querySelectorAll("#board li").length === 4);
+    const rows = (await page.locator("#board li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ")); report.rows = rows; assert.match(rows[0], /^1위 1선돌격대장.*171ms 👑 오늘 1선 확정$/); assert.match(rows[1], /^2위 이무리.*180ms/); assert.match(rows[2], /<b>연막<\/b>/); assert.match(rows[3], /^꼴찌 .*💀 오늘 운전 담당$/); assert.equal(await page.locator("#board b").count(), 0); await fit("room"); await page.locator("#fx-room").scrollIntoViewIfNeeded(); if (out) await page.locator("#fx-room").screenshot({ path: path.join(out, "room_" + engine + "_" + size + ".png") });
+    // 링크로 들어와서 세 번 재면 자동 입장, 결과까지 보면 유형이 붙는다
+    joins.length = 0; await go("?room=m8k4"); await page.waitForFunction(() => /4명 참여 중! 지금 1위 1선돌격대장 171ms/.test(document.getElementById("room-in-t").textContent)); await fit("room banner"); await shot("roombanner");
+    await play([150, 150, 150]); await page.waitForFunction(() => /^1위/.test((document.querySelector("#board li.me") || {}).innerText)); assert.equal(joins[0][1].p_nickname, "이무리"); assert.equal(await page.locator("#board li").count(), 4);
+    await page.evaluate(() => { S.ans = D.questions.map(() => 0); result(); }); await page.waitForFunction(() => document.querySelector("#board li.me small")); assert.match(joins[1][1].p_mbti_code, /^[CF][AS][BI][RK]-[AB]$/); await fit("result room");
+    assert.match(await page.locator("#p-yt").getAttribute("href"), /^https:\/\/www\.youtube\.com\/results\?search_query=PUBG%20/);
+    await play([2100, 150, 150]); await page.waitForFunction(() => /너무 늦게/.test(document.getElementById("room-msg").textContent));
+    await page.setViewportSize({ width: 320, height: 568 }); await go(link + "&room=M8K4"); await fit("both 320"); await play([200, 200, 200]); await page.waitForFunction(() => document.querySelectorAll("#board li").length === 4); await fit("sum 320");
   } else {
     const tap = async (sel) => { const l = page.locator(sel); return mobile ? l.tap() : l.click(); };
     // 첫 화면: 스크롤 없이 패드 전체가 보인다. 주소창이 화면을 가린 휴대폰 높이(664)도 본다
