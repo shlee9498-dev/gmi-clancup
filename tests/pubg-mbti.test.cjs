@@ -1,5 +1,5 @@
 "use strict";
-// 배그 MBTI v5: 나이대 순위, 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 보기 섞기, 마스코트, 선수 사진, 전환 링크
+// 배그 MBTI v6: 도발장, 반사신경 나이, 서열방, 나이대 순위, 문구 규칙, 32결과(16유형 x A/B) 도달, 점수, 보기 섞기, 마스코트, 선수 사진, 전환 링크
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -9,7 +9,7 @@ const vm = require("node:vm");
 const ROOT = path.resolve(__dirname, "..");
 const HTML = fs.readFileSync(path.join(ROOT, "pubg-mbti.html"), "utf8").replace(/\r\n/g, "\n");
 const JS = HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
-const P = vm.createContext({});
+const P = vm.createContext({ URLSearchParams });
 vm.runInContext(JS.slice(JS.indexOf("/* DATA"), JS.indexOf("/* UI */")), P);
 const D = JSON.parse(vm.runInContext("JSON.stringify(D)", P));
 const CODES = ["C", "F"].flatMap((a) => ["A", "S"].flatMap((b) => ["B", "I"].flatMap((c) => ["R", "K"].map((d) => a + b + c + d))));
@@ -19,7 +19,8 @@ test("page script parses", () => { new vm.Script(JS); });
 test("banned copy never appears anywhere in the file", () => {
   assert.doesNotMatch(HTML, /[\u00b7\u2022\u30fb\u318d\u2027\u2219\u22c5\uff65]|&middot;|&bull;|&#183;/);
   for (const w of ["회비", "무료", "조건 없", "조건없", "서바이버", "30초"]) assert.ok(!HTML.includes(w), w);
-  assert.doesNotMatch(HTML, /\p{Emoji_Presentation}/u);
+  // 이모지는 오너가 정한 도발장, 서열방 문구에만 쓴다
+  assert.deepEqual([...new Set(HTML.match(/\p{Emoji_Presentation}/gu))].sort(), [..."⚡👑💀🔥🚗🤝😭"].sort());
 });
 
 test("no question count or duration hints", () => {
@@ -80,6 +81,7 @@ test("radar stays in 25 to 98, keeps contrast, order matches scores", () => {
 });
 
 test("every pro has a square photo file", () => {
+  assert.deepEqual(fs.readdirSync(path.join(ROOT, "assets/pros")).sort(), CODES.map((c) => P.proOf(c).slug + ".webp").sort());
   for (const c of CODES) { const b = fs.readFileSync(path.join(ROOT, "assets/pros", P.proOf(c).slug + ".webp")); assert.equal(b.toString("latin1", 8, 12), "WEBP"); assert.ok(b.length > 5000 && b.length < 80000); }
   assert.ok(JS.includes("사진 출처: Liquipedia PUBG Esports"));
 });
@@ -186,10 +188,10 @@ test("a guessed tap shows the 0.13 second proof card and keeps earlier rounds", 
 });
 
 test("ranking call sends only the anonymous id, age band, times and device, with a public key", () => {
-  assert.deepEqual([...new Set(JS.match(/\bp_[a-z0-9_]+(?=:)/g))].sort(), ["p_age_group", "p_device_type", "p_session_id", "p_t1", "p_t2", "p_t3"]);
+  assert.deepEqual([...new Set(JS.match(/\bp_[a-z0-9_]+(?=:)/g))].sort(), ["p_age_group", "p_device_type", "p_mascot", "p_mbti_code", "p_room_code", "p_session_id", "p_t1", "p_t2", "p_t3"]);
   assert.doesNotMatch(HTML, /service_role|sb_secret|eyJ[A-Za-z0-9_-]{10}|sbp_/); assert.equal(HTML.match(/sb_publishable_/g).length, 1);
   assert.equal(HTML.match(/supabase\.co[^"]*/g).join(), "supabase.co/rest/v1/rpc/");
-  assert.deepEqual(JS.match(/\brpc\("[a-z_]+"/g), ['rpc("get_pubg_mbti_age_stats"', 'rpc("submit_pubg_mbti_reaction"']);
+  assert.deepEqual([...new Set(JS.match(/\brpc\("[a-z_]+"/g))].sort(), ['rpc("create_squad_room"', 'rpc("get_pubg_mbti_age_stats"', 'rpc("get_squad_room"', 'rpc("join_squad_room"', 'rpc("submit_pubg_mbti_reaction"']);
   assert.ok(JS.includes('"mri_pubg_mbti_sid_v1"') && JS.includes("}, 5000)"));
   const sum = HTML.match(/<section id="s-sum"[\s\S]*?<\/section>/)[0];
   assert.ok(sum.includes("당신의 나이대는?") && sum.includes("나이대를 고르면 실시간 누적 순위가 바로 나와요"));
@@ -212,6 +214,47 @@ test("share image is a light 1200x630 PNG and both tags point at the same versio
   const url = "https://kill.mriacademy.gg/assets/pubg-mbti-og.png?v=52";
   for (const t of ['property="og:image"', 'name="twitter:image"']) assert.ok(HTML.includes(`<meta ${t} content="${url}">`), t);
   assert.ok(HTML.includes('og:image:width" content="1200"') && HTML.includes('og:image:height" content="630"'));
+});
+
+test("pro roster: 13 Korean and 3 global, each with a highlight search link", () => {
+  const ids = CODES.map((c) => P.proOf(c).id); for (const n of ["EEND", "Heather", "DIEL", "Rain1ng"]) assert.ok(ids.includes(n), n);
+  assert.equal(CODES.filter((c) => /^[가-힣]{2,4}$/.test(P.proOf(c).real.split(", ")[1])).length, 13);
+  for (const c of CODES) { const p = D.types[c].pro; assert.equal(p.highlightUrl, "https://www.youtube.com/results?search_query=" + encodeURIComponent(p.youtubeQuery)); assert.ok(p.highlightButton.includes(P.proOf(c).id)); }
+});
+
+test("reflex age covers every speed without a gap", () => {
+  for (const [ms, age] of [[130, 17], [155, 17], [156, 19], [180, 19], [181, 22], [205, 22], [206, 27], [235, 27], [236, 34], [265, 34], [266, 44], [310, 44], [311, 55], [1500, 55], [99999, 55]]) assert.equal(P.reflex(ms).age, age, String(ms));
+  assert.equal(P.ageLine(170), "반사신경 나이 19세");
+});
+
+test("challenge link: round trip, clamps, and nothing free-form gets on screen", () => {
+  const q = (u) => JSON.parse(JSON.stringify(P.readVs(new URL(u).search)));
+  for (const t of P.TAUNTS) assert.deepEqual(q(P.vsUrl("이 무리&?#=", 187, "CABK-B", t.id)), { name: "이 무리?#=", ms: 187, type: "CABK-B", taunt: JSON.parse(JSON.stringify(t)) });
+  assert.equal(q(P.vsUrl("", 187, "", "smoke")).name, "도전자");
+  const evil = q("https://x/?vs_name=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E%E2%80%AE%00&vs_ms=200&vs_type=%3Cb%3E&vs_taunt=%3Cscript%3Ehttp%3A%2F%2Fbad");
+  assert.ok(!/[<>\u202e\u0000]/.test(evil.name) && [...evil.name].length <= 12); assert.equal(evil.type, ""); assert.equal(evil.taunt.id, "smoke");
+  for (const v of ["", "129", "1501", "-5", "1e3", "200.5", "abc", "99999"]) assert.equal(P.readVs("?vs_name=a&vs_ms=" + v), null, v);
+  assert.equal(P.readRoom("?room=m8k4"), "M8K4"); for (const v of ["M8K", "M8K0", "OIL1", "M8K45", "<b>x"]) assert.equal(P.readRoom("?room=" + encodeURIComponent(v)), "", v);
+});
+
+test("versus card and rank tags", () => {
+  const v = (a, b) => { const r = P.versus(a, b); return [r.kind, r.head]; };
+  assert.deepEqual(v(170, 187), ["win", "👑 17ms 차이로 참교육 완료!"]); assert.deepEqual(v(200, 187), ["lose", "💀 13ms 차이로 패배!"]); assert.deepEqual(v(187, 187), ["draw", "⚡ 소름! 1ms도 안 틀리고 동점!"]);
+  for (let d = -4; d < 5; d++) assert.ok(P.versus(200 + d, 200).say.length > 8);
+  assert.deepEqual([0, 1, 2].map((i) => P.rankName(i, 3) + " " + P.rankTag(i, 3)), ["1위 👑 오늘 1선 확정", "2위 🔥 2선 백업 대기", "꼴찌 💀 오늘 운전 담당"]);
+  assert.equal(P.rankName(0, 1) + " " + P.rankTag(0, 1), "1위 👑 오늘 1선 확정");
+  for (const t of P.TAUNTS) assert.doesNotMatch(P.vsText(187, t), /[{}]/);
+});
+
+test("other people's words are only ever written as text", () => {
+  const viral = JS.slice(JS.indexOf("/* 1:1 도발장과 서열방"), JS.indexOf("/* 스토리 포스터"));
+  assert.ok(viral.length > 3000); assert.doesNotMatch(viral, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+});
+
+test("app privacy page names the app, the contact, every item sent, and uses no banned copy", () => {
+  const p = fs.readFileSync(path.join(ROOT, "mri-scan-privacy.html"), "utf8");
+  for (const w of ["MRI SCAN: FPS 반응속도 & 배틀로얄 MBTI", "gg.mriacademy.mriscan", "mailto:shlee9498@gmail.com", "익명 ID", "닉네임", "나이대", "기기 종류", "Supabase", "2026-12-28"]) assert.ok(p.includes(w), w);
+  assert.doesNotMatch(p, /[\u00b7\u2022\u30fb\u318d\u2219]|&middot;|회비|무료|조건 ?없|서바이버|<script|PUBG|배틀그라운드/);
 });
 
 // 정본 JSON과 대조: MBTI_CANON=<정본데이터.json> 을 주면 실행
